@@ -143,6 +143,9 @@
       .btn.navy{ background:linear-gradient(180deg, #12506d, var(--navy2)); box-shadow:0 6px 16px -6px rgba(8,42,59,.55); }
       .btn.green{ background:linear-gradient(180deg, #1d9e4b, #116530); box-shadow:0 6px 16px -6px rgba(21,128,61,.5); }
       .btn.sm{ width:auto; min-height:2.6rem; padding:.4rem .9rem; font-size:.9rem; }
+      /* زرار الرجوع: سهم بس من غير كلمة */
+      .btn.back-arrow{ width:2.9rem; min-width:2.9rem; height:2.9rem; min-height:2.9rem; padding:0; border-radius:.8rem; }
+      .btn.back-arrow svg{ width:1.45rem; height:1.45rem; flex:none; }
       .btnrow{ display:flex; gap:.6rem; }
       .btnrow .btn{ flex:1; }
 
@@ -943,7 +946,7 @@
 
         <!-- manager: daily report + serial search -->
         <div class="mview" id="mv-report" style="display:none">
-          <button class="btn ghost sm" id="backToDash2" type="button">→ رجوع للمتابعة</button>
+          <button class="btn ghost back-arrow" id="backToDash2" type="button" aria-label="رجوع للمتابعة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5"/></svg></button>
           <div style="height:.7rem"></div>
           <h2 class="sec">التقرير اليومي</h2>
           <div class="card">
@@ -1020,7 +1023,7 @@
 
         <!-- user detail -->
         <div class="mview" id="mv-userdetail" style="display:none">
-          <button class="btn ghost sm" id="backToUsers" type="button">→ رجوع لإدارة الوصول</button>
+          <button class="btn ghost back-arrow" id="backToUsers" type="button" aria-label="رجوع لإدارة الوصول"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5"/></svg></button>
           <div style="height:.7rem"></div>
           <div class="card">
             <div class="nm" id="udName" style="font-weight:800; font-size:1.1rem"></div>
@@ -1433,7 +1436,7 @@
     <!-- edit item modal -->
     <div class="modal-bg" id="editItemModal">
       <div class="modal">
-        <button class="btn ghost sm" type="button" id="eiBack" style="margin-bottom:.6rem">→ رجوع للأصناف</button>
+        <button class="btn ghost back-arrow" type="button" id="eiBack" style="margin-bottom:.6rem" aria-label="رجوع للأصناف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5"/></svg></button>
         <h3 class="sub" style="margin-top:0">تعديل الصنف</h3>
         <form id="editItemForm">
           <input type="hidden" id="eiId" />
@@ -1466,7 +1469,7 @@
     <!-- permit details modal -->
     <div class="modal-bg" id="permitModal">
       <div class="modal">
-        <button class="btn ghost sm" type="button" id="permitModalBack" style="margin-bottom:.6rem">→ رجوع لأذون الصيانة</button>
+        <button class="btn ghost back-arrow" type="button" id="permitModalBack" style="margin-bottom:.6rem" aria-label="رجوع لأذون الصيانة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5"/></svg></button>
         <h3 class="sub" style="margin-top:0" id="pmTitle">تفاصيل الإذن</h3>
         <div id="pmMeta" class="small" style="line-height:1.9"></div>
         <div style="height:.7rem"></div>
@@ -4371,7 +4374,7 @@
       function threadHtml(p){
         return '<div class="chat-wrap">' +
           '<div class="chat-head">' +
-            '<button class="btn ghost sm" type="button" id="' + p + 'ChatBack">→ رجوع للمحادثات</button>' +
+            '<button class="btn ghost back-arrow" type="button" id="' + p + 'ChatBack" aria-label="رجوع للمحادثات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5"/></svg></button>' +
             '<div class="grow"><div class="chat-title" id="' + p + 'ChatTitle"></div><div class="chat-sub" id="' + p + 'ChatSub"></div></div>' +
           '</div>' +
           '<button class="btn ghost sm chat-older" type="button" id="' + p + 'ChatOlder" style="display:none">تحميل رسائل أقدم</button>' +
