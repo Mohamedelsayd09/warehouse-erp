@@ -586,6 +586,11 @@
       .fin-row{ display:flex; justify-content:space-between; gap:.6rem; padding:.45rem 0; border-bottom:1px dashed var(--line); font-size:.93rem; flex-wrap:wrap; }
       .fin-row:last-child{ border-bottom:none; }
       .fin-row b{ white-space:nowrap; }
+      .diff-up{ color:var(--green); font-weight:800; white-space:nowrap; }
+      .diff-dn{ color:var(--red); font-weight:800; white-space:nowrap; }
+      .count-inp{ width:7.2rem; flex:none; text-align:center; font-weight:700; }
+      .overdue-note{ color:var(--red); font-weight:800; font-size:.85rem; margin-top:.3rem; }
+      .overdue-banner{ background:var(--red-bg); color:var(--red); border-radius:.8rem; padding:.7rem .9rem; font-weight:800; font-size:.92rem; margin-bottom:.8rem; line-height:1.7; }
       .owe{ color:var(--red); font-weight:800; }
       .paid-ok{ color:var(--green); font-weight:800; }
       .items-line{ white-space:normal; }
@@ -733,6 +738,7 @@
           <button data-dnav-m="warehouses" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></svg>المخازن</button>
           <button data-dnav-m="items" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
           <button data-dnav-m="moves" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg>الحركات</button>
+          <button data-dnav-m="counts" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg>الجرد<span class="nav-badge" id="countsBadge" style="display:none"></span></button>
           <button data-dnav-m="report" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>التقرير اليومي</button>
           <button data-dnav-m="audit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>السجل</button>
           <button data-dnav-m="permits" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>الصيانة الخارجية</button>
@@ -745,6 +751,8 @@
           <button data-dnav-k="items" data-dnav-k-alias="warehouses" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></svg>مخازني</button>
           <button data-dnav-k="items" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
           <button data-dnav-k="move" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg>إضافة وصرف</button>
+          <button data-dnav-k="transfer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg>تحويل بين المخازن</button>
+          <button data-dnav-k="count" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg>الجرد</button>
           <button data-dnav-k="request" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>طلب جديد</button>
           <button data-dnav-k="report" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>التقرير اليومي</button>
           <button data-dnav-k="mylog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>سجلي</button>
@@ -856,6 +864,7 @@
           <div class="sc-grid">
             <button class="sc-card" type="button" data-goto-m="items"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span><span class="nm" style="display:block">الأصناف والأرصدة</span><span class="dt" style="display:block">أكواد الأصناف وأرصدتها في كل مخزن</span></span></button>
             <button class="sc-card" type="button" data-goto-m="moves"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg></span><span><span class="nm" style="display:block">الحركات</span><span class="dt" style="display:block">كل الصرف والإضافة بسعرها وجهتها</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="counts"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg></span><span><span class="nm" style="display:block">الجرد</span><span class="dt" style="display:block">مراجعة جرد الأمناء واعتماد التسويات أو رفضها</span></span></button>
             <button class="sc-card" type="button" data-goto-m="report"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg></span><span><span class="nm" style="display:block">التقرير اليومي</span><span class="dt" style="display:block">حركات أي يوم والبحث بالسيريال</span></span></button>
             <button class="sc-card" type="button" data-goto-m="permits"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span><span><span class="nm" style="display:block">الصيانة الخارجية</span><span class="dt" style="display:block">متابعة الورش والمدفوع والمتبقي</span></span></button>
             <button class="sc-card" type="button" data-goto-m="prices"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.3-2.7-2-5-2-3 0-5 1.3-5 3.2 0 4.4 10 2.4 10 6.6 0 1.9-2 3.2-5 3.2-2.3 0-4.2-.7-5-2"/></svg></span><span><span class="nm" style="display:block">الأسعار</span><span class="dt" style="display:block">أسعار الورش وأسعار المشتريات</span></span></button>
@@ -908,6 +917,7 @@
             </div>
             <div class="items-meta">
               <span class="cnt-txt" id="mItemCount"></span>
+              <button class="btn ghost sm" type="button" id="mItemsExport">تصدير الأرصدة إلى Excel</button>
               <select class="inp" id="mItemSort" aria-label="ترتيب الأصناف">
                 <option value="code">الترتيب: حسب الكود</option>
                 <option value="name">الترتيب: حسب الاسم</option>
@@ -999,6 +1009,8 @@
             </div>
             <label class="f" for="mmSearch">بحث</label>
             <input class="inp" id="mmSearch" type="search" placeholder="ابحث باسم الصنف أو كوده أو رقم الإذن أو الجهة…" />
+            <div style="height:.7rem"></div>
+            <button class="btn ghost" type="button" id="mmExport">تصدير الحركات المعروضة إلى Excel</button>
             <div id="mmTotals"></div>
           </div>
           <div id="mmList"></div>
@@ -1006,6 +1018,14 @@
             <button class="btn ghost" type="button" id="mmMore">عرض المزيد</button>
             <div class="left-txt" id="mmMoreTxt"></div>
           </div>
+        </div>
+
+        <!-- manager: stock counts review -->
+        <div class="mview" id="mv-counts" style="display:none">
+          <h2 class="sec">الجرد</h2>
+          <p class="muted small" style="margin-top:-.4rem">الأمين بيعدّ أصناف مخزنه فعليًا ويرفع الجرد — الفروق بتظهر لك هنا، و<b>مفيش أي تسوية بتتسجل في الرصيد غير لما تعتمد الجرد بنفسك</b>. الاعتماد بيسجل حركات «تسوية جرد» بالفروق، والرفض بيرجّع الجرد للأمين بملاحظتك من غير ما الرصيد يتغير.</p>
+          <div id="mCountsList"></div>
+          <div id="mCountDetail"></div>
         </div>
 
         <!-- users -->
@@ -1093,6 +1113,7 @@
           <label class="f" for="mpMgrWh">المخزن</label>
           <select class="inp" id="mpMgrWh"></select>
           <p class="muted small">الأصناف اللي برا في الورش لكل إذن: تاريخ صرفها، الإجراء اللي بيتم عليها، بقالها كام يوم برا، حالة الرجوع (برا / رجع جزئياً / رجع بالكامل) وكمية الراجع والمتبقي برا، وسعر الإجراء والمدفوع والمتبقي. اضغط على رقم الإذن للتفاصيل وإضافة دفعات.</p>
+          <div id="mpOverdue"></div>
           <div id="mPermitList"></div>
         </div>
 
@@ -1213,6 +1234,8 @@
             <div class="sc-grid">
               <button class="sc-card" type="button" data-goto-k="items"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span><span class="nm" style="display:block">الأصناف والأرصدة</span><span class="dt" style="display:block">أصناف مخزنك وأرصدتها وأكوادها</span></span></button>
               <button class="sc-card" type="button" data-goto-k="move"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg></span><span><span class="nm" style="display:block">إضافة وصرف</span><span class="dt" style="display:block">تسجيل إضافة أو صرف بصورة الإذن</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="transfer"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg></span><span><span class="nm" style="display:block">تحويل بين المخازن</span><span class="dt" style="display:block">نقل قطع من مخزنك لمخزن تاني بإذن تحويل</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="count"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg></span><span><span class="nm" style="display:block">الجرد</span><span class="dt" style="display:block">عدّ فعلي للأصناف ورفع الفروق لاعتماد المدير</span></span></button>
               <button class="sc-card" type="button" data-goto-k="report"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg></span><span><span class="nm" style="display:block">التقرير اليومي</span><span class="dt" style="display:block">حركات أي يوم والبحث بالسيريال</span></span></button>
               <button class="sc-card" type="button" data-goto-k="permits"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span><span><span class="nm" style="display:block">الصيانة الخارجية</span><span class="dt" style="display:block">أذون صرف الصيانة ومتابعتها</span></span></button>
               <button class="sc-card" type="button" data-goto-k="mylog"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><span><span class="nm" style="display:block">سجلي</span><span class="dt" style="display:block">حركاتك وطلباتك اللي سجلتها</span></span></button>
@@ -1236,6 +1259,7 @@
               </div>
               <div class="items-meta">
                 <span class="cnt-txt" id="kItemCount"></span>
+                <button class="btn ghost sm" type="button" id="kItemsExport">تصدير الأرصدة إلى Excel</button>
                 <select class="inp" id="kItemSort" aria-label="ترتيب الأصناف">
                   <option value="code">الترتيب: حسب الكود</option>
                   <option value="name">الترتيب: حسب الاسم</option>
@@ -1346,6 +1370,8 @@
           <div class="kview" id="kv-mylog" style="display:none">
             <h2 class="sec" style="margin-top:1rem">سجلي</h2>
             <h3 class="sub">حركاتي</h3>
+            <p class="muted small" style="margin-top:-.3rem">لو سجلت حركة بالغلط (كمية أو رقم إذن أو جهة)، دوس «تصحيح الحركة» تحتها: التصحيح بيلغي الحركة الغلط ويسجل الصح بدلها، والأصلية بتفضل باينة في السجل عليها علامة «تم تصحيحها».</p>
+            <button class="btn ghost sm" type="button" id="myMovesExport" style="margin-bottom:.6rem">تصدير حركاتي إلى Excel</button>
             <div id="myMoves"></div>
             <h3 class="sub">طلباتي</h3>
             <div id="myReqs"></div>
@@ -1376,6 +1402,50 @@
               <div id="krTotals"></div>
             </div>
             <div id="krList"></div>
+          </div>
+
+          <!-- warehouse transfer -->
+          <div class="kview" id="kv-transfer" style="display:none">
+            <h2 class="sec" style="margin-top:1rem">تحويل بين المخازن</h2>
+            <p class="muted small" style="margin-top:-.4rem">نقل قطع غيار من مخزنك لمخزن تاني: التحويل بيخصم من مخزنك ويضيف للمخزن المستلم في نفس اللحظة وبيتسجل عند الطرفين برقم إذن التحويل. لو الصنف مش موجود في المخزن المستلم بنفس الكود، بيتنشئ هناك تلقائيًا.</p>
+            <div class="card">
+              <form id="transferForm">
+                <div class="small muted">من مخزن: <b id="trFromName" style="color:var(--ink)"></b> <span>(غيّره من اختيار المخزن بالأعلى)</span></div>
+                <label class="f" for="trItemSearch">البحث عن الصنف بالكود</label>
+                <input class="inp" id="trItemSearch" type="search" placeholder="اكتب كود الصنف أو اسمه لتصفية القائمة…" />
+                <label class="f" for="trItem">الصنف</label>
+                <select class="inp" id="trItem"></select>
+                <label class="f" for="trTo">إلى مخزن</label>
+                <select class="inp" id="trTo"></select>
+                <label class="f" for="trQty">الكمية</label>
+                <input class="inp" id="trQty" type="number" min="1" step="1" required />
+                <label class="f" for="trRef">رقم إذن التحويل (السيريال) — مطلوب</label>
+                <input class="inp" id="trRef" required placeholder="رقم إذن التحويل الورقي" />
+                <label class="f" for="trNotes">ملاحظات (اختياري)</label>
+                <textarea class="inp" id="trNotes"></textarea>
+                <label class="f">صورة إذن التحويل (اختياري)</label>
+                <label class="photo-btn" for="trPhoto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                  <span><span class="photo-btn-main">تصوير إذن التحويل</span><span class="photo-btn-sub" id="trPhotoSub">اضغط لفتح الكاميرا وتصوير الإذن الورقي</span></span>
+                </label>
+                <input class="photo-file" id="trPhoto" type="file" accept="image/*" capture="environment" />
+                <div class="photo-prev" id="trPhotoPrev"></div>
+                <div style="height:.9rem"></div>
+                <button class="btn" type="submit" id="trSubmit">تسجيل التحويل</button>
+              </form>
+            </div>
+            <h3 class="sub">أحدث التحويلات من مخازني وإليها</h3>
+            <div id="trList"></div>
+          </div>
+
+          <!-- stock count -->
+          <div class="kview" id="kv-count" style="display:none">
+            <h2 class="sec" style="margin-top:1rem">الجرد</h2>
+            <p class="muted small" style="margin-top:-.4rem">عدّ أصناف مخزنك فعليًا واكتب العدد الحقيقي قدام كل صنف — النظام هيحسب الفرق بين العدّ والرصيد المسجل. لما تخلّص، ارفع الجرد لمدير المخازن: <b>التسويات مش بتتسجل في الرصيد غير بعد ما المدير يعتمد الجرد بنفسه</b>، ولو رفضه هيرجع لك بملاحظته.</p>
+            <div id="kCountStartWrap"></div>
+            <div id="kCountEditor" style="display:none"></div>
+            <h3 class="sub">جردي السابق</h3>
+            <div id="kCountList"></div>
           </div>
 
           <!-- maintenance permits -->
@@ -1531,6 +1601,36 @@
       </div>
     </div>
 
+    <!-- movement correction modal (keeper only) -->
+    <div class="modal-bg" id="correctModal">
+      <div class="modal">
+        <button class="btn ghost back-arrow" type="button" id="corrBack" style="margin-bottom:.6rem" aria-label="رجوع لسجلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5"/></svg></button>
+        <h3 class="sub" style="margin-top:0">تصحيح حركة</h3>
+        <div id="corrOrig" class="small" style="line-height:1.9"></div>
+        <p class="small muted">التصحيح بيلغي الحركة الأصلية بالكامل ويسجل حركة صحيحة بدلها بالبيانات اللي تحت — الأصلية بتفضل في السجل بعلامة «تم تصحيحها» وحركات التصحيح باينة بعلامة «حركة تصحيح» عشان المراجعة تبقى واضحة.</p>
+        <form id="corrForm">
+          <label class="f" for="corrQty">الكمية الصحيحة</label>
+          <input class="inp" id="corrQty" type="number" min="0" step="1" required />
+          <p class="small muted" style="margin:.35rem 0 0">اكتب 0 لو عايز تلغي الحركة نهائيًا من غير بديل.</p>
+          <label class="f" for="corrRef">رقم الإذن (السيريال) الصحيح</label>
+          <input class="inp" id="corrRef" />
+          <label class="f" for="corrDest" id="corrDestLabel">الجهة / المصدر الصحيح</label>
+          <input class="inp" id="corrDest" />
+          <label class="f" for="corrNotes">سبب التصحيح — مطلوب</label>
+          <textarea class="inp" id="corrNotes" required placeholder="مثال: الكمية اتكتبت 10 والصح 6 حسب إذن الصرف الورقي"></textarea>
+          <label class="f">صورة الإذن الصحيحة (اختياري — من غير صورة جديدة هتتستخدم صورة الحركة الأصلية)</label>
+          <input class="inp" id="corrPhoto" type="file" accept="image/*" capture="environment" />
+          <div class="photo-prev" id="corrPhotoPrev"></div>
+          <div class="err-text" id="corrErr"></div>
+          <div style="height:.8rem"></div>
+          <div class="btnrow">
+            <button class="btn" type="submit" id="corrSubmit">تسجيل التصحيح</button>
+            <button class="btn ghost" type="button" id="corrCancel">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div id="toast" role="status"></div>
 
     <script>
@@ -1550,7 +1650,8 @@
         { key:"view_items",       group:"المخزن والأصناف",   label:"عرض الأصناف",                    desc:"يشوف أصناف مخازنه وأرصدتها وتنبيهات النقص" },
         { key:"add_items",        group:"المخزن والأصناف",   label:"إضافة صنف جديد",                 desc:"ينشئ أصناف جديدة في المخزن (من صفحة الأصناف أو أثناء تسجيل حركة)" },
         { key:"parts_add",        group:"المخزن والأصناف",   label:"إضافة قطع غيار",                 desc:"يسجل حركات إضافة قطع غيار بالسعر وصورة إذن الإضافة" },
-        { key:"parts_issue",      group:"المخزن والأصناف",   label:"صرف قطع غيار",                   desc:"يسجل حركات صرف قطع غيار من المخزن بصورة الورقة" },
+        { key:"parts_issue",      group:"المخزن والأصناف",   label:"صرف قطع غيار",                   desc:"يسجل حركات صرف قطع غيار من المخزن بصورة الورقة — وبيشمل كمان التحويل بين المخازن وتصحيح حركاته الغلط" },
+        { key:"stock_count",      group:"المخزن والأصناف",   label:"الجرد",                          desc:"يبدأ جرد لمخزنه ويعدّ الأصناف فعليًا ويرفع الجرد لمدير المخازن — تسويات الجرد لا تُسجل في الرصيد إلا بعد اعتماد المدير" },
         { key:"maint_issue",      group:"الصيانة الخارجية",  label:"صرف وإضافة صيانة خارجية",        desc:"يسجل أذون صرف جديدة للورش ويرفع صور الأذون، ويسجل رجوع الأصناف من الورشة (إضافة) كليًا أو جزئيًا" },
         { key:"view_permits",     group:"الصيانة الخارجية",  label:"متابعة الصيانة الخارجية",        desc:"يشوف أذون الصرف المسجلة وأصنافها وصورها من غير ما يسجل أذون جديدة" },
         { key:"purchase_request", group:"الطلبات والسجل",    label:"طلب شراء قطع غيار",              desc:"يرفع طلبات شراء ورقية موقعة بالصورة" },
@@ -1559,9 +1660,9 @@
       ];
       // الصلاحيات الافتراضية لأي أمين مخزن جديد — بتتحدد تلقائيًا في «إدارة الوصول»
       // والمدير يقدر يعدّلها لكل أمين قبل الحفظ: كل حاجة مفعّلة ما عدا «إضافة صنف جديد»
-      var DEFAULT_KEEPER_PERMS = ["view_items","parts_add","parts_issue","maint_issue","view_permits","purchase_request","repair_request","view_history"];
+      var DEFAULT_KEEPER_PERMS = ["view_items","parts_add","parts_issue","stock_count","maint_issue","view_permits","purchase_request","repair_request","view_history"];
       function permDefault(key){ return DEFAULT_KEEPER_PERMS.indexOf(key) >= 0; }
-      var MOVE_LABELS = { parts_issue:"صرف قطع غيار", parts_add:"إضافة قطع غيار", maint_issue:"صرف صيانة خارجية", maint_add:"إضافة صيانة خارجية" };
+      var MOVE_LABELS = { parts_issue:"صرف قطع غيار", parts_add:"إضافة قطع غيار", maint_issue:"صرف صيانة خارجية", maint_add:"إضافة صيانة خارجية", transfer_out:"تحويل صادر لمخزن آخر", transfer_in:"تحويل وارد من مخزن آخر", count_add:"تسوية جرد — إضافة", count_issue:"تسوية جرد — خصم" };
       var REQ_LABELS = { purchase:"طلب شراء قطع غيار", repair:"طلب إصلاح صيانة خارجية" };
       var AUDIT_ACTIONS = {
         insert_item:"إضافة صنف", update_item:"تعديل صنف", delete_item:"حذف صنف",
@@ -1588,6 +1689,9 @@
         kItemFilter:"all", kItemSort:"code", kItemLimit:60, kItemCat:"all",
         mrType:"all", krType:"all",
         mmType:"all", mmRows:[], mmItemById:{}, mmPpByName:{}, mmLimit:60, mmLoaded:false,
+        myMoves:[], countsBadgeN:0,
+        countEd:null, countListK:[], countListM:[], countDetailM:null,
+        trItems:[], trWarehouses:[], corrMove:null,
         pendingCount:0,
         chatConv:null, chatMsgs:[], chatIds:{}, chatReads:{}, chatUnread:{}, chatKeepers:[], chatEntries:[], chatDirectory:{},
         chatChannel:null, chatInitDone:false, threadUiBuilt:null, chatPendingFile:null, chatHasMore:false, chatLoadingOlder:false,
@@ -1631,7 +1735,7 @@
         if (isNaN(a) || isNaN(b)) return 0;
         return Math.max(0, Math.round((b - a) / 86400000));
       }
-      function isAdd(type){ return /_add$/.test(type); }
+      function isAdd(type){ return /_add$/.test(type) || type === "transfer_in"; }
       /* ===== كود الصنف: كل صنف له كود خاص بيه في مخزنه، والإدخال والبحث بيتموا بالكود ===== */
       function normCode(c){ return String(c == null ? "" : c).trim().toLowerCase(); }
       function itemLabel(it){ return (it && it.code ? it.code + " — " : "") + (it ? (it.name || "") : ""); }
@@ -1849,6 +1953,25 @@
         if (m.indexOf("no return items") >= 0) return "اكتب كمية راجعة لصنف واحد على الأقل";
         if (m.indexOf("invalid quantity") >= 0) return "راجع الكميات — لازم تكون أرقامًا صحيحة أكبر من صفر";
         if (m.indexOf("permit not found") >= 0) return "إذن الصرف غير موجود";
+        if (m.indexOf("count already open") >= 0) return "فيه جرد مفتوح للمخزن ده لسه مخلصش — كمّله وارفعه للمدير الأول";
+        if (m.indexOf("count not found") >= 0) return "الجرد ده غير موجود";
+        if (m.indexOf("count not open") >= 0) return "الجرد ده مش مفتوح للعدّ — اترفع أو اتقفل خلاص";
+        if (m.indexOf("count not submitted") >= 0) return "الجرد ده مش في حالة انتظار الاعتماد";
+        if (m.indexOf("no counted items") >= 0) return "عدّ صنف واحد على الأقل قبل ما ترفع الجرد";
+        if (m.indexOf("not count owner") >= 0) return "الجرد ده مش بتاعك — اللي بدأه هو بس اللي يقدر يعدّله";
+        if (m.indexOf("no stock_count permission") >= 0) return "ليس لديك صلاحية الجرد — فعّلها من مدير المخازن";
+        if (m.indexOf("manager cannot start counts") >= 0) return "مدير المخازن بيراجع الجرد ويعتمده بس — بدء الجرد وعدّه شغل أمين المخزن";
+        if (m.indexOf("manager cannot correct") >= 0) return "تصحيح الحركات شغل أمين المخزن بس — مدير المخازن بيراجع بس";
+        if (m.indexOf("manager only") >= 0) return "الإجراء ده لمدير المخازن بس";
+        if (m.indexOf("already corrected") >= 0) return "الحركة دي اتصححت قبل كده — مينفعش تتصحح مرتين";
+        if (m.indexOf("correction rows cannot") >= 0) return "حركات التصحيح نفسها مينفعش تتصحح";
+        if (m.indexOf("only parts movements") >= 0) return "التصحيح متاح لحركات إضافة وصرف قطع الغيار بس";
+        if (m.indexOf("movement not found") >= 0) return "الحركة دي غير موجودة";
+        if (m.indexOf("same warehouse") >= 0) return "مينفعش تحوّل لنفس المخزن — اختر مخزنًا تاني";
+        if (m.indexOf("reference required") >= 0) return "اكتب رقم إذن التحويل (السيريال) — مطلوب";
+        if (m.indexOf("item not in source warehouse") >= 0) return "الصنف ده مش موجود في المخزن المصدر";
+        if (m.indexOf("target warehouse not found") >= 0) return "المخزن المستلم غير موجود";
+        if (m.indexOf("bad quantity") >= 0) return "راجع الكمية — لازم تكون رقمًا صحيحًا";
         if (m.indexOf("duplicate") >= 0 || m.indexOf("unique") >= 0){
           if (m.indexOf("items") >= 0 || m.indexOf("code") >= 0) return "كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر";
           if (m.indexOf("permit") >= 0) return "رقم الإذن ده متسجل قبل كده في المخزن ده";
@@ -2122,7 +2245,7 @@
 
       /* ================= MANAGER ================= */
       function managerNav(view){
-        var views = ["home","dash","warehouses","items","report","moves","users","userdetail","audit","permits","prices","chat","thread"];
+        var views = ["home","dash","warehouses","items","report","moves","counts","users","userdetail","audit","permits","prices","chat","thread"];
         views.forEach(function(v){ $("mv-"+v).style.display = v === view ? "" : "none"; });
         var navBtns = $("drawerMgr").querySelectorAll("button");
         navBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-dnav-m") === view || (view === "userdetail" && b.getAttribute("data-dnav-m") === "users") || (view === "thread" && b.getAttribute("data-dnav-m") === "chat")); });
@@ -2138,6 +2261,7 @@
         if (view === "prices") loadPrices();
         if (view === "report") loadManagerReport();
         if (view === "moves") loadManagerMoves();
+        if (view === "counts") loadManagerCounts();
         if (view === "chat") loadChatList();
       }
       $("drawerMgr").querySelectorAll("button").forEach(function(b){
@@ -2163,6 +2287,7 @@
         sb.from("profiles").select("*").then(function(r){
           if (!r.error){ (r.data||[]).forEach(function(p){ S.profilesById[p.id] = p; }); }
           setPendingBadge((r.data || []).filter(function(p){ return !p.active; }).length);
+          refreshCountsBadge();
           // لو محادثة اتفتحت أثناء بدء التشغيل (من إشعار مثلاً) منرجعش للرئيسية ونقفلها
           if (!S.chatConv) managerNav("home");
         });
@@ -2256,6 +2381,13 @@
         });
       }
 
+      /* شارات التصحيح على أي حركة: الأصلية بعد تصحيحها، وصفوف التصحيح نفسها */
+      function moveCorrBadges(m){
+        var h = "";
+        if (m.corrected) h += ' <span class="badge off">تم تصحيحها</span>';
+        if (m.correction_of) h += ' <span class="badge mgr">حركة تصحيح</span>';
+        return h;
+      }
       function moveRowHtml(m, itemName, wh, who){
         var add = isAdd(m.type);
         var priceLine = "";
@@ -2265,7 +2397,7 @@
         }
         var html = '<div class="lrow">' +
           (m.photo_url ? '<img class="thumb" data-photo="' + esc(m.photo_url) + '" alt="صورة المستند" />' : '') +
-          '<div class="grow"><div class="nm">' + esc(itemName) + ' — <span class="' + (add ? "tag-add" : "tag-issue") + '">' + esc(MOVE_LABELS[m.type] || m.type) + '</span></div>' +
+          '<div class="grow"><div class="nm">' + esc(itemName) + ' — <span class="' + (add ? "tag-add" : "tag-issue") + '">' + esc(MOVE_LABELS[m.type] || m.type) + '</span>' + moveCorrBadges(m) + '</div>' +
           '<div class="dt">الكمية: ' + esc(m.quantity) + (wh ? ' • ' + esc(wh) : '') + (who ? ' • ' + esc(who) : '') + (m.reference_no ? ' • مستند: ' + esc(m.reference_no) : '') + (m.destination ? ' • ' + (add ? 'المصدر: ' : 'الجهة: ') + esc(m.destination) : '') + '</div>' +
           priceLine +
           '<div class="dt">' + fmtDate(m.created_at) + (m.notes ? ' • ' + esc(m.notes) : '') + '</div></div></div>';
@@ -2667,7 +2799,7 @@
         }
         return '<div class="lrow">' +
           (m.photo_url ? '<img class="thumb" data-photo="' + esc(m.photo_url) + '" alt="صورة المستند" />' : '') +
-          '<div class="grow"><div class="nm">' + esc(it ? it.name : "صنف") + ' — <span class="' + (add ? "tag-add" : "tag-issue") + '">' + esc(MOVE_LABELS[m.type] || m.type) + '</span></div>' +
+          '<div class="grow"><div class="nm">' + esc(it ? it.name : "صنف") + ' — <span class="' + (add ? "tag-add" : "tag-issue") + '">' + esc(MOVE_LABELS[m.type] || m.type) + '</span>' + moveCorrBadges(m) + '</div>' +
           '<div class="dt">' + (it && it.code ? 'الكود: <span class="code-chip">' + esc(it.code) + '</span> • ' : '') + esc(whName(m.warehouse_id)) + ' • الأمين: ' + esc(userName(m.created_by)) + '</div>' +
           '<div class="dt">التاريخ: ' + fmtDate(m.created_at) + ' • الكمية: ' + esc(m.quantity) + (it ? ' ' + esc(it.unit || "قطعة") : '') + '</div>' +
           '<div class="dt">' + priceLine + '</div>' +
@@ -3056,6 +3188,8 @@
         if (view === "chat" || view === "thread") return true;
         if (view === "items") return !!S.perms.view_items;
         if (view === "move") return !!(S.perms.parts_add || S.perms.parts_issue);
+        if (view === "transfer") return !!S.perms.parts_issue;
+        if (view === "count") return !!S.perms.stock_count;
         if (view === "request") return !!(S.perms.purchase_request || S.perms.repair_request);
         if (view === "mylog") return !!S.perms.view_history;
         if (view === "report") return !!S.perms.view_history;
@@ -3063,7 +3197,7 @@
         return true;
       }
       function firstAllowedView(){
-        var order = ["items","move","request","mylog","report","permits"];
+        var order = ["items","move","transfer","count","request","mylog","report","permits"];
         for (var i = 0; i < order.length; i++) if (viewAllowed(order[i])) return order[i];
         return null;
       }
@@ -3081,7 +3215,7 @@
           view = firstAllowedView();
           if (!view) return;
         }
-        ["home","items","move","request","mylog","report","permits","chat","thread"].forEach(function(v){ $("kv-"+v).style.display = v === view ? "" : "none"; });
+        ["home","items","move","transfer","count","request","mylog","report","permits","chat","thread"].forEach(function(v){ $("kv-"+v).style.display = v === view ? "" : "none"; });
         $("drawerKpr").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-dnav-k") === view || (view === "thread" && b.getAttribute("data-dnav-k") === "chat")); });
         window.scrollTo(0,0);
         if (view !== "thread") leaveChatThread();
@@ -3102,6 +3236,8 @@
         if (view === "home") loadKeeperHome();
         if (view === "items") loadKeeperItems();
         if (view === "move") prepareMoveForm();
+        if (view === "transfer") prepareTransferForm();
+        if (view === "count") loadKeeperCounts();
         if (view === "request") prepareReqForm();
         if (view === "mylog") loadMyLog();
         if (view === "report") loadKeeperReport();
@@ -3159,7 +3295,7 @@
         S.curWh = this.value;
         S.kItemCat = "all";
         var cur = "items";
-        ["home","items","move","request","mylog","report","permits","chat","thread"].forEach(function(v){ if ($("kv-"+v).style.display !== "none") cur = v; });
+        ["home","items","move","transfer","count","request","mylog","report","permits","chat","thread"].forEach(function(v){ if ($("kv-"+v).style.display !== "none") cur = v; });
         keeperNav(cur);
       });
 
@@ -3462,9 +3598,18 @@
         ]).then(function(rs){
           var moves = rs[0].data || [], reqs = rs[1].data || [];
           var itemById = {}; (rs[2] || []).forEach(function(it){ itemById[it.id] = it; });
+          S.myMoves = moves; S.myItemById = itemById;
           $("myMoves").innerHTML = moves.length ? moves.map(function(m){
-            return moveRowHtml(m, itemById[m.item_id] ? itemLabel(itemById[m.item_id]) : "صنف", "", "");
+            var canFix = (m.type === "parts_add" || m.type === "parts_issue") && !m.corrected && !m.correction_of && !!S.perms[m.type];
+            return moveRowHtml(m, itemById[m.item_id] ? itemLabel(itemById[m.item_id]) : "صنف", "", "") +
+              (canFix ? '<div style="margin:-.35rem 0 .8rem"><button class="btn ghost sm" type="button" data-correct="' + m.id + '">تصحيح الحركة</button></div>' : '');
           }).join("") : '<div class="empty">لا توجد حركات مسجلة بعد</div>';
+          $("myMoves").querySelectorAll("[data-correct]").forEach(function(b){
+            b.addEventListener("click", function(){
+              var mv = S.myMoves.filter(function(x){ return x.id === b.getAttribute("data-correct"); })[0];
+              if (mv) openCorrectModal(mv);
+            });
+          });
           $("myReqs").innerHTML = reqs.length ? reqs.map(function(rq){
             return reqRowHtml(rq, "", "");
           }).join("") : '<div class="empty">لا توجد طلبات بعد</div>';
@@ -3567,6 +3712,9 @@
         var retLine = "";
         if (st && st.issued > 0){
           retLine = '<div class="dt">الرجوع: راجع ' + st.returned + ' من ' + st.issued + ' • لسه برا: ' + st.remaining + ' • ' + esc(permitDaysText(p, st)) + '</div>';
+        }
+        if (st && st.status !== "full" && daysOut(p.permit_date) >= 30){
+          retLine += '<div class="overdue-note">تنبيه: الأصناف دي برا في الورشة من أكثر من 30 يوم — بيتبعت تنبيه يومي لمدير المخازن لحد ما ترجع</div>';
         }
         return '<div class="lrow"><div class="grow">' +
           '<div class="nm">إذن رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button>' + permitStatusBadgeHtml(p, st) + '</div>' +
@@ -3865,6 +4013,7 @@
           '<div class="dt">الإجراء: ' + (p.procedure ? esc(p.procedure) : "—") + '</div>' +
           '<div class="dt items-line">الأصناف المصروفة: ' + itemsTxt + '</div>' +
           retLine +
+          ((st && st.status !== "full" && d >= 30) ? '<div class="overdue-note">تنبيه تأخير: الإذن ده برا من ' + d + ' يوم (أكثر من 30) — التنبيه اليومي التلقائي شغال لحد ما الأصناف ترجع</div>' : '') +
           fin +
           '</div>' + (p.photo_url ? '<img class="thumb" data-photo="' + esc(p.photo_url) + '" alt="صورة الإذن" />' : '') + '</div>';
       }
@@ -3880,7 +4029,7 @@
         }).then(function(r){
           if (r.error) throw r.error;
           var permits = r.data || [];
-          if (!permits.length){ $("mPermitList").innerHTML = '<div class="empty">لا توجد أذون صرف صيانة خارجية في هذا المخزن بعد</div>'; return; }
+          if (!permits.length){ $("mpOverdue").innerHTML = ""; $("mPermitList").innerHTML = '<div class="empty">لا توجد أذون صرف صيانة خارجية في هذا المخزن بعد</div>'; return; }
           var ids = permits.map(function(p){ return p.id; });
           return Promise.all([
             sb.from("permit_items").select("id, permit_id, item_name, quantity").in("permit_id", ids).order("created_at"),
@@ -3892,6 +4041,12 @@
             allLines.forEach(function(l){ (linesBy[l.permit_id] = linesBy[l.permit_id] || []).push(l); });
             (rs[1].data || []).forEach(function(x){ paidBy[x.permit_id] = (paidBy[x.permit_id] || 0) + Number(x.amount || 0); });
             var sum = summarizePermitReturns(allLines, rs[2].returns, rs[2].returnItems);
+            var overdue = permits.filter(function(p){
+              var s2 = sum.byPermit[p.id];
+              return (!s2 || s2.status !== "full") && daysOut(p.permit_date) >= 30;
+            });
+            $("mpOverdue").innerHTML = overdue.length ?
+              '<div class="overdue-banner">تنبيه صيانة متأخرة: ' + overdue.length + (overdue.length === 1 ? ' إذن' : ' أذون') + ' بقالها أكثر من 30 يوم برا في الورشة في المخزن ده (أرقام: ' + overdue.map(function(p){ return esc(p.permit_no); }).join("، ") + ') — وبيوصلك تنبيه يومي بيها لحد ما ترجع.</div>' : "";
             $("mPermitList").innerHTML = permits.map(function(p){ return mgrPermitRowHtml(p, linesBy[p.id] || [], paidBy[p.id] || 0, sum.byPermit[p.id] || null); }).join("");
             hydrateThumbs($("mPermitList"));
           });
@@ -4721,6 +4876,562 @@
         }
         return true;
       }
+
+      /* ================= تصدير Excel (ملف CSV بيفتح في Excel بالعربي) ================= */
+      function downloadCsv(filename, headers, rows){
+        function cell(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+        var lines = [headers.map(cell).join(",")];
+        rows.forEach(function(r){ lines.push(r.map(cell).join(",")); });
+        var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+      }
+      var MOVE_CSV_HEADERS = ["التاريخ","المخزن","كود الصنف","الصنف","نوع الحركة","الكمية","الوحدة","سعر الوحدة","رقم الإذن","الجهة / المصدر","الأمين","حالة التصحيح","ملاحظات"];
+      function moveExportRows(moves, itemById){
+        return moves.map(function(m){
+          var it = itemById[m.item_id];
+          return [fmtDate(m.created_at), whName(m.warehouse_id), it ? (it.code || "") : "", it ? (it.name || "") : "",
+            MOVE_LABELS[m.type] || m.type, m.quantity, it ? (it.unit || "") : "",
+            (m.unit_price != null && m.unit_price !== "") ? m.unit_price : "", m.reference_no || "", m.destination || "",
+            userName(m.created_by), m.corrected ? "تم تصحيحها" : (m.correction_of ? "حركة تصحيح" : ""), m.notes || ""];
+        });
+      }
+      var ITEM_STATUS_TXT = { ok:"متوفر", low:"قرب يخلص", out:"نافد" };
+      function itemsExportRows(items){
+        return items.map(function(it){
+          return [it.code || "", it.name || "", itemCatOf(it) || "بدون قسم", it.unit || "", it.quantity, it.min_quantity || 0, ITEM_STATUS_TXT[itemStatusOf(it)] || ""];
+        });
+      }
+      var ITEM_CSV_HEADERS = ["كود الصنف","الصنف","القسم","الوحدة","الرصيد الحالي","حد النقص","الحالة"];
+      $("mmExport").addEventListener("click", function(){
+        var rows = filteredMgrMoves();
+        if (!rows.length){ toast("لا توجد حركات مطابقة للتصدير", "err"); return; }
+        downloadCsv("حركات-" + cairoTodayStr() + ".csv", MOVE_CSV_HEADERS, moveExportRows(rows, S.mmItemById));
+        toast("تم تصدير " + rows.length + " حركة — الملف بيفتح في Excel", "ok");
+      });
+      $("mItemsExport").addEventListener("click", function(){
+        if (!S.mItems || !S.mItems.length){ toast("لا توجد أصناف للتصدير", "err"); return; }
+        downloadCsv("أرصدة-" + whName($("mItemWh").value) + "-" + cairoTodayStr() + ".csv", ITEM_CSV_HEADERS, itemsExportRows(S.mItems));
+        toast("تم تصدير أرصدة " + S.mItems.length + " صنف", "ok");
+      });
+      $("kItemsExport").addEventListener("click", function(){
+        if (!S.keeperItems || !S.keeperItems.length){ toast("لا توجد أصناف للتصدير", "err"); return; }
+        downloadCsv("أرصدة-" + whName(S.curWh) + "-" + cairoTodayStr() + ".csv", ITEM_CSV_HEADERS, itemsExportRows(S.keeperItems));
+        toast("تم تصدير أرصدة " + S.keeperItems.length + " صنف", "ok");
+      });
+      $("myMovesExport").addEventListener("click", function(){
+        if (!S.myMoves || !S.myMoves.length){ toast("لا توجد حركات للتصدير", "err"); return; }
+        downloadCsv("حركاتي-" + cairoTodayStr() + ".csv", MOVE_CSV_HEADERS, moveExportRows(S.myMoves, S.myItemById || {}));
+        toast("تم تصدير " + S.myMoves.length + " حركة", "ok");
+      });
+
+      /* ================= الجرد =================
+         الأمين بيعدّ ويرفع الجرد بحالة «بانتظار الاعتماد» — مفيش أي أثر على الرصيد
+         لحد ما مدير المخازن يعتمد الجرد فتتسجل تسويات الجرد (schema-v24). */
+      var COUNT_STATUS_TXT = { open:"جارٍ العدّ", submitted:"بانتظار اعتماد المدير", approved:"تم الاعتماد وتسجيل التسويات", rejected:"مرفوض من المدير" };
+      var COUNT_STATUS_CLASS = { open:"wait", submitted:"wait", approved:"ok", rejected:"off" };
+      function countStatusBadge(c){ return ' <span class="badge ' + (COUNT_STATUS_CLASS[c.status] || "wait") + '">' + esc(COUNT_STATUS_TXT[c.status] || c.status) + '</span>'; }
+      function fetchCountLines(countIds){
+        var PAGE = 1000, all = [];
+        function page(from){
+          return sb.from("stock_count_items").select("*").in("count_id", countIds)
+            .order("id").range(from, from + PAGE - 1).then(function(r){
+              if (r.error) throw r.error;
+              var rows = r.data || [];
+              all = all.concat(rows);
+              if (rows.length === PAGE) return page(from + PAGE);
+              return all;
+            });
+        }
+        return page(0);
+      }
+      function countStatsBy(lines){
+        var by = {};
+        (lines || []).forEach(function(l){
+          var s = by[l.count_id] = by[l.count_id] || { total:0, counted:0, diffs:0 };
+          s.total++;
+          if (l.counted_qty != null){ s.counted++; if (Number(l.counted_qty) !== Number(l.system_qty)) s.diffs++; }
+        });
+        return by;
+      }
+
+      /* ----- الجرد: الأمين ----- */
+      function loadKeeperCounts(){
+        if (!S.curWh) return;
+        $("kCountList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ التحميل…</div>';
+        sb.from("stock_counts").select("*").in("warehouse_id", S.myWarehouseIds)
+          .order("created_at", { ascending:false }).limit(50).then(function(r){
+            if (r.error){ $("kCountList").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; renderCountStart(null, {}); return; }
+            var counts = r.data || [];
+            S.countListK = counts;
+            if (!counts.length){ $("kCountList").innerHTML = '<div class="empty">لسه معملتش أي جرد</div>'; renderCountStart(null, {}); return; }
+            fetchCountLines(counts.map(function(c){ return c.id; })).then(function(lines){
+              var stats = countStatsBy(lines);
+              renderCountStart(counts, stats);
+              $("kCountList").innerHTML = counts.map(function(c){ return kCountRowHtml(c, stats[c.id]); }).join("");
+              $("kCountList").querySelectorAll("[data-open-count]").forEach(function(b){
+                b.addEventListener("click", function(){
+                  var c = S.countListK.filter(function(x){ return x.id === b.getAttribute("data-open-count"); })[0];
+                  if (c) openCountEditor(c);
+                });
+              });
+            }).catch(function(){
+              renderCountStart(counts, {});
+              $("kCountList").innerHTML = counts.map(function(c){ return kCountRowHtml(c, null); }).join("");
+              $("kCountList").querySelectorAll("[data-open-count]").forEach(function(b){
+                b.addEventListener("click", function(){
+                  var c = S.countListK.filter(function(x){ return x.id === b.getAttribute("data-open-count"); })[0];
+                  if (c) openCountEditor(c);
+                });
+              });
+            });
+          });
+      }
+      function kCountRowHtml(c, st){
+        var mine = c.created_by === S.user.id;
+        return '<div class="lrow"><div class="grow">' +
+          '<div class="nm">جرد ' + esc(whName(c.warehouse_id)) + countStatusBadge(c) + '</div>' +
+          '<div class="dt">بدأ: ' + fmtDate(c.created_at) + (c.submitted_at ? ' • اترفع: ' + fmtDate(c.submitted_at) : '') + (st ? ' • اتعدّ ' + st.counted + ' من ' + st.total + ' صنف • فروق: ' + st.diffs : '') + '</div>' +
+          (c.status === "rejected" && c.notes ? '<div class="dt" style="color:var(--red); font-weight:700">سبب الرفض: ' + esc(c.notes) + '</div>' : '') +
+          (c.status === "approved" && c.approved_at ? '<div class="dt">اعتمده مدير المخازن: ' + fmtDate(c.approved_at) + '</div>' : '') +
+          '</div>' +
+          '<button class="btn ghost sm" type="button" data-open-count="' + c.id + '" style="flex:none">' + (c.status === "open" && mine ? "متابعة العدّ" : "عرض") + '</button></div>';
+      }
+      function renderCountStart(counts, stats){
+        var wrap = $("kCountStartWrap");
+        var openMine = (counts || []).filter(function(c){ return c.status === "open" && c.warehouse_id === S.curWh; })[0];
+        if (openMine){
+          wrap.innerHTML = '<div class="card"><h3 class="sub" style="margin-top:0">فيه جرد مفتوح لمخزن «' + esc(whName(S.curWh)) + '»</h3>' +
+            '<p class="muted small" style="margin-top:-.3rem">كمّل العدّ وارفعه لمدير المخازن — التسويات مش هتتسجل غير بعد اعتماده.</p>' +
+            '<button class="btn" type="button" id="kCountResume">متابعة العدّ</button></div>';
+          $("kCountResume").addEventListener("click", function(){ openCountEditor(openMine); });
+          return;
+        }
+        if (!S.perms.stock_count){ wrap.innerHTML = ""; return; }
+        wrap.innerHTML = '<div class="card"><h3 class="sub" style="margin-top:0">بدء جرد جديد</h3>' +
+          '<p class="muted small" style="margin-top:-.3rem">الجرد هيشمل كل أصناف مخزن «' + esc(whName(S.curWh)) + '» بأرصدتها المسجلة دلوقتي كمرجع للمقارنة.</p>' +
+          '<button class="btn" type="button" id="kCountStart">بدء جرد جديد</button></div>';
+        $("kCountStart").addEventListener("click", function(){
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ تجهيز الجرد…";
+          sb.rpc("start_stock_count", { p_warehouse_id: S.curWh }).then(function(r){
+            btn.disabled = false; btn.textContent = "بدء جرد جديد";
+            if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+            toast("بدأ الجرد — عدّ الأصناف واكتب العدد الفعلي", "ok");
+            loadKeeperCounts();
+            sb.from("stock_counts").select("*").eq("id", r.data).single().then(function(r2){ if (!r2.error && r2.data) openCountEditor(r2.data); });
+          });
+        });
+      }
+      function openCountEditor(count){
+        var ed = S.countEd = {
+          id: count.id, warehouse_id: count.warehouse_id, status: count.status,
+          mine: count.created_by === S.user.id,
+          lines: [], itemById: {}, counted: {}, saved: {}, q: "", diffsOnly: false, limit: 80, confirmSubmit: false
+        };
+        var box = $("kCountEditor");
+        box.style.display = "";
+        box.innerHTML = '<div class="card"><h3 class="sub" style="margin-top:0">جارٍ تحميل أصناف الجرد…</h3></div>';
+        box.scrollIntoView({ behavior:"smooth", block:"start" });
+        Promise.all([
+          fetchCountLines([count.id]),
+          fetchAllItems([count.warehouse_id], "id, name, code, unit").catch(function(){ return []; })
+        ]).then(function(rs){
+          ed.lines = rs[0] || [];
+          (rs[1] || []).forEach(function(it){ ed.itemById[it.id] = it; });
+          ed.lines.forEach(function(l){
+            ed.saved[l.item_id] = (l.counted_qty == null ? null : Number(l.counted_qty));
+            ed.counted[l.item_id] = ed.saved[l.item_id];
+          });
+          ed.lines.sort(function(a, b){
+            var ia = ed.itemById[a.item_id], ib = ed.itemById[b.item_id];
+            return compareItemCodes(ia || {}, ib || {});
+          });
+          renderCountEditor();
+        }).catch(function(err){
+          box.innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
+        });
+      }
+      function countEdEditable(){ var ed = S.countEd; return ed && ed.status === "open" && ed.mine; }
+      function countEdProgress(){
+        var ed = S.countEd, counted = 0, diffs = 0;
+        ed.lines.forEach(function(l){
+          var v = ed.counted[l.item_id];
+          if (v != null && v !== ""){ counted++; if (Number(v) !== Number(l.system_qty)) diffs++; }
+        });
+        return { counted: counted, diffs: diffs, total: ed.lines.length };
+      }
+      function countDiffHtml(l){
+        var ed = S.countEd, v = ed.counted[l.item_id];
+        if (v == null || v === "") return '<span class="muted">لسه ما اتعدش</span>';
+        var d = Number(v) - Number(l.system_qty);
+        if (d === 0) return '<span style="color:var(--green); font-weight:700">مطابق للرصيد</span>';
+        if (d > 0) return '<span class="diff-up">زيادة +' + d + '</span>';
+        return '<span class="diff-dn">عجز ' + d + '</span>';
+      }
+      function renderCountEditor(){
+        var ed = S.countEd; if (!ed) return;
+        var editable = countEdEditable();
+        var box = $("kCountEditor");
+        var head = '<div class="card"><div class="nm" style="font-weight:800">جرد ' + esc(whName(ed.warehouse_id)) + countStatusBadge({ status: ed.status }) + '</div>' +
+          '<div class="dt" id="countProgress" style="margin:.35rem 0"></div>' +
+          (editable ? '' : '<p class="muted small" style="margin:.3rem 0 0">' + (ed.status === "open" ? "الجرد ده بدأه أمين تاني — العرض بس من عندك." : "الجرد ده اتقفل — العرض بس.") + '</p>') +
+          '<label class="f" for="countSearch">البحث عن صنف</label>' +
+          '<input class="inp" id="countSearch" type="search" placeholder="ابحث بكود الصنف أو اسمه…" value="' + esc(ed.q) + '" />' +
+          '<label class="checkrow" style="margin-top:.6rem"><input type="checkbox" id="countDiffsOnly" ' + (ed.diffsOnly ? "checked" : "") + ' /> عرض الفروق بس (اللي اتعدّت ومش مطابقة)</label>' +
+          '<div id="countRows" style="margin-top:.6rem"></div>' +
+          '<div class="more-wrap" id="countMoreWrap" style="display:none"><button class="btn ghost" type="button" id="countMore">عرض المزيد</button><div class="left-txt" id="countMoreTxt"></div></div>' +
+          (editable ?
+            '<div class="btnrow" style="margin-top:.8rem">' +
+            '<button class="btn ghost" type="button" id="countSave">حفظ العدّ</button>' +
+            '<button class="btn green" type="button" id="countSubmit">رفع الجرد لاعتماد المدير</button>' +
+            '<button class="btn ghost" type="button" id="countClose">إغلاق</button></div>' +
+            '<p class="small muted" style="margin:.6rem 0 0">الرفع بيبعت الجرد للمدير بحالته «بانتظار الاعتماد» — الرصيد مش هيتغير غير لما يعتمده.</p>'
+          : '<div class="btnrow" style="margin-top:.8rem"><button class="btn ghost" type="button" id="countClose">إغلاق</button></div>') +
+          '</div>';
+        box.innerHTML = head;
+        $("countSearch").addEventListener("input", function(){ ed.q = this.value; ed.limit = 80; renderCountRows(); });
+        $("countDiffsOnly").addEventListener("change", function(){ ed.diffsOnly = this.checked; ed.limit = 80; renderCountRows(); });
+        var more = $("countMore");
+        if (more) more.addEventListener("click", function(){ ed.limit += 80; renderCountRows(); });
+        $("countClose").addEventListener("click", function(){ S.countEd = null; box.style.display = "none"; box.innerHTML = ""; });
+        if (editable){
+          $("countSave").addEventListener("click", function(){ saveCountEd(false); });
+          $("countSubmit").addEventListener("click", function(){
+            if (!ed.confirmSubmit){
+              ed.confirmSubmit = true;
+              this.textContent = "متأكد؟ دوس تاني لرفع الجرد للمدير";
+              return;
+            }
+            saveCountEd(true);
+          });
+        }
+        renderCountRows();
+      }
+      function renderCountRows(){
+        var ed = S.countEd; if (!ed) return;
+        var editable = countEdEditable();
+        var q = ed.q.trim().toLowerCase();
+        var filtered = ed.lines.filter(function(l){
+          var it = ed.itemById[l.item_id];
+          if (ed.diffsOnly){
+            var v = ed.counted[l.item_id];
+            if (v == null || v === "" || Number(v) === Number(l.system_qty)) return false;
+          }
+          if (q){
+            var hay = ((it ? it.name : "") + " " + (it ? (it.code || "") : "")).toLowerCase();
+            if (hay.indexOf(q) < 0) return false;
+          }
+          return true;
+        });
+        var visible = filtered.slice(0, ed.limit);
+        $("countRows").innerHTML = visible.length ? visible.map(function(l){
+          var it = ed.itemById[l.item_id];
+          var v = ed.counted[l.item_id];
+          return '<div class="lrow"><div class="grow">' +
+            '<div class="nm">' + (it && it.code ? '<span class="code-chip">' + esc(it.code) + '</span> ' : '') + esc(it ? it.name : "صنف") + '</div>' +
+            '<div class="dt">الرصيد المسجل: <b>' + esc(l.system_qty) + '</b> ' + esc(it ? (it.unit || "") : "") + ' • <span id="cdiff-' + l.item_id + '">' + countDiffHtml(l) + '</span></div></div>' +
+            '<input class="inp count-inp" type="number" min="0" step="1" inputmode="numeric" data-count-inp="' + l.item_id + '" value="' + (v == null ? "" : esc(v)) + '" placeholder="العدد الفعلي" ' + (editable ? "" : "disabled") + ' /></div>';
+        }).join("") : '<div class="empty">لا توجد أصناف مطابقة</div>';
+        var mw = $("countMoreWrap");
+        if (filtered.length > visible.length){
+          mw.style.display = "";
+          $("countMoreTxt").textContent = "عرض " + visible.length + " من " + filtered.length + " صنف";
+        } else mw.style.display = "none";
+        var pr = countEdProgress();
+        var pel = $("countProgress");
+        if (pel) pel.textContent = "اتعدّ " + pr.counted + " من " + pr.total + " صنف • فروق: " + pr.diffs;
+        $("countRows").querySelectorAll("[data-count-inp]").forEach(function(inp){
+          inp.addEventListener("input", function(){
+            var id = inp.getAttribute("data-count-inp");
+            var raw = inp.value.trim();
+            ed.counted[id] = raw === "" ? null : Math.max(0, parseInt(raw, 10) || 0);
+            ed.confirmSubmit = false;
+            var sbBtn = $("countSubmit"); if (sbBtn) sbBtn.textContent = "رفع الجرد لاعتماد المدير";
+            var line = ed.lines.filter(function(x){ return x.item_id === id; })[0];
+            var cell = $("cdiff-" + id);
+            if (line && cell) cell.innerHTML = countDiffHtml(line);
+            var p2 = countEdProgress(), pel2 = $("countProgress");
+            if (pel2) pel2.textContent = "اتعدّ " + p2.counted + " من " + p2.total + " صنف • فروق: " + p2.diffs;
+          });
+        });
+      }
+      function saveCountEd(thenSubmit){
+        var ed = S.countEd; if (!ed) return;
+        var changes = [];
+        ed.lines.forEach(function(l){
+          var v = ed.counted[l.item_id];
+          var cur = (v == null || v === "") ? null : Number(v);
+          if (cur !== ed.saved[l.item_id]) changes.push({ item_id: l.item_id, counted_qty: cur });
+        });
+        function doSubmit(){
+          sb.rpc("submit_stock_count", { p_count_id: ed.id }).then(function(r){
+            if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+            toast("اترفع الجرد لمدير المخازن — التسويات هتتسجل بعد اعتماده", "ok");
+            S.countEd = null;
+            $("kCountEditor").style.display = "none"; $("kCountEditor").innerHTML = "";
+            loadKeeperCounts();
+          });
+        }
+        if (!changes.length){
+          if (thenSubmit) doSubmit();
+          else toast("مفيش تغييرات جديدة في العدّ", "ok");
+          return;
+        }
+        sb.rpc("save_count_items", { p_count_id: ed.id, p_items: changes }).then(function(r){
+          if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+          changes.forEach(function(ch){ ed.saved[ch.item_id] = ch.counted_qty; });
+          if (thenSubmit) doSubmit();
+          else toast("اتحفظ العدّ — " + changes.length + " صنف", "ok");
+        });
+      }
+
+      /* ----- الجرد: مدير المخازن (مراجعة واعتماد فقط) ----- */
+      function setCountsBadge(n){
+        S.countsBadgeN = n || 0;
+        var b = $("countsBadge");
+        if (b){
+          if (n > 0){ b.textContent = n; b.style.display = ""; }
+          else { b.textContent = ""; b.style.display = "none"; }
+        }
+        updateMenuDot();
+      }
+      function refreshCountsBadge(){
+        sb.from("stock_counts").select("id").eq("status", "submitted").then(function(r){
+          if (!r.error) setCountsBadge((r.data || []).length);
+        });
+      }
+      function loadManagerCounts(){
+        $("mCountsList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ التحميل…</div>';
+        sb.from("stock_counts").select("*").order("created_at", { ascending:false }).limit(100).then(function(r){
+          if (r.error){ $("mCountsList").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; return; }
+          var counts = r.data || [];
+          S.countListM = counts;
+          setCountsBadge(counts.filter(function(c){ return c.status === "submitted"; }).length);
+          if (!counts.length){ $("mCountsList").innerHTML = '<div class="empty">لا توجد عمليات جرد بعد</div>'; return; }
+          fetchCountLines(counts.map(function(c){ return c.id; })).then(function(lines){
+            var stats = countStatsBy(lines);
+            $("mCountsList").innerHTML = counts.map(function(c){ return mCountRowHtml(c, stats[c.id]); }).join("");
+            $("mCountsList").querySelectorAll("[data-mcount]").forEach(function(b){
+              b.addEventListener("click", function(){
+                var c = S.countListM.filter(function(x){ return x.id === b.getAttribute("data-mcount"); })[0];
+                if (c) openMCountDetail(c);
+              });
+            });
+          }).catch(function(){ $("mCountsList").innerHTML = counts.map(function(c){ return mCountRowHtml(c, null); }).join(""); });
+        });
+      }
+      function mCountRowHtml(c, st){
+        return '<div class="lrow"><div class="grow">' +
+          '<div class="nm">جرد ' + esc(whName(c.warehouse_id)) + countStatusBadge(c) + '</div>' +
+          '<div class="dt">الأمين: ' + esc(userName(c.created_by)) + ' • بدأ: ' + fmtDate(c.created_at) + (c.submitted_at ? ' • اترفع: ' + fmtDate(c.submitted_at) : '') + '</div>' +
+          (st ? '<div class="dt">اتعدّ ' + st.counted + ' من ' + st.total + ' صنف • فروق: <b>' + st.diffs + '</b></div>' : '') +
+          (c.status === "rejected" && c.notes ? '<div class="dt" style="color:var(--red); font-weight:700">سبب الرفض: ' + esc(c.notes) + '</div>' : '') +
+          '</div>' +
+          '<button class="btn ' + (c.status === "submitted" ? "" : "ghost") + ' sm" type="button" data-mcount="' + c.id + '" style="flex:none">' + (c.status === "submitted" ? "عرض الفروق والاعتماد" : "عرض التفاصيل") + '</button></div>';
+      }
+      function openMCountDetail(count){
+        S.countDetailM = count.id;
+        var box = $("mCountDetail");
+        box.innerHTML = '<div class="card"><h3 class="sub" style="margin-top:0">جارٍ تحميل فروق الجرد…</h3></div>';
+        box.scrollIntoView({ behavior:"smooth", block:"start" });
+        Promise.all([
+          fetchCountLines([count.id]),
+          fetchAllItems([count.warehouse_id], "id, name, code, unit").catch(function(){ return []; })
+        ]).then(function(rs){
+          if (S.countDetailM !== count.id) return;
+          var lines = rs[0] || [], itemById = {};
+          (rs[1] || []).forEach(function(it){ itemById[it.id] = it; });
+          var counted = lines.filter(function(l){ return l.counted_qty != null; });
+          var diffs = counted.filter(function(l){ return Number(l.counted_qty) !== Number(l.system_qty); });
+          diffs.sort(function(a, b){ return compareItemCodes(itemById[a.item_id] || {}, itemById[b.item_id] || {}); });
+          var html = '<div class="card"><h3 class="sub" style="margin-top:0">جرد ' + esc(whName(count.warehouse_id)) + ' — ' + esc(userName(count.created_by)) + countStatusBadge(count) + '</h3>' +
+            '<div class="fin-row"><span>اتعدّ فعليًا</span><b>' + counted.length + ' من ' + lines.length + ' صنف</b></div>' +
+            '<div class="fin-row"><span>أصناف فيها فروق</span><b>' + diffs.length + '</b></div>' +
+            '<div class="fin-row"><span>أصناف مطابقة</span><b>' + (counted.length - diffs.length) + '</b></div>' +
+            '<div class="fin-row"><span>أصناف ما اتعدّتش (مش هتتأثر)</span><b>' + (lines.length - counted.length) + '</b></div>';
+          if (diffs.length){
+            html += '<h3 class="sub">الفروق — دي اللي هتتسجل كتسويات لو اعتمدت</h3>' + diffs.map(function(l){
+              var it = itemById[l.item_id];
+              var d = Number(l.counted_qty) - Number(l.system_qty);
+              return '<div class="lrow"><div class="grow"><div class="nm">' + (it && it.code ? '<span class="code-chip">' + esc(it.code) + '</span> ' : '') + esc(it ? it.name : "صنف") + '</div>' +
+                '<div class="dt">المسجل: ' + esc(l.system_qty) + ' • المعدود: ' + esc(l.counted_qty) + '</div></div>' +
+                (d > 0 ? '<span class="diff-up">زيادة +' + d + '</span>' : '<span class="diff-dn">عجز ' + d + '</span>') + '</div>';
+            }).join("");
+          } else {
+            html += '<div class="empty" style="margin-top:.7rem">مفيش فروق — كل اللي اتعدّ مطابق للرصيد المسجل</div>';
+          }
+          if (count.status === "submitted"){
+            html += '<div style="height:.8rem"></div>' +
+              '<button class="btn green" type="button" id="mcApprove">اعتماد الجرد وتسجيل التسويات</button>' +
+              '<div style="height:1rem"></div>' +
+              '<label class="f" for="mcRejectNotes">سبب الرفض (هيوصل للأمين)</label>' +
+              '<input class="inp" id="mcRejectNotes" placeholder="مثال: أعد عدّ قسم الكهرباء — الأرقام مش منطقية" />' +
+              '<div style="height:.6rem"></div>' +
+              '<button class="btn ghost" type="button" id="mcReject">رفض الجرد وإرجاعه للأمين</button>';
+          }
+          html += '</div>';
+          box.innerHTML = html;
+          if (count.status === "submitted"){
+            $("mcApprove").addEventListener("click", function(){
+              var btn = this; btn.disabled = true; btn.textContent = "جارٍ الاعتماد وتسجيل التسويات…";
+              sb.rpc("approve_stock_count", { p_count_id: count.id }).then(function(r){
+                if (r.error){ btn.disabled = false; btn.textContent = "اعتماد الجرد وتسجيل التسويات"; toast(friendlyErr(r.error), "err"); return; }
+                toast("تم اعتماد الجرد وتسجيل " + (r.data != null ? r.data : "") + " تسوية في الرصيد", "ok");
+                S.countDetailM = null; box.innerHTML = "";
+                loadManagerCounts();
+              });
+            });
+            $("mcReject").addEventListener("click", function(){
+              var btn = this; btn.disabled = true; btn.textContent = "جارٍ الرفض…";
+              sb.rpc("reject_stock_count", { p_count_id: count.id, p_notes: $("mcRejectNotes").value.trim() || null }).then(function(r){
+                btn.disabled = false; btn.textContent = "رفض الجرد وإرجاعه للأمين";
+                if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+                toast("تم رفض الجرد — الرصيد ما اتغيرش، والأمين هيشوف سبب الرفض", "ok");
+                S.countDetailM = null; box.innerHTML = "";
+                loadManagerCounts();
+              });
+            });
+          }
+        }).catch(function(err){
+          box.innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
+        });
+      }
+
+      /* ================= التحويل بين المخازن ================= */
+      function prepareTransferForm(){
+        $("trFromName").textContent = whName(S.curWh);
+        sb.rpc("list_warehouses").then(function(r){
+          S.trWarehouses = (!r.error && r.data && r.data.length) ? r.data : S.warehouses;
+          renderTrTargets();
+        }).catch(function(){ S.trWarehouses = S.warehouses; renderTrTargets(); });
+        fetchAllItems([S.curWh], "*").then(function(rows){
+          S.trItems = sortItemsBy(rows, "code");
+          renderTrItemOptions();
+        }).catch(function(){ S.trItems = []; renderTrItemOptions(); });
+        loadTransferList();
+      }
+      function renderTrTargets(){
+        var prev = $("trTo").value;
+        var targets = (S.trWarehouses || []).filter(function(w){ return w.id !== S.curWh; });
+        $("trTo").innerHTML = targets.length ? targets.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("")
+          : '<option value="">لا توجد مخازن أخرى</option>';
+        if (prev && targets.some(function(w){ return w.id === prev; })) $("trTo").value = prev;
+      }
+      function renderTrItemOptions(){
+        var q = $("trItemSearch").value.trim().toLowerCase();
+        var prev = $("trItem").value;
+        var items = (S.trItems || []).filter(function(it){
+          return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
+        });
+        $("trItem").innerHTML = items.length ? items.map(function(it){
+          return '<option value="' + it.id + '">' + esc(itemLabel(it)) + ' (المتاح: ' + esc(it.quantity) + ' ' + esc(it.unit || "") + ')</option>';
+        }).join("") : '<option value="" disabled>لا توجد أصناف مطابقة للبحث</option>';
+        if (prev && $("trItem").querySelector('option[value="' + prev + '"]')) $("trItem").value = prev;
+      }
+      $("trItemSearch").addEventListener("input", renderTrItemOptions);
+      $("trPhoto").addEventListener("change", function(){ previewPhoto("trPhoto", "trPhotoPrev", "trPhotoSub"); });
+      function loadTransferList(){
+        sb.from("movements").select("*").eq("warehouse_id", S.curWh)
+          .in("type", ["transfer_out","transfer_in"]).order("created_at", { ascending:false }).limit(50)
+          .then(function(r){
+            var moves = r.error ? [] : (r.data || []);
+            var itemById = {}; (S.trItems || []).forEach(function(it){ itemById[it.id] = it; });
+            $("trList").innerHTML = moves.length ? moves.map(function(m){
+              return moveRowHtml(m, itemById[m.item_id] ? itemLabel(itemById[m.item_id]) : "صنف", "", "");
+            }).join("") : '<div class="empty">لا توجد تحويلات مسجلة لمخزنك بعد</div>';
+            hydrateThumbs($("trList"));
+          });
+      }
+      $("transferForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var itemId = $("trItem").value;
+        if (!itemId){ toast("اختر الصنف المراد تحويله", "err"); return; }
+        var toId = $("trTo").value;
+        if (!toId){ toast("اختر المخزن المستلم", "err"); return; }
+        if (toId === S.curWh){ toast("مينفعش تحوّل لنفس المخزن", "err"); return; }
+        var qty = parseInt($("trQty").value, 10);
+        if (!qty || qty <= 0){ toast("اكتب كمية صحيحة", "err"); return; }
+        var item = (S.trItems || []).filter(function(it){ return it.id === itemId; })[0];
+        if (item && qty > Number(item.quantity || 0)){ toast("الكمية أكبر من المتاح في مخزنك (" + item.quantity + ")", "err"); return; }
+        var ref = $("trRef").value.trim();
+        if (!ref){ toast("اكتب رقم إذن التحويل (السيريال) — مطلوب", "err"); return; }
+        var toName = $("trTo").options[$("trTo").selectedIndex] ? $("trTo").options[$("trTo").selectedIndex].text : "";
+        var btn = $("trSubmit");
+        btn.disabled = true; btn.textContent = "جارٍ تسجيل التحويل…";
+        function fail(err){ btn.disabled = false; btn.textContent = "تسجيل التحويل"; toast(friendlyErr(err), "err"); }
+        var photoFile = $("trPhoto").files[0];
+        var photoPromise = photoFile ? uploadPhoto(S.curWh, photoFile) : Promise.resolve(null);
+        photoPromise.then(function(path){
+          return sb.rpc("transfer_stock", {
+            p_from_warehouse: S.curWh, p_to_warehouse: toId, p_item_id: itemId,
+            p_quantity: qty, p_reference_no: ref, p_photo_url: path,
+            p_notes: $("trNotes").value.trim() || null
+          });
+        }).then(function(r){
+          btn.disabled = false; btn.textContent = "تسجيل التحويل";
+          if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+          var created = r.data && r.data.created_target_item;
+          e.target.reset(); $("trPhotoPrev").innerHTML = "";
+          $("trPhotoSub").textContent = "اضغط لفتح الكاميرا وتصوير الإذن الورقي";
+          toast("تم التحويل بنجاح إلى «" + toName + "»" + (created ? " — الصنف اتنشئ هناك بنفس الكود لأنه ماكانش موجود" : ""), "ok");
+          prepareTransferForm();
+        }).catch(fail);
+      });
+
+      /* ================= تصحيح الحركات (الأمين بس — المدير مراجعة فقط) ================= */
+      function openCorrectModal(m){
+        S.corrMove = m;
+        var it = (S.myItemById || {})[m.item_id];
+        $("corrOrig").innerHTML =
+          '<div><b>الصنف:</b> ' + esc(it ? itemLabel(it) : "صنف") + '</div>' +
+          '<div><b>النوع:</b> ' + esc(MOVE_LABELS[m.type] || m.type) + ' • <b>الكمية الأصلية:</b> ' + esc(m.quantity) + '</div>' +
+          '<div><b>التاريخ:</b> ' + fmtDate(m.created_at) + (m.reference_no ? ' • <b>رقم الإذن:</b> ' + esc(m.reference_no) : '') + (m.destination ? ' • <b>' + (isAdd(m.type) ? "المصدر" : "الجهة") + ':</b> ' + esc(m.destination) : '') + '</div>';
+        $("corrQty").value = m.quantity;
+        $("corrRef").value = m.reference_no || "";
+        $("corrDest").value = m.destination || "";
+        $("corrDestLabel").textContent = isAdd(m.type) ? "المصدر / المورد الصحيح" : "الجهة المصروف لها الصحيحة";
+        $("corrNotes").value = "";
+        $("corrErr").textContent = "";
+        $("corrPhoto").value = "";
+        $("corrPhotoPrev").innerHTML = "";
+        $("correctModal").classList.add("on");
+      }
+      function closeCorrectModal(){ $("correctModal").classList.remove("on"); S.corrMove = null; }
+      $("corrBack").addEventListener("click", closeCorrectModal);
+      $("corrCancel").addEventListener("click", closeCorrectModal);
+      $("correctModal").addEventListener("click", function(e){ if (e.target === this) closeCorrectModal(); });
+      $("corrPhoto").addEventListener("change", function(){ previewPhoto("corrPhoto", "corrPhotoPrev"); });
+      $("corrForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var m = S.corrMove; if (!m) return;
+        var qty = parseInt($("corrQty").value, 10);
+        if (isNaN(qty) || qty < 0){ $("corrErr").textContent = "اكتب الكمية الصحيحة — 0 يعني إلغاء الحركة نهائيًا"; return; }
+        var notes = $("corrNotes").value.trim();
+        if (!notes){ $("corrErr").textContent = "اكتب سبب التصحيح — التصحيح الرسمي لازم يكون له سبب مسجل"; return; }
+        var btn = $("corrSubmit");
+        btn.disabled = true; btn.textContent = "جارٍ تسجيل التصحيح…";
+        $("corrErr").textContent = "";
+        function fail(err){ btn.disabled = false; btn.textContent = "تسجيل التصحيح"; $("corrErr").textContent = friendlyErr(err); }
+        var photoFile = $("corrPhoto").files[0];
+        var photoPromise = photoFile ? uploadPhoto(m.warehouse_id, photoFile) : Promise.resolve(null);
+        photoPromise.then(function(path){
+          return sb.rpc("correct_movement", {
+            p_movement_id: m.id, p_new_quantity: qty,
+            p_reference_no: $("corrRef").value.trim() || null,
+            p_destination: $("corrDest").value.trim() || null,
+            p_photo_url: path, p_notes: notes
+          });
+        }).then(function(r){
+          btn.disabled = false; btn.textContent = "تسجيل التصحيح";
+          if (r.error){ $("corrErr").textContent = friendlyErr(r.error); return; }
+          closeCorrectModal();
+          toast(qty === 0 ? "تم إلغاء الحركة الغلط — الأصلية باينة في السجل بعلامة «تم تصحيحها»" : "تم تصحيح الحركة وتسجيل الصحيحة بدلها", "ok");
+          loadMyLog();
+        }).catch(fail);
+      });
 
       sb.auth.onAuthStateChange(function(event){
         if (event === "SIGNED_OUT"){ S.user = null; S.profile = null; showScreen("scr-auth"); }
