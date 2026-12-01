@@ -201,6 +201,80 @@
         border-radius:.45rem; padding:.05rem .5rem; vertical-align:middle;
         direction:ltr; unicode-bidi:isolate; letter-spacing:.02em; font-variant-numeric:tabular-nums;
       }
+      /* ---------- صفحة الأصناف والأرصدة: شريط أدوات + بطاقات منظمة ---------- */
+      .items-toolbar{
+        background:var(--card); border:1px solid var(--line); border-radius:1rem;
+        box-shadow:var(--shadow); padding:.9rem; margin-bottom:.8rem;
+      }
+      .items-toolbar label.f{ margin-top:.65rem; }
+      .items-toolbar label.f:first-child{ margin-top:0; }
+      .items-stats{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.5rem; margin-bottom:.8rem; }
+      @media (max-width:420px){ .items-stats{ grid-template-columns:repeat(2, 1fr); } }
+      .istat{
+        background:var(--card); border:1px solid var(--line); border-radius:.85rem;
+        box-shadow:var(--shadow); padding:.55rem .4rem .5rem; text-align:center;
+      }
+      .istat b{ display:block; font-size:1.25rem; line-height:1.3; font-variant-numeric:tabular-nums; }
+      .istat span{ font-size:.76rem; color:var(--muted); font-weight:700; line-height:1.4; display:block; }
+      .istat.ok b{ color:var(--green); }
+      .istat.low b{ color:var(--amber-ink); }
+      .istat.out b{ color:var(--red); }
+      .fchips{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.15rem 0 .55rem; }
+      .fchips button{
+        border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+        border-radius:2rem; padding:.35rem .85rem; font-weight:700; font-size:.88rem; min-height:2.5rem;
+        transition:background .2s ease, color .2s ease, border-color .2s ease;
+      }
+      .fchips button.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+      .fchips button .cnt{ font-variant-numeric:tabular-nums; opacity:.75; font-size:.8rem; }
+      .items-meta{ display:flex; align-items:center; gap:.6rem; margin:.2rem 0 .6rem; }
+      .items-meta .cnt-txt{ font-size:.85rem; color:var(--muted); font-weight:700; }
+      .items-meta select.inp{ width:auto; flex:1; min-height:2.6rem; padding-top:.35rem; padding-bottom:.35rem; font-size:.92rem; }
+      .group-head{
+        display:flex; align-items:center; gap:.55rem; margin:.95rem 0 .5rem;
+        font-weight:800; font-size:.92rem; color:var(--teal-ink);
+      }
+      .group-head:first-child{ margin-top:.1rem; }
+      .group-head::after{ content:""; flex:1; height:1px; background:var(--line-strong); opacity:.6; }
+      .group-head .gcount{ font-size:.76rem; color:var(--muted); font-weight:700; }
+      .item-card{
+        display:flex; align-items:stretch; gap:.7rem;
+        background:var(--card); border:1px solid var(--line); border-radius:.85rem;
+        box-shadow:var(--shadow); padding:.65rem .7rem; margin-bottom:.5rem;
+      }
+      .item-code{
+        flex:none; width:4.6rem; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        background:var(--teal-soft); border:1px solid var(--line); border-radius:.65rem;
+        padding:.35rem .2rem; text-align:center;
+      }
+      .item-code .cl{ font-size:.64rem; font-weight:700; color:var(--muted); line-height:1.3; }
+      .item-code .cv{
+        font-weight:800; font-size:1rem; color:var(--teal-ink); line-height:1.35;
+        direction:ltr; unicode-bidi:isolate; letter-spacing:.01em; font-variant-numeric:tabular-nums; word-break:break-all;
+      }
+      .item-code.none{ background:var(--red-bg); }
+      .item-code.none .cv{ color:var(--red); font-size:.78rem; }
+      .item-main{ flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:.18rem; }
+      .item-main .nm{ font-weight:800; line-height:1.5; font-size:.99rem; }
+      .item-main .dt{ font-size:.79rem; color:var(--muted); line-height:1.55; }
+      .item-status{ font-size:.74rem; font-weight:800; }
+      .item-status.ok{ color:var(--green); }
+      .item-status.low{ color:var(--amber-ink); }
+      .item-status.out{ color:var(--red); }
+      .item-qty{
+        flex:none; min-width:4.3rem; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        border-radius:.65rem; border:1px solid var(--line); background:var(--bg); padding:.3rem .35rem; text-align:center;
+      }
+      .item-qty b{ font-size:1.22rem; line-height:1.25; font-variant-numeric:tabular-nums; }
+      .item-qty span{ font-size:.72rem; color:var(--muted); font-weight:700; line-height:1.35; }
+      .item-qty.low{ background:var(--amber-bg); border-color:transparent; }
+      .item-qty.low b{ color:var(--amber-ink); }
+      .item-qty.out{ background:var(--red-bg); border-color:transparent; }
+      .item-qty.out b{ color:var(--red); }
+      .item-edit{ align-self:center; flex:none; }
+      .more-wrap{ text-align:center; margin:.4rem 0 .9rem; }
+      .more-wrap .btn{ width:auto; padding:.55rem 1.6rem; }
+      .more-wrap .left-txt{ font-size:.82rem; color:var(--muted); font-weight:700; margin-top:.4rem; }
       .tag-add{ color:var(--green); font-weight:800; }
       .tag-issue{ color:var(--red); font-weight:800; }
       .thumb{ width:52px; height:52px; object-fit:cover; border-radius:.6rem; border:1px solid var(--line); flex:none; background:var(--bg); cursor:pointer; transition:transform .18s ease, box-shadow .18s ease; }
@@ -610,13 +684,37 @@
 
         <!-- items -->
         <div class="mview" id="mv-items" style="display:none">
-          <h2 class="sec">الأصناف</h2>
-          <label class="f" for="mItemWh">المخزن</label>
-          <select class="inp" id="mItemWh"></select>
-          <label class="f" for="mItemSearch">البحث عن صنف</label>
-          <input class="inp" id="mItemSearch" type="search" placeholder="ابحث بكود الصنف أو اسمه…" />
-          <div style="height:.7rem"></div>
+          <h2 class="sec">الأصناف والأرصدة</h2>
+          <div class="items-toolbar">
+            <label class="f" for="mItemWh">المخزن</label>
+            <select class="inp" id="mItemWh"></select>
+            <label class="f" for="mItemSearch">البحث عن صنف</label>
+            <input class="inp" id="mItemSearch" type="search" placeholder="ابحث بكود الصنف أو اسمه أو قسمه…" />
+            <label class="f" for="mItemCat">القسم</label>
+            <select class="inp" id="mItemCat"></select>
+            <label class="f">عرض</label>
+            <div class="fchips" id="mItemFilters">
+              <button type="button" data-mfilter="all" class="on">الكل</button>
+              <button type="button" data-mfilter="ok">متوفر</button>
+              <button type="button" data-mfilter="low">قرب يخلص</button>
+              <button type="button" data-mfilter="out">نافد</button>
+            </div>
+            <div class="items-meta">
+              <span class="cnt-txt" id="mItemCount"></span>
+              <select class="inp" id="mItemSort" aria-label="ترتيب الأصناف">
+                <option value="code">الترتيب: حسب الكود</option>
+                <option value="name">الترتيب: حسب الاسم</option>
+                <option value="qtyAsc">الترتيب: الرصيد الأقل أولًا</option>
+                <option value="qtyDesc">الترتيب: الرصيد الأعلى أولًا</option>
+              </select>
+            </div>
+          </div>
+          <div class="items-stats" id="mItemStats"></div>
           <div id="mItemList"></div>
+          <div class="more-wrap" id="mItemMoreWrap" style="display:none">
+            <button class="btn ghost" type="button" id="mItemMore">عرض المزيد</button>
+            <div class="left-txt" id="mItemMoreTxt"></div>
+          </div>
           <div class="card">
             <h3 class="sub" style="margin-top:0">إضافة صنف جديد</h3>
             <form id="mAddItemForm">
@@ -627,6 +725,9 @@
               <p class="small muted" style="margin:.35rem 0 0">كل صنف له كود خاص بيه في المخزن ومبيتكررش — البحث والصرف والإضافة بيتموا بالكود.</p>
               <label class="f" for="mNewUnit">الوحدة</label>
               <input class="inp" id="mNewUnit" value="قطعة" />
+              <label class="f" for="mNewCategory">القسم (اختياري)</label>
+              <input class="inp" id="mNewCategory" list="mCatList" placeholder="اختر قسمًا موجودًا أو اكتب قسمًا جديدًا — فاضي يعني بدون قسم" />
+              <datalist id="mCatList"></datalist>
               <label class="f" for="mNewQty">الكمية الافتتاحية</label>
               <input class="inp" id="mNewQty" type="number" min="0" step="1" value="0" />
               <label class="f" for="mNewMin">حد النقص (تنبيه عند الوصول له)</label>
@@ -659,6 +760,9 @@
                 <input class="inp" id="mmNewCode" dir="ltr" placeholder="مثال: A-101" />
                 <label class="f" for="mmNewUnit">الوحدة</label>
                 <input class="inp" id="mmNewUnit" value="قطعة" />
+                <label class="f" for="mmNewCategory">القسم (اختياري)</label>
+                <input class="inp" id="mmNewCategory" list="mmCatList" placeholder="اختر قسمًا موجودًا أو اكتب قسمًا جديدًا" />
+                <datalist id="mmCatList"></datalist>
               </div>
               <label class="f" for="mmQty">الكمية</label>
               <input class="inp" id="mmQty" type="number" min="1" step="1" required />
@@ -884,10 +988,34 @@
 
           <!-- items -->
           <div class="kview" id="kv-items">
-            <h2 class="sec" style="margin-top:1rem">الأصناف</h2>
-            <input class="inp" id="kSearch" type="search" placeholder="ابحث بكود الصنف أو اسمه…" />
-            <div style="height:.7rem"></div>
+            <h2 class="sec" style="margin-top:1rem">الأصناف والأرصدة</h2>
+            <div class="items-toolbar">
+              <input class="inp" id="kSearch" type="search" placeholder="ابحث بكود الصنف أو اسمه أو قسمه…" aria-label="البحث عن صنف" />
+              <label class="f" for="kItemCat">القسم</label>
+              <select class="inp" id="kItemCat"></select>
+              <label class="f">عرض</label>
+              <div class="fchips" id="kItemFilters">
+                <button type="button" data-kfilter="all" class="on">الكل</button>
+                <button type="button" data-kfilter="ok">متوفر</button>
+                <button type="button" data-kfilter="low">قرب يخلص</button>
+                <button type="button" data-kfilter="out">نافد</button>
+              </div>
+              <div class="items-meta">
+                <span class="cnt-txt" id="kItemCount"></span>
+                <select class="inp" id="kItemSort" aria-label="ترتيب الأصناف">
+                  <option value="code">الترتيب: حسب الكود</option>
+                  <option value="name">الترتيب: حسب الاسم</option>
+                  <option value="qtyAsc">الترتيب: الرصيد الأقل أولًا</option>
+                  <option value="qtyDesc">الترتيب: الرصيد الأعلى أولًا</option>
+                </select>
+              </div>
+            </div>
+            <div class="items-stats" id="kItemStats"></div>
             <div id="kItemList"></div>
+            <div class="more-wrap" id="kItemMoreWrap" style="display:none">
+              <button class="btn ghost" type="button" id="kItemMore">عرض المزيد</button>
+              <div class="left-txt" id="kItemMoreTxt"></div>
+            </div>
             <div class="card" id="kAddItemCard" style="display:none">
               <h3 class="sub" style="margin-top:0">إضافة صنف جديد</h3>
               <form id="kAddItemForm">
@@ -898,6 +1026,9 @@
                 <p class="small muted" style="margin:.35rem 0 0">كل صنف له كود خاص بيه في المخزن ومبيتكررش — البحث والصرف والإضافة بيتموا بالكود.</p>
                 <label class="f" for="kNewUnit">الوحدة</label>
                 <input class="inp" id="kNewUnit" value="قطعة" />
+                <label class="f" for="kNewCategory">القسم (اختياري)</label>
+                <input class="inp" id="kNewCategory" list="kCatList" placeholder="اختر قسمًا موجودًا أو اكتب قسمًا جديدًا — فاضي يعني بدون قسم" />
+                <datalist id="kCatList"></datalist>
                 <label class="f" for="kNewQty">الكمية الافتتاحية</label>
                 <input class="inp" id="kNewQty" type="number" min="0" step="1" value="0" />
                 <label class="f" for="kNewMin">حد النقص</label>
@@ -927,6 +1058,9 @@
                   <input class="inp" id="mvNewCode" dir="ltr" placeholder="مثال: A-101" />
                   <label class="f" for="mvNewUnit">الوحدة</label>
                   <input class="inp" id="mvNewUnit" value="قطعة" />
+                  <label class="f" for="mvNewCategory">القسم (اختياري)</label>
+                  <input class="inp" id="mvNewCategory" list="mvCatList" placeholder="اختر قسمًا موجودًا أو اكتب قسمًا جديدًا" />
+                  <datalist id="mvCatList"></datalist>
                 </div>
                 <label class="f" for="mvQty">الكمية</label>
                 <input class="inp" id="mvQty" type="number" min="1" step="1" required />
@@ -1095,6 +1229,8 @@
           <input class="inp" id="eiName" required />
           <label class="f" for="eiCode">كود الصنف</label>
           <input class="inp" id="eiCode" dir="ltr" required placeholder="مثال: A-101" />
+          <label class="f" for="eiCategory">القسم (اختياري)</label>
+          <input class="inp" id="eiCategory" list="mCatList" placeholder="اختر قسمًا موجودًا أو اكتب قسمًا جديدًا — فاضي يعني بدون قسم" />
           <label class="f" for="eiMin">حد النقص</label>
           <input class="inp" id="eiMin" type="number" min="0" step="1" />
           <div style="height:.9rem"></div>
@@ -1205,6 +1341,8 @@
         moveType:null, reqType:null,
         keeperItems:[], curPermitId:null, curPermit:null,
         priceTab:"workshop", wpRows:[], ppRows:[], mItems:[],
+        mItemFilter:"all", mItemSort:"code", mItemLimit:60, mItemCat:"all",
+        kItemFilter:"all", kItemSort:"code", kItemLimit:60, kItemCat:"all",
         mMoveType:null, mMoveItems:[], mrType:"all", krType:"all",
         chatConv:null, chatMsgs:[], chatIds:{}, chatReads:{}, chatUnread:{}, chatKeepers:[], chatEntries:[], chatDirectory:{},
         chatChannel:null, chatInitDone:false, chatPendingFile:null, chatHasMore:false, chatLoadingOlder:false,
@@ -1244,13 +1382,181 @@
       /* ===== كود الصنف: كل صنف له كود خاص بيه في مخزنه، والإدخال والبحث بيتموا بالكود ===== */
       function normCode(c){ return String(c == null ? "" : c).trim().toLowerCase(); }
       function itemLabel(it){ return (it && it.code ? it.code + " — " : "") + (it ? (it.name || "") : ""); }
+      /* ===== ترتيب الأكواد: الأكواد عندنا بصيغة «رقم/مجموعة» (زي 42/1 و 7/16)، فالترتيب الصح
+         يتجمع حسب رقم المجموعة (بعد الشرطة) الأول وبعدين الرقم نفسه تصاعديًا رقميًا —
+         مش ترتيب نصي (اللي كان بيحط 10 قبل 2 ويخلي الأكواد شابكة في بعضها) ===== */
+      function naturalCompare(a, b){
+        var pa = String(a == null ? "" : a).split(/(\d+)/), pb = String(b == null ? "" : b).split(/(\d+)/);
+        var n = Math.max(pa.length, pb.length);
+        for (var i = 0; i < n; i++){
+          var xa = pa[i] || "", xb = pb[i] || "";
+          if (xa === xb) continue;
+          var na = /^\d+$/.test(xa) ? Number(xa) : NaN, nb = /^\d+$/.test(xb) ? Number(xb) : NaN;
+          if (!isNaN(na) && !isNaN(nb)) return na - nb;
+          return xa < xb ? -1 : 1;
+        }
+        return 0;
+      }
+      function codeGroupOf(code){
+        var c = String(code == null ? "" : code).trim();
+        if (!c) return null;
+        var seg = c.split("/");
+        if (seg.length === 2 && seg[1].trim() !== "" && !isNaN(Number(seg[1]))) return seg[1].trim();
+        return null;
+      }
+      function compareItemCodes(a, b){
+        var ca = String(a && a.code != null ? a.code : "").trim(), cb = String(b && b.code != null ? b.code : "").trim();
+        if (!ca && !cb) return 0;
+        if (!ca) return 1;   // اللي من غير كود ييجي في الآخر
+        if (!cb) return -1;
+        var ga = codeGroupOf(ca), gb = codeGroupOf(cb);
+        if (ga !== null && gb !== null){
+          var dg = Number(ga) - Number(gb);
+          if (dg) return dg;
+          return naturalCompare(ca.split("/")[0], cb.split("/")[0]) || naturalCompare(ca, cb);
+        }
+        if (ga !== null) return -1;
+        if (gb !== null) return 1;
+        return naturalCompare(ca, cb);
+      }
+      function sortItemsBy(items, mode){
+        var arr = items.slice();
+        if (mode === "name") arr.sort(function(a, b){ return String(a.name || "").localeCompare(String(b.name || ""), "ar") || compareItemCodes(a, b); });
+        else if (mode === "qtyAsc") arr.sort(function(a, b){ return (Number(a.quantity) || 0) - (Number(b.quantity) || 0) || compareItemCodes(a, b); });
+        else if (mode === "qtyDesc") arr.sort(function(a, b){ return (Number(b.quantity) || 0) - (Number(a.quantity) || 0) || compareItemCodes(a, b); });
+        else arr.sort(function(a, b){ return compareItemCodes(a, b) || String(a.name || "").localeCompare(String(b.name || ""), "ar"); });
+        return arr;
+      }
+      /* ===== القسم (category): نص اختياري على الصنف — فاضي/ null يعني «بدون قسم» ===== */
+      function itemCatOf(it){ return String((it && it.category) || "").trim(); }
+      /* ===== تحميل كل أصناف المخزن: PostgREST بيرجع 1000 صف كحد أقصى في الطلب الواحد،
+         فبنطلب على صفحات range لحد ما نجيب الكل — من غيرها أي مخزن فيه أكتر من 1000 صنف
+         (الهوائي فيه 3,352) كانت أصنافه بتتقطع ومبتظهرش ولا بتتلاقى في البحث ===== */
+      function fetchAllItems(warehouseIds, columns){
+        var ids = warehouseIds || [];
+        var PAGE = 1000, all = [];
+        function page(from){
+          var q = sb.from("items").select(columns || "*");
+          if (ids.length === 1) q = q.eq("warehouse_id", ids[0]);
+          else if (ids.length > 1) q = q.in("warehouse_id", ids);
+          return q.order("code", { ascending:true, nullsFirst:false }).order("name").order("id")
+            .range(from, from + PAGE - 1).then(function(r){
+              if (r.error) throw r.error;
+              var rows = r.data || [];
+              all = all.concat(rows);
+              if (rows.length === PAGE) return page(from + PAGE);
+              return all;
+            });
+        }
+        return page(0);
+      }
+      /* تعبئة اختيار «القسم» وقائمة الاقتراحات من أصناف المخزن الحالي: «كل الأقسام» + كل قسم بعدد أصنافه + «بدون قسم» آخر حاجة */
+      function fillCategoryControls(sel, datalist, items, current){
+        var counts = {}, noneCount = 0;
+        items.forEach(function(it){
+          var c = itemCatOf(it);
+          if (c) counts[c] = (counts[c] || 0) + 1; else noneCount++;
+        });
+        var cats = Object.keys(counts).sort(function(a, b){ return a.localeCompare(b, "ar"); });
+        if (datalist) datalist.innerHTML = cats.map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join("");
+        if (!sel) return current || "all";
+        var val = current || "all";
+        if (val !== "all" && val !== "__none__" && !counts[val]) val = "all";
+        if (val === "__none__" && !noneCount) val = "all";
+        var html = '<option value="all">كل الأقسام (' + items.length + ' صنف)</option>' +
+          cats.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + ' (' + counts[c] + ')</option>'; }).join("");
+        if (noneCount) html += '<option value="__none__">بدون قسم (' + noneCount + ')</option>';
+        sel.innerHTML = html;
+        sel.value = val;
+        return val;
+      }
+      function itemStatusOf(it){
+        var q = Number(it.quantity) || 0, mn = Number(it.min_quantity) || 0;
+        if (q <= 0) return "out";
+        if (q <= mn) return "low";
+        return "ok";
+      }
+      var ITEM_STATUS_TXT = { ok:"متوفر", low:"قرب يخلص", out:"نافد" };
+      function itemsStatsHtml(items){
+        var ok = 0, low = 0, out = 0;
+        items.forEach(function(it){ var s = itemStatusOf(it); if (s === "ok") ok++; else if (s === "low") low++; else out++; });
+        return '<div class="istat"><b>' + items.length + '</b><span>إجمالي الأصناف</span></div>' +
+          '<div class="istat ok"><b>' + ok + '</b><span>متوفر</span></div>' +
+          '<div class="istat low"><b>' + low + '</b><span>قرب يخلص</span></div>' +
+          '<div class="istat out"><b>' + out + '</b><span>نافد</span></div>';
+      }
+      function itemCardHtml(it, withEdit){
+        var st = itemStatusOf(it);
+        var codeHtml = it.code
+          ? '<div class="item-code"><span class="cl">الكود</span><span class="cv">' + esc(it.code) + '</span></div>'
+          : '<div class="item-code none"><span class="cl">الكود</span><span class="cv">بدون كود</span></div>';
+        return '<div class="item-card">' + codeHtml +
+          '<div class="item-main"><div class="nm">' + esc(it.name) + '</div>' +
+          '<div class="dt">الوحدة: ' + esc(it.unit || "قطعة") + ' • حد النقص: ' + esc(it.min_quantity != null ? it.min_quantity : 0) + (itemCatOf(it) ? ' • القسم: ' + esc(itemCatOf(it)) : '') + '</div>' +
+          '<div class="item-status ' + st + '">' + ITEM_STATUS_TXT[st] + (st === "low" ? ' — وصل حد النقص' : (st === "out" ? ' — الرصيد صفر' : '')) + '</div></div>' +
+          '<div class="item-qty ' + (st === "ok" ? "" : st) + '"><b>' + esc(it.quantity != null ? it.quantity : 0) + '</b><span>' + esc(it.unit || "قطعة") + '</span></div>' +
+          (withEdit ? '<button class="btn ghost sm item-edit" type="button" data-edit-item="' + it.id + '">تعديل</button>' : '') +
+          '</div>';
+      }
+      /* بناء قائمة الأصناف: فلتر قسم + بحث (اسم/كود/قسم) + فلتر حالة + ترتيب + تجميع حسب مجموعة الكود + عرض تدريجي */
+      function buildItemsView(items, opts){
+        var q = (opts.q || "").trim().toLowerCase();
+        var inCat = items.filter(function(it){
+          if (!opts.cat || opts.cat === "all") return true;
+          if (opts.cat === "__none__") return !itemCatOf(it);
+          return itemCatOf(it) === opts.cat;
+        });
+        var searched = inCat.filter(function(it){
+          return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0 || itemCatOf(it).toLowerCase().indexOf(q) >= 0;
+        });
+        var counts = { all: searched.length, ok: 0, low: 0, out: 0 };
+        searched.forEach(function(it){ counts[itemStatusOf(it)]++; });
+        var filtered = opts.filter === "all" ? searched : searched.filter(function(it){ return itemStatusOf(it) === opts.filter; });
+        var sorted = sortItemsBy(filtered, opts.sort);
+        var visible = sorted.slice(0, opts.limit);
+        var html = "";
+        if (opts.sort === "code"){
+          var lastGroup = "__start__", groupCount = 0, groupStart = 0;
+          var groupHeads = [];
+          visible.forEach(function(it, idx){
+            var g = it.code ? (codeGroupOf(it.code) || "other") : "none";
+            if (g !== lastGroup){
+              if (lastGroup !== "__start__") groupHeads.push({ at: groupStart, count: groupCount, key: lastGroup });
+              lastGroup = g; groupStart = idx; groupCount = 0;
+            }
+            groupCount++;
+          });
+          if (lastGroup !== "__start__") groupHeads.push({ at: groupStart, count: groupCount, key: lastGroup });
+          var headAt = {};
+          groupHeads.forEach(function(h){ headAt[h.at] = h; });
+          visible.forEach(function(it, idx){
+            var h = headAt[idx];
+            if (h){
+              var label = h.key === "none" ? "أصناف بدون كود" : (h.key === "other" ? "أكواد أخرى" : "مجموعة الأكواد /" + h.key);
+              html += '<div class="group-head"><span>' + esc(label) + '</span><span class="gcount">' + h.count + ' صنف</span></div>';
+            }
+            html += itemCardHtml(it, opts.withEdit);
+          });
+        } else {
+          html = visible.map(function(it){ return itemCardHtml(it, opts.withEdit); }).join("");
+        }
+        return { html: html, shown: visible.length, total: filtered.length, counts: counts };
+      }
+      function syncFilterChips(container, counts, active){
+        container.querySelectorAll("button").forEach(function(b){
+          var key = b.getAttribute("data-mfilter") || b.getAttribute("data-kfilter");
+          b.classList.toggle("on", key === active);
+          var base = key === "all" ? "الكل" : ITEM_STATUS_TXT[key];
+          b.innerHTML = esc(base) + ' <span class="cnt">(' + (counts[key] || 0) + ')</span>';
+        });
+      }
       function codeTaken(warehouseId, code, excludeId){
         var nc = normCode(code);
         if (!nc || !warehouseId) return Promise.resolve(false);
-        return sb.from("items").select("id, code").eq("warehouse_id", warehouseId).then(function(r){
-          if (r.error) return false;
-          return (r.data || []).some(function(x){ return x.id !== excludeId && normCode(x.code) === nc; });
-        });
+        // فحص التكرار لازم يشوف كل أصناف المخزن — بنجيبها مرقّمة عشان مخزن كبير ميعدّيش كود مكرر بعد الصف 1000
+        return fetchAllItems([warehouseId], "id, code").then(function(rows){
+          return rows.some(function(x){ return x.id !== excludeId && normCode(x.code) === nc; });
+        }).catch(function(){ return false; });
       }
       /* ===== اسم المستخدم بدل الإيميل: Supabase Auth محتاج إيميل داخليًا، فبنولّد إيميل داخلي من اسم المستخدم ومبيظهرش للمستخدم أبدًا ===== */
       var INTERNAL_EMAIL_DOMAIN = "warehouse-erp.local";
@@ -1589,12 +1895,12 @@
 
       function loadDashboard(){
         Promise.all([
-          sb.from("items").select("id, warehouse_id, name, code, unit, quantity, min_quantity"),
+          fetchAllItems(S.warehouses.map(function(w){ return w.id; }), "id, warehouse_id, name, code, unit, quantity, min_quantity").catch(function(){ return []; }),
           sb.from("movements").select("*").order("created_at", { ascending:false }).limit(20),
           sb.from("requests").select("*").order("created_at", { ascending:false }).limit(10),
           sb.from("profiles").select("id, full_name, email, active")
         ]).then(function(rs){
-          var items = rs[0].data || [], moves = rs[1].data || [], reqs = rs[2].data || [];
+          var items = rs[0] || [], moves = rs[1].data || [], reqs = rs[2].data || [];
           // new account activation requests
           var pendingUsers = (rs[3].data || []).filter(function(p){ return !p.active; });
           setPendingBadge(pendingUsers.length);
@@ -1707,39 +2013,49 @@
         sel.innerHTML = S.warehouses.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("");
       }
       function renderManagerItems(){
-        var q = $("mItemSearch").value.trim().toLowerCase();
-        var items = S.mItems.filter(function(it){
-          return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
-        });
-        $("mItemList").innerHTML = items.length ? items.map(function(it){
-          var low = Number(it.quantity) <= Number(it.min_quantity);
-          return '<div class="lrow"><div class="grow"><div class="nm">' + esc(it.name) + (it.code ? ' <span class="code-chip">' + esc(it.code) + '</span>' : ' <span class="badge off">بدون كود</span>') + '</div>' +
-            '<div class="dt">حد النقص: ' + esc(it.min_quantity) + '</div></div>' +
-            '<span class="qty' + (low ? " low" : "") + '">' + esc(it.quantity) + ' ' + esc(it.unit || "") + '</span>' +
-            '<button class="btn ghost sm" type="button" data-edit-item="' + it.id + '">تعديل</button></div>';
-        }).join("") : '<div class="empty">' + (q ? "لا توجد أصناف مطابقة للبحث" : "لا توجد أصناف في هذا المخزن بعد") + '</div>';
+        var view = buildItemsView(S.mItems, { q: $("mItemSearch").value, filter: S.mItemFilter, sort: S.mItemSort, limit: S.mItemLimit, cat: S.mItemCat, withEdit: true });
+        $("mItemStats").innerHTML = itemsStatsHtml(S.mItems);
+        syncFilterChips($("mItemFilters"), view.counts, S.mItemFilter);
+        $("mItemCount").textContent = view.total ? ("عرض " + view.shown + " من " + view.total + " صنف" + (S.mItemCat !== "all" ? " — قسم: " + (S.mItemCat === "__none__" ? "بدون قسم" : S.mItemCat) : "")) : "";
+        $("mItemList").innerHTML = view.total ? view.html
+          : '<div class="empty">' + (S.mItems.length ? "لا توجد أصناف مطابقة للبحث أو الفلتر الحالي" : "لا توجد أصناف في هذا المخزن بعد") + '</div>';
+        var moreWrap = $("mItemMoreWrap");
+        if (view.total > view.shown){
+          moreWrap.style.display = "";
+          $("mItemMoreTxt").textContent = "باقي " + (view.total - view.shown) + " صنف — دوس «عرض المزيد» أو ابحث بكود الصنف للوصول السريع";
+        } else moreWrap.style.display = "none";
         $("mItemList").querySelectorAll("[data-edit-item]").forEach(function(b){
           b.addEventListener("click", function(){
             var it = S.mItems.filter(function(x){ return x.id === b.getAttribute("data-edit-item"); })[0];
             if (!it) return;
-            $("eiId").value = it.id; $("eiName").value = it.name; $("eiCode").value = it.code || ""; $("eiMin").value = it.min_quantity;
+            $("eiId").value = it.id; $("eiName").value = it.name; $("eiCode").value = it.code || ""; $("eiCategory").value = itemCatOf(it); $("eiMin").value = it.min_quantity;
             $("editItemModal").classList.add("on");
           });
         });
       }
       function loadManagerItems(){
+        S.mItemLimit = 60;
         var sel = $("mItemWh");
         if (!sel.options.length) fillWarehouseSelect(sel);
         var whId = sel.value || (S.warehouses[0] && S.warehouses[0].id);
         if (!whId){ $("mItemList").innerHTML = '<div class="empty">لا توجد مخازن</div>'; return; }
-        sb.from("items").select("*").eq("warehouse_id", whId).order("code", { ascending:true, nullsFirst:false }).order("name").then(function(r){
-          if (r.error){ $("mItemList").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; S.mItems = []; return; }
-          S.mItems = r.data || [];
+        $("mItemList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ تحميل كل أصناف المخزن…</div>';
+        fetchAllItems([whId], "*").then(function(rows){
+          S.mItems = sortItemsBy(rows, "code");
+          S.mItemCat = fillCategoryControls($("mItemCat"), $("mCatList"), S.mItems, S.mItemCat);
           renderManagerItems();
+        }).catch(function(err){
+          $("mItemList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>'; S.mItems = [];
         });
       }
-      $("mItemWh").addEventListener("change", loadManagerItems);
-      $("mItemSearch").addEventListener("input", renderManagerItems);
+      $("mItemWh").addEventListener("change", function(){ S.mItemLimit = 60; S.mItemCat = "all"; loadManagerItems(); });
+      $("mItemCat").addEventListener("change", function(){ S.mItemCat = this.value; S.mItemLimit = 60; renderManagerItems(); });
+      $("mItemSearch").addEventListener("input", function(){ S.mItemLimit = 60; renderManagerItems(); });
+      $("mItemFilters").querySelectorAll("[data-mfilter]").forEach(function(b){
+        b.addEventListener("click", function(){ S.mItemFilter = b.getAttribute("data-mfilter"); S.mItemLimit = 60; renderManagerItems(); });
+      });
+      $("mItemSort").addEventListener("change", function(){ S.mItemSort = this.value; S.mItemLimit = 60; renderManagerItems(); });
+      $("mItemMore").addEventListener("click", function(){ S.mItemLimit += 60; renderManagerItems(); });
       $("eiCancel").addEventListener("click", function(){ $("editItemModal").classList.remove("on"); });
       $("editItemForm").addEventListener("submit", function(e){
         e.preventDefault();
@@ -1751,7 +2067,7 @@
         btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
         codeTaken(cur ? cur.warehouse_id : null, code, id).then(function(taken){
           if (taken){ btn.disabled = false; btn.textContent = "حفظ"; toast("كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر", "err"); return; }
-          return sb.from("items").update({ name: $("eiName").value.trim(), code: code, min_quantity: parseInt($("eiMin").value, 10) || 0 })
+          return sb.from("items").update({ name: $("eiName").value.trim(), code: code, category: $("eiCategory").value.trim() || null, min_quantity: parseInt($("eiMin").value, 10) || 0 })
             .eq("id", id).then(function(r){
               btn.disabled = false; btn.textContent = "حفظ";
               if (r.error){ toast(friendlyErr(r.error), "err"); return; }
@@ -1774,6 +2090,7 @@
             warehouse_id: whId,
             name: $("mNewName").value.trim(),
             code: code,
+            category: $("mNewCategory").value.trim() || null,
             unit: $("mNewUnit").value.trim() || "قطعة",
             quantity: parseInt($("mNewQty").value, 10) || 0,
             min_quantity: parseInt($("mNewMin").value, 10) || 0,
@@ -1822,10 +2139,11 @@
       function loadManagerMoveItems(){
         var whId = $("mmWh").value || (S.warehouses[0] && S.warehouses[0].id);
         if (!whId){ S.mMoveItems = []; renderManagerMoveItemOptions(); return; }
-        sb.from("items").select("*").eq("warehouse_id", whId).order("code", { ascending:true, nullsFirst:false }).order("name").then(function(r){
-          S.mMoveItems = r.error ? [] : (r.data || []);
+        fetchAllItems([whId], "*").then(function(rows){
+          S.mMoveItems = sortItemsBy(rows, "code");
+          fillCategoryControls(null, $("mmCatList"), S.mMoveItems, "all");
           renderManagerMoveItemOptions();
-        });
+        }).catch(function(){ S.mMoveItems = []; renderManagerMoveItemOptions(); });
       }
       function renderManagerMoveItemOptions(){
         var q = $("mmItemSearch").value.trim().toLowerCase();
@@ -1833,6 +2151,7 @@
         var items = S.mMoveItems.filter(function(it){
           return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
         });
+        items = sortItemsBy(items, "code");
         var html = items.map(function(it){
           return '<option value="' + it.id + '">' + esc(itemLabel(it)) + ' (المتاح: ' + esc(it.quantity) + ' ' + esc(it.unit || "") + ')</option>';
         }).join("");
@@ -1878,6 +2197,7 @@
             if (taken) throw new Error("كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر");
             return sb.from("items").insert({
               warehouse_id: whId, name: nm, code: ncode,
+              category: $("mmNewCategory").value.trim() || null,
               unit: $("mmNewUnit").value.trim() || "قطعة",
               quantity: 0, min_quantity: 0, created_by: S.user.id
             }).select("id").single().then(function(r){
@@ -1930,10 +2250,10 @@
         var ids = (warehouseIds && warehouseIds.length) ? warehouseIds : S.warehouses.map(function(w){ return w.id; });
         return Promise.all([
           sb.from("movements").select("*").in("warehouse_id", ids).order("created_at", { ascending:false }).limit(1000),
-          sb.from("items").select("id, name, code, warehouse_id").in("warehouse_id", ids)
+          fetchAllItems(ids, "id, name, code, warehouse_id").catch(function(){ return []; })
         ]).then(function(rs){
           if (rs[0].error) throw rs[0].error;
-          var itemById = {}; (rs[1].data || []).forEach(function(it){ itemById[it.id] = it; });
+          var itemById = {}; (rs[1] || []).forEach(function(it){ itemById[it.id] = it; });
           var rows = (rs[0].data || []).filter(function(m){ return cairoDayStr(m.created_at) === dateStr; });
           if (typeFilter === "add") rows = rows.filter(function(m){ return isAdd(m.type); });
           if (typeFilter === "issue") rows = rows.filter(function(m){ return !isAdd(m.type); });
@@ -1955,11 +2275,11 @@
         Promise.all([
           sb.from("movements").select("*").in("warehouse_id", ids).ilike("reference_no", pattern).order("created_at", { ascending:false }).limit(100),
           sb.from("maintenance_permits").select("*").in("warehouse_id", ids).ilike("permit_no", pattern).order("created_at", { ascending:false }).limit(100),
-          sb.from("items").select("id, name, code").in("warehouse_id", ids)
+          fetchAllItems(ids, "id, name, code").catch(function(){ return []; })
         ]).then(function(rs){
           var moves = rs[0].error ? [] : (rs[0].data || []);
           var permits = rs[1].error ? [] : (rs[1].data || []);
-          var itemById = {}; (rs[2].data || []).forEach(function(it){ itemById[it.id] = it; });
+          var itemById = {}; (rs[2] || []).forEach(function(it){ itemById[it.id] = it; });
           if (!moves.length && !permits.length){
             container.innerHTML = '<div class="empty">لا توجد نتائج برقم الإذن (السيريال) «' + esc(serial) + '»</div>';
             return;
@@ -2417,6 +2737,7 @@
       }
       $("kWhPicker").addEventListener("change", function(){
         S.curWh = this.value;
+        S.kItemCat = "all";
         var cur = "items";
         ["items","move","request","mylog","report","permits","chat","thread"].forEach(function(v){ if ($("kv-"+v).style.display !== "none") cur = v; });
         keeperNav(cur);
@@ -2425,26 +2746,37 @@
       /* ----- keeper: items ----- */
       function loadKeeperItems(){
         if (!S.curWh) return;
+        S.kItemLimit = 60;
         $("kAddItemCard").style.display = S.perms.add_items ? "" : "none";
-        sb.from("items").select("*").eq("warehouse_id", S.curWh).order("code", { ascending:true, nullsFirst:false }).order("name").then(function(r){
-          if (r.error){ $("kItemList").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; S.keeperItems = []; return; }
-          S.keeperItems = r.data || [];
+        $("kItemList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ تحميل كل أصناف المخزن…</div>';
+        fetchAllItems([S.curWh], "*").then(function(rows){
+          S.keeperItems = sortItemsBy(rows, "code");
+          S.kItemCat = fillCategoryControls($("kItemCat"), $("kCatList"), S.keeperItems, S.kItemCat);
           renderKeeperItems();
+        }).catch(function(err){
+          $("kItemList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>'; S.keeperItems = [];
         });
       }
       function renderKeeperItems(){
-        var q = $("kSearch").value.trim().toLowerCase();
-        var items = S.keeperItems.filter(function(it){
-          return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
-        });
-        $("kItemList").innerHTML = items.length ? items.map(function(it){
-          var low = Number(it.quantity) <= Number(it.min_quantity);
-          return '<div class="lrow"><div class="grow"><div class="nm">' + esc(it.name) + (it.code ? ' <span class="code-chip">' + esc(it.code) + '</span>' : '') + '</div>' +
-            (low ? '<div class="dt" style="color:var(--red); font-weight:700">الكمية وصلت حد النقص</div>' : '') + '</div>' +
-            '<span class="qty' + (low ? " low" : "") + '">' + esc(it.quantity) + ' ' + esc(it.unit || "") + '</span></div>';
-        }).join("") : '<div class="empty">لا توجد أصناف مطابقة</div>';
+        var view = buildItemsView(S.keeperItems, { q: $("kSearch").value, filter: S.kItemFilter, sort: S.kItemSort, limit: S.kItemLimit, cat: S.kItemCat, withEdit: false });
+        $("kItemStats").innerHTML = itemsStatsHtml(S.keeperItems);
+        syncFilterChips($("kItemFilters"), view.counts, S.kItemFilter);
+        $("kItemCount").textContent = view.total ? ("عرض " + view.shown + " من " + view.total + " صنف" + (S.kItemCat !== "all" ? " — قسم: " + (S.kItemCat === "__none__" ? "بدون قسم" : S.kItemCat) : "")) : "";
+        $("kItemList").innerHTML = view.total ? view.html
+          : '<div class="empty">' + (S.keeperItems.length ? "لا توجد أصناف مطابقة للبحث أو الفلتر الحالي" : "لا توجد أصناف في هذا المخزن بعد") + '</div>';
+        var moreWrap = $("kItemMoreWrap");
+        if (view.total > view.shown){
+          moreWrap.style.display = "";
+          $("kItemMoreTxt").textContent = "باقي " + (view.total - view.shown) + " صنف — دوس «عرض المزيد» أو ابحث بكود الصنف للوصول السريع";
+        } else moreWrap.style.display = "none";
       }
-      $("kSearch").addEventListener("input", renderKeeperItems);
+      $("kSearch").addEventListener("input", function(){ S.kItemLimit = 60; renderKeeperItems(); });
+      $("kItemCat").addEventListener("change", function(){ S.kItemCat = this.value; S.kItemLimit = 60; renderKeeperItems(); });
+      $("kItemFilters").querySelectorAll("[data-kfilter]").forEach(function(b){
+        b.addEventListener("click", function(){ S.kItemFilter = b.getAttribute("data-kfilter"); S.kItemLimit = 60; renderKeeperItems(); });
+      });
+      $("kItemSort").addEventListener("change", function(){ S.kItemSort = this.value; S.kItemLimit = 60; renderKeeperItems(); });
+      $("kItemMore").addEventListener("click", function(){ S.kItemLimit += 60; renderKeeperItems(); });
       $("kAddItemForm").addEventListener("submit", function(e){
         e.preventDefault();
         var btn = $("kAddItemBtn");
@@ -2457,6 +2789,7 @@
             warehouse_id: S.curWh,
             name: $("kNewName").value.trim(),
             code: code,
+            category: $("kNewCategory").value.trim() || null,
             unit: $("kNewUnit").value.trim() || "قطعة",
             quantity: parseInt($("kNewQty").value, 10) || 0,
             min_quantity: parseInt($("kNewMin").value, 10) || 0,
@@ -2507,10 +2840,11 @@
         $("mvPhotoLabel").textContent = isPartsAddNow ? "تصوير إذن الإضافة" : "تصوير ورقة الصرف";
         $("mvRefLabel").textContent = isPartsAddNow ? "رقم الإذن (السيريال) — مطلوب" : "رقم الإذن / المستند (اختياري)";
         updateMoveTotal();
-        sb.from("items").select("*").eq("warehouse_id", S.curWh).order("code", { ascending:true, nullsFirst:false }).order("name").then(function(r){
-          S.keeperItems = r.error ? [] : (r.data || []);
+        fetchAllItems([S.curWh], "*").then(function(rows){
+          S.keeperItems = sortItemsBy(rows, "code");
+          fillCategoryControls(null, $("mvCatList"), S.keeperItems, "all");
           renderMoveItemOptions();
-        });
+        }).catch(function(){ S.keeperItems = []; renderMoveItemOptions(); });
       }
       /* قائمة أصناف الحركة بتتفلتر بكود الصنف (أو اسمه) — كل خيار بيبدأ بالكود */
       function renderMoveItemOptions(){
@@ -2519,6 +2853,7 @@
         var items = S.keeperItems.filter(function(it){
           return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
         });
+        items = sortItemsBy(items, "code");
         var html = items.map(function(it){
           return '<option value="' + it.id + '">' + esc(itemLabel(it)) + ' (المتاح: ' + esc(it.quantity) + ' ' + esc(it.unit || "") + ')</option>';
         }).join("");
@@ -2577,6 +2912,7 @@
             return sb.from("items").insert({
               warehouse_id: S.curWh, name: nm,
               code: ncode,
+              category: $("mvNewCategory").value.trim() || null,
               unit: $("mvNewUnit").value.trim() || "قطعة",
               quantity: 0, min_quantity: 0, created_by: S.user.id
             }).select("id").single().then(function(r){
@@ -2663,10 +2999,10 @@
         Promise.all([
           sb.from("movements").select("*").eq("created_by", S.user.id).eq("warehouse_id", S.curWh).order("created_at", { ascending:false }).limit(50),
           sb.from("requests").select("*").eq("created_by", S.user.id).eq("warehouse_id", S.curWh).order("created_at", { ascending:false }).limit(50),
-          sb.from("items").select("id, name, code").eq("warehouse_id", S.curWh)
+          fetchAllItems([S.curWh], "id, name, code").catch(function(){ return []; })
         ]).then(function(rs){
           var moves = rs[0].data || [], reqs = rs[1].data || [];
-          var itemById = {}; (rs[2].data || []).forEach(function(it){ itemById[it.id] = it; });
+          var itemById = {}; (rs[2] || []).forEach(function(it){ itemById[it.id] = it; });
           $("myMoves").innerHTML = moves.length ? moves.map(function(m){
             return moveRowHtml(m, itemById[m.item_id] ? itemLabel(itemById[m.item_id]) : "صنف", "", "");
           }).join("") : '<div class="empty">لا توجد حركات مسجلة بعد</div>';
