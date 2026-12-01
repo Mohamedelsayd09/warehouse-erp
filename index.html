@@ -80,7 +80,7 @@
       .logout-btn:hover{ background:rgba(255,255,255,.22); }
       .logout-btn:active{ background:rgba(255,255,255,.3); transform:scale(.97); }
 
-      main{ max-width:640px; margin:0 auto; padding:1rem .9rem 6.5rem; }
+      main{ max-width:640px; margin:0 auto; padding:1rem .9rem calc(2.2rem + env(safe-area-inset-bottom)); }
       .screen{ display:none; }
       .screen.on{ display:block; animation:screenIn .38s cubic-bezier(.22,.8,.3,1) both; }
       .mview, .kview{ animation:viewIn .32s ease both; }
@@ -179,8 +179,14 @@
       button.lrow{ font-size:1rem; }
       button.lrow:hover{ border-color:var(--teal); box-shadow:var(--shadow-lg); }
       button.lrow:active{ transform:scale(.99); }
-      .lrow .nm{ font-weight:800; line-height:1.45; }
-      .lrow .dt{ font-size:.8rem; color:var(--muted); line-height:1.6; }
+      .lrow .nm{ font-weight:800; line-height:1.45; overflow-wrap:break-word; }
+      .lrow .dt{ font-size:.8rem; color:var(--muted); line-height:1.6; overflow-wrap:break-word; }
+      /* صفوف الأسعار: النص بعرض البطاقة كله، والسعر والأزرار في سطر تحت — عشان الكلام ما يتكسرش على الموبايل */
+      .lrow.prow{ flex-direction:column; align-items:stretch; gap:.55rem; }
+      .lrow.prow .nm{ font-size:1.02rem; line-height:1.55; }
+      .lrow.prow .dt{ font-size:.84rem; }
+      .prow-foot{ display:flex; align-items:center; gap:.55rem; }
+      .prow-foot .sp{ flex:1; }
       .qty{
         font-weight:800; font-size:1.05rem; background:var(--bg); border:1px solid var(--line);
         border-radius:.6rem; padding:.22rem .62rem; white-space:nowrap; font-variant-numeric:tabular-nums;
@@ -222,14 +228,14 @@
       .fchips{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.15rem 0 .55rem; }
       .fchips button{
         border:1.5px solid var(--line); background:var(--card); color:var(--ink);
-        border-radius:2rem; padding:.35rem .85rem; font-weight:700; font-size:.88rem; min-height:2.5rem;
+        border-radius:2rem; padding:.35rem .85rem; font-weight:700; font-size:.88rem; min-height:2.75rem;
         transition:background .2s ease, color .2s ease, border-color .2s ease;
       }
       .fchips button.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
       .fchips button .cnt{ font-variant-numeric:tabular-nums; opacity:.75; font-size:.8rem; }
-      .items-meta{ display:flex; align-items:center; gap:.6rem; margin:.2rem 0 .6rem; }
+      .items-meta{ display:flex; align-items:center; gap:.6rem; margin:.2rem 0 .6rem; flex-wrap:wrap; }
       .items-meta .cnt-txt{ font-size:.85rem; color:var(--muted); font-weight:700; }
-      .items-meta select.inp{ width:auto; flex:1; min-height:2.6rem; padding-top:.35rem; padding-bottom:.35rem; font-size:.92rem; }
+      .items-meta select.inp{ width:auto; flex:1 1 11rem; min-height:2.6rem; padding-top:.35rem; padding-bottom:.35rem; font-size:.92rem; }
       .group-head{
         display:flex; align-items:center; gap:.55rem; margin:.95rem 0 .5rem;
         font-weight:800; font-size:.92rem; color:var(--teal-ink);
@@ -238,9 +244,13 @@
       .group-head::after{ content:""; flex:1; height:1px; background:var(--line-strong); opacity:.6; }
       .group-head .gcount{ font-size:.76rem; color:var(--muted); font-weight:700; }
       .item-card{
-        display:flex; align-items:stretch; gap:.7rem;
+        display:flex; align-items:stretch; gap:.7rem; flex-wrap:wrap;
         background:var(--card); border:1px solid var(--line); border-radius:.85rem;
         box-shadow:var(--shadow); padding:.65rem .7rem; margin-bottom:.5rem;
+      }
+      @media (max-width:420px){
+        .item-code{ width:3.9rem; }
+        .item-qty{ min-width:3.7rem; }
       }
       .item-code{
         flex:none; width:4.6rem; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -255,7 +265,7 @@
       .item-code.none{ background:var(--red-bg); }
       .item-code.none .cv{ color:var(--red); font-size:.78rem; }
       .item-main{ flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:.18rem; }
-      .item-main .nm{ font-weight:800; line-height:1.5; font-size:.99rem; }
+      .item-main .nm{ font-weight:800; line-height:1.5; font-size:.99rem; overflow-wrap:break-word; }
       .item-main .dt{ font-size:.79rem; color:var(--muted); line-height:1.55; }
       .item-status{ font-size:.74rem; font-weight:800; }
       .item-status.ok{ color:var(--green); }
@@ -271,7 +281,7 @@
       .item-qty.low b{ color:var(--amber-ink); }
       .item-qty.out{ background:var(--red-bg); border-color:transparent; }
       .item-qty.out b{ color:var(--red); }
-      .item-edit{ align-self:center; flex:none; }
+      .item-edit{ flex:1 1 100%; margin-top:.1rem; min-height:2.75rem; }
       .more-wrap{ text-align:center; margin:.4rem 0 .9rem; }
       .more-wrap .btn{ width:auto; padding:.55rem 1.6rem; }
       .more-wrap .left-txt{ font-size:.82rem; color:var(--muted); font-weight:700; margin-top:.4rem; }
@@ -283,7 +293,7 @@
       .thumb.big:hover{ transform:none; box-shadow:none; }
 
       .wh-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
-      @media (max-width:380px){ .wh-grid{ grid-template-columns:1fr; } }
+      @media (max-width:430px){ .wh-grid{ grid-template-columns:1fr; } }
       .wh-card{
         background:var(--card); border:1px solid var(--line); border-radius:1rem; box-shadow:var(--shadow);
         padding:.95rem; display:flex; gap:.75rem; align-items:flex-start;
@@ -296,7 +306,7 @@
         display:flex; align-items:center; justify-content:center;
       }
       .wh-ico svg{ width:24px; height:24px; }
-      .wh-card .nm{ font-weight:800; font-size:1rem; margin-bottom:.35rem; line-height:1.4; }
+      .wh-card .nm{ font-weight:800; font-size:1rem; margin-bottom:.35rem; line-height:1.4; overflow-wrap:break-word; }
       .wh-card .stat{ font-size:.85rem; color:var(--muted); line-height:1.7; }
       .wh-card .stat b{ color:var(--ink); font-size:1.05rem; }
       .wh-card .low-n{ color:var(--red); font-weight:800; }
@@ -312,37 +322,114 @@
       }
       .seg .empty::before, .card .empty::before{ display:none; }
 
-      /* ---------- bottom nav ---------- */
-      .botnav{
-        position:fixed; bottom:0; right:0; left:0; z-index:40;
-        background:var(--nav-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-        border-top:1px solid var(--line);
-        display:none; padding-bottom:env(safe-area-inset-bottom);
-        box-shadow:0 -6px 24px rgba(8,32,44,.10);
+      /* ---------- القائمة الجانبية (درج من اليمين) ---------- */
+      .menu-btn{
+        position:relative; flex:none;
+        background:rgba(255,255,255,.13); color:#fff; border:1px solid rgba(255,255,255,.32);
+        border-radius:.65rem; width:2.6rem; height:2.6rem; min-height:2.6rem;
+        display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+        transition:background .2s ease, transform .15s ease;
       }
-      .botnav.on{ display:flex; animation:fadeIn .3s ease both; }
-      .botnav button{
-        flex:1; background:none; border:none; color:var(--muted); font-weight:700; font-size:.72rem;
-        padding:.55rem .1rem .6rem; min-height:3.7rem; display:flex; flex-direction:column; align-items:center; gap:.22rem;
-        position:relative; transition:color .25s ease, background .25s ease;
+      .menu-btn svg{ width:1.35rem; height:1.35rem; }
+      .menu-btn:hover{ background:rgba(255,255,255,.22); }
+      .menu-btn:active{ background:rgba(255,255,255,.3); transform:scale(.96); }
+      .menu-dot{
+        position:absolute; top:.42rem; inset-inline-start:.42rem;
+        width:.58rem; height:.58rem; border-radius:50%;
+        background:#ff5a4e; border:2px solid #10445c;
+        box-shadow:0 1px 4px rgba(0,0,0,.35);
       }
-      .botnav button::before{
-        content:""; position:absolute; top:0; right:50%; transform:translateX(50%) scaleX(0);
-        width:1.7rem; height:.24rem; border-radius:0 0 1rem 1rem; background:var(--teal);
-        transition:transform .3s cubic-bezier(.22,.8,.3,1);
+      .brand-home{
+        display:flex; align-items:center; gap:.65rem; min-width:0;
+        background:none; border:none; color:inherit; font:inherit; text-align:right;
+        padding:0; cursor:pointer;
       }
-      .botnav button svg{ width:1.4rem; height:1.4rem; transition:transform .25s ease; }
-      .botnav button.on{ color:var(--teal); background:var(--teal-soft); }
-      .botnav button.on::before{ transform:translateX(50%) scaleX(1); }
-      .botnav button.on svg{ transform:translateY(-1px) scale(1.07); }
-      .botnav button:active svg{ transform:scale(.92); }
+      .drawer-backdrop{
+        position:fixed; inset:0; z-index:85; background:rgba(4,24,34,.52);
+        opacity:0; visibility:hidden; transition:opacity .3s ease, visibility .3s;
+      }
+      .drawer-backdrop.open{ opacity:1; visibility:visible; }
+      .drawer{
+        position:fixed; top:0; right:0; z-index:90;
+        width:min(19.5rem, 86vw); height:100vh; height:100dvh;
+        background:var(--card); color:var(--ink);
+        box-shadow:-14px 0 38px rgba(4,24,34,.30);
+        transform:translateX(106%); transition:transform .34s cubic-bezier(.22,.8,.3,1);
+        display:flex; flex-direction:column;
+        padding-top:env(safe-area-inset-top);
+      }
+      .drawer.open{ transform:translateX(0); }
+      .drawer-head{
+        display:flex; align-items:center; gap:.7rem;
+        padding:1rem .95rem .9rem;
+        background:linear-gradient(135deg, #10445c, var(--navy2)); color:#fff;
+      }
+      .drawer-head .brand-mark{ width:42px; height:42px; border-radius:.7rem; }
+      .drawer-head .brand-mark svg{ width:24px; height:24px; }
+      .drawer-name{ font-weight:800; font-size:1.02rem; line-height:1.35; overflow-wrap:break-word; }
+      .drawer-role{ font-size:.78rem; opacity:.85; line-height:1.35; }
+      .drawer-close{
+        flex:none; margin-inline-start:auto;
+        background:rgba(255,255,255,.13); color:#fff; border:1px solid rgba(255,255,255,.32);
+        border-radius:.6rem; width:2.3rem; height:2.3rem; min-height:2.3rem;
+        display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+      }
+      .drawer-close svg{ width:1.1rem; height:1.1rem; }
+      .drawer-close:active{ background:rgba(255,255,255,.3); }
+      .drawer-menu{ flex:1; overflow-y:auto; padding:.6rem .55rem calc(.8rem + env(safe-area-inset-bottom)); }
+      .drawer-menu button{
+        display:flex; align-items:center; gap:.65rem; width:100%;
+        background:none; border:none; color:var(--ink); font:inherit; font-weight:700; font-size:.97rem;
+        text-align:right; padding:.62rem .6rem; min-height:3rem; border-radius:.7rem; cursor:pointer;
+        position:relative; transition:background .2s ease, color .2s ease;
+      }
+      .drawer-menu button svg{ width:1.3rem; height:1.3rem; flex:none; color:var(--muted); transition:color .2s ease; }
+      .drawer-menu button:hover{ background:var(--bg); }
+      .drawer-menu button:active{ transform:scale(.99); }
+      .drawer-menu button.on{ background:var(--teal-soft); color:var(--teal-ink); }
+      .drawer-menu button.on svg{ color:var(--teal); }
+      .drawer-menu button.on::before{
+        content:""; position:absolute; top:50%; right:-.55rem; transform:translateY(-50%);
+        width:.26rem; height:1.7rem; border-radius:1rem 0 0 1rem; background:var(--teal);
+      }
       .nav-badge{
-        position:absolute; top:.32rem; left:50%; margin-left:.3rem;
-        background:var(--red); color:#fff; font-size:.68rem; font-weight:800;
-        min-width:1.15rem; height:1.15rem; border-radius:1rem; padding:0 .3rem;
+        margin-inline-start:auto; flex:none;
+        background:var(--red); color:#fff; font-size:.7rem; font-weight:800;
+        min-width:1.25rem; height:1.25rem; border-radius:1rem; padding:0 .35rem;
         display:flex; align-items:center; justify-content:center; line-height:1;
-        box-shadow:0 2px 6px rgba(0,0,0,.25);
+        box-shadow:0 2px 6px rgba(0,0,0,.22);
       }
+
+      /* ---------- الصفحة الرئيسية ---------- */
+      .hero{
+        background:linear-gradient(150deg, #12506d, var(--navy2) 78%);
+        color:#fff; border-radius:1.15rem; box-shadow:var(--shadow-lg);
+        padding:1.25rem 1.05rem 1rem; margin-bottom:.9rem; overflow:hidden; position:relative;
+      }
+      .hero-top{ display:flex; align-items:center; gap:.85rem; position:relative; z-index:1; }
+      .hero-logo{
+        width:64px; height:64px; flex:none; border-radius:1rem;
+        background:#fff; color:var(--navy);
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 6px 18px rgba(0,0,0,.30), inset 0 0 0 1px rgba(255,255,255,.4);
+      }
+      .hero-logo svg{ width:38px; height:38px; }
+      .hero-app{ font-weight:800; font-size:1.28rem; line-height:1.3; }
+      .hero-welcome{ font-size:1.02rem; font-weight:700; line-height:1.5; margin-top:.15rem; }
+      .hero-role{ font-size:.83rem; opacity:.85; line-height:1.45; }
+      .hero-art{ display:block; width:100%; height:auto; margin-top:.9rem; position:relative; z-index:1; }
+      .sc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin-bottom:.9rem; }
+      @media (max-width:380px){ .sc-grid{ grid-template-columns:1fr; } }
+      .sc-card{
+        background:var(--card); border:1px solid var(--line); border-radius:1rem; box-shadow:var(--shadow);
+        padding:.85rem .9rem; display:flex; gap:.7rem; align-items:center; width:100%;
+        font:inherit; color:var(--ink); text-align:right; cursor:pointer;
+        transition:box-shadow .2s ease, transform .18s ease, border-color .2s ease;
+      }
+      .sc-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow-lg); border-color:var(--line-strong); }
+      .sc-card:active{ transform:scale(.99); }
+      .sc-card .nm{ font-weight:800; font-size:.98rem; line-height:1.4; }
+      .sc-card .dt{ font-size:.78rem; color:var(--muted); line-height:1.5; }
       .pending-alert{
         background:var(--amber-bg); border:1.5px solid rgba(180,140,20,.5); border-radius:1rem;
         padding:1rem; margin-bottom:.85rem; box-shadow:var(--shadow);
@@ -387,7 +474,7 @@
 
       /* ---------- toast / spinner / modal ---------- */
       #toast{
-        position:fixed; bottom:5.8rem; right:50%; transform:translateX(50%) translateY(16px) scale(.97);
+        position:fixed; bottom:calc(1.1rem + env(safe-area-inset-bottom)); right:50%; transform:translateX(50%) translateY(16px) scale(.97);
         background:var(--navy); color:#fff; font-weight:700; padding:.72rem 1.15rem; border-radius:.8rem;
         border:1px solid rgba(255,255,255,.16);
         opacity:0; pointer-events:none; transition:opacity .28s ease, transform .28s cubic-bezier(.22,.8,.3,1); z-index:99; max-width:92vw; text-align:center;
@@ -454,7 +541,7 @@
       .permit-link{
         background:none; border:none; color:var(--teal); font-weight:800; font-size:1.02rem;
         text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(14,116,144,.4);
-        padding:.15rem .3rem; margin:-.15rem -.3rem; min-height:auto; cursor:pointer; border-radius:.4rem;
+        padding:.5rem .4rem; margin:-.5rem -.4rem; min-height:2.6rem; cursor:pointer; border-radius:.4rem;
         transition:color .2s ease, background .2s ease;
       }
       .permit-link:hover{ background:var(--teal-soft); }
@@ -471,7 +558,7 @@
       .pline .prm:active{ transform:scale(.94); }
       .permit-photo{ width:100%; max-height:340px; object-fit:contain; border-radius:.75rem; border:1px solid var(--line); background:var(--bg); }
       .err-text{ color:var(--red); font-weight:700; font-size:.9rem; margin-top:.5rem; display:none; }
-      .fin-row{ display:flex; justify-content:space-between; gap:.6rem; padding:.45rem 0; border-bottom:1px dashed var(--line); font-size:.93rem; }
+      .fin-row{ display:flex; justify-content:space-between; gap:.6rem; padding:.45rem 0; border-bottom:1px dashed var(--line); font-size:.93rem; flex-wrap:wrap; }
       .fin-row:last-child{ border-bottom:none; }
       .fin-row b{ white-space:nowrap; }
       .owe{ color:var(--red); font-weight:800; }
@@ -486,6 +573,8 @@
       }
       .chat-avatar svg{ width:23px; height:23px; }
       .chat-row-side{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:.3rem; }
+      .chat-row-side .dt{ white-space:nowrap; }
+      #udEmail{ overflow-wrap:anywhere; }
       .unread-pill{
         background:var(--red); color:#fff; font-size:.72rem; font-weight:800;
         min-width:1.3rem; height:1.3rem; border-radius:1rem; padding:0 .38rem;
@@ -493,7 +582,7 @@
         box-shadow:0 2px 6px rgba(0,0,0,.22);
       }
       /* منطقة الرسائل بس هي اللي ارتفاعها محسوب — شريط الكتابة نفسه مثبّت تحت بشكل مستقل (شوف .chat-composer) عشان ميختفيش ورا شريط التنقّل مهما اختلف طول شريط العنوان أو الشاشة */
-      .chat-wrap{ display:flex; flex-direction:column; height:calc(100vh - 13.8rem); height:calc(100dvh - 13.8rem); min-height:240px; }
+      .chat-wrap{ display:flex; flex-direction:column; height:calc(100vh - 10rem); height:calc(100dvh - 10rem); min-height:240px; }
       .chat-head{ display:flex; align-items:center; gap:.6rem; margin-bottom:.55rem; }
       .chat-title{ font-weight:800; font-size:1.05rem; line-height:1.35; }
       .chat-sub{ font-size:.78rem; color:var(--muted); line-height:1.45; }
@@ -527,7 +616,7 @@
       }
       .chat-attach-prev{
         position:fixed; z-index:38;
-        bottom:calc(8.15rem + env(safe-area-inset-bottom));
+        bottom:calc(4.6rem + env(safe-area-inset-bottom));
         left:50%; transform:translateX(-50%);
         width:calc(100% - 1.8rem); max-width:611px;
         display:flex; align-items:center; gap:.6rem; background:var(--card);
@@ -535,15 +624,15 @@
         box-shadow:var(--shadow-lg);
       }
       .chat-attach-prev img{ width:46px; height:46px; object-fit:cover; border-radius:.5rem; flex:none; }
-      /* شريط الكتابة مثبّت فوق شريط التنقّل السفلي على طول — مش جزء من حساب ارتفاع المحادثة،
-         فبيفضل ظاهر في أي شاشة وأي متصفح مهما طول شريط العنوان */
+      /* شريط الكتابة مثبّت في أسفل الشاشة على طول (مفيش شريط تنقّل سفلي) — مش جزء من حساب
+         ارتفاع المحادثة، فبيفضل ظاهر بالكامل في أي شاشة وأي متصفح مهما طول شريط العنوان */
       .chat-composer{
         position:fixed; z-index:38;
-        bottom:calc(3.85rem + env(safe-area-inset-bottom));
+        bottom:0;
         left:50%; transform:translateX(-50%);
         width:100%; max-width:640px;
         display:flex; gap:.45rem; align-items:center;
-        padding:.6rem .9rem;
+        padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom));
         background:var(--nav-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
         border-top:1px solid var(--line);
         box-shadow:0 -6px 20px rgba(8,32,44,.10);
@@ -581,16 +670,65 @@
   <body>
 
     <div class="topbar" id="topbar" style="display:none">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10.2L12 4l9 6.2V21"/><path d="M6.5 21v-7.5h11V21"/><path d="M6.5 17.2h11"/><path d="M10 21v-3.8h4V21"/></svg>
-      </div>
-      <div>
-        <div class="ttl">نظام إدارة المخازن</div>
-        <div class="who" id="whoLine"></div>
-      </div>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="فتح القائمة" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span class="menu-dot" id="menuDot" style="display:none"></span>
+      </button>
+      <button class="brand-home" id="brandHome" type="button" aria-label="الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10.2L12 4l9 6.2V21"/><path d="M6.5 21v-7.5h11V21"/><path d="M6.5 17.2h11"/><path d="M10 21v-3.8h4V21"/></svg>
+        </span>
+        <span>
+          <span class="ttl" style="display:block">نظام إدارة المخازن</span>
+          <span class="who" id="whoLine" style="display:block"></span>
+        </span>
+      </button>
       <div class="sp"></div>
       <button class="logout-btn" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>تسجيل الخروج</button>
     </div>
+
+    <!-- القائمة الجانبية -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="drawer" id="drawer" aria-hidden="true" aria-label="قائمة الأقسام">
+      <div class="drawer-head">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10.2L12 4l9 6.2V21"/><path d="M6.5 21v-7.5h11V21"/><path d="M6.5 17.2h11"/><path d="M10 21v-3.8h4V21"/></svg>
+        </div>
+        <div style="min-width:0">
+          <div class="drawer-name" id="drawerName"></div>
+          <div class="drawer-role" id="drawerRole"></div>
+        </div>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <nav class="drawer-menu">
+        <div id="drawerMgr">
+          <button data-dnav-m="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>الرئيسية</button>
+          <button data-dnav-m="dash" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>المتابعة</button>
+          <button data-dnav-m="warehouses" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></svg>المخازن</button>
+          <button data-dnav-m="items" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
+          <button data-dnav-m="moves" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg>الحركات</button>
+          <button data-dnav-m="report" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>التقرير اليومي</button>
+          <button data-dnav-m="audit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>السجل</button>
+          <button data-dnav-m="permits" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>الصيانة الخارجية</button>
+          <button data-dnav-m="prices" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.3-2.7-2-5-2-3 0-5 1.3-5 3.2 0 4.4 10 2.4 10 6.6 0 1.9-2 3.2-5 3.2-2.3 0-4.2-.7-5-2"/></svg>الأسعار</button>
+          <button data-dnav-m="users" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .6 3.3 2.1 3.8 4.6"/></svg>إدارة الوصول<span class="nav-badge" id="usersBadge" style="display:none"></span></button>
+          <button data-dnav-m="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>الشات<span class="nav-badge" id="chatBadgeM" style="display:none"></span></button>
+        </div>
+        <div id="drawerKpr" style="display:none">
+          <button data-dnav-k="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>الرئيسية</button>
+          <button data-dnav-k="items" data-dnav-k-alias="warehouses" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></svg>مخازني</button>
+          <button data-dnav-k="items" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
+          <button data-dnav-k="move" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg>إضافة وصرف</button>
+          <button data-dnav-k="request" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>طلب جديد</button>
+          <button data-dnav-k="report" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>التقرير اليومي</button>
+          <button data-dnav-k="mylog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>سجلي</button>
+          <button data-dnav-k="permits" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>الصيانة الخارجية</button>
+          <button data-dnav-k="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>الشات<span class="nav-badge" id="chatBadgeK" style="display:none"></span></button>
+        </div>
+      </nav>
+    </aside>
 
     <main>
       <!-- loading -->
@@ -654,17 +792,59 @@
 
       <!-- ======= MANAGER ======= -->
       <section class="screen" id="scr-manager">
+        <!-- home -->
+        <div class="mview" id="mv-home">
+          <div class="hero">
+            <div class="hero-top">
+              <div class="hero-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10.2L12 4l9 6.2V21"/><path d="M6.5 21v-7.5h11V21"/><path d="M6.5 17.2h11"/><path d="M10 21v-3.8h4V21"/></svg></div>
+              <div>
+                <div class="hero-app">نظام إدارة المخازن</div>
+                <div class="hero-welcome" id="mHomeWelcome"></div>
+                <div class="hero-role">مدير المخازن — متابعة ومراجعة كل المخازن من مكان واحد</div>
+              </div>
+            </div>
+            <svg class="hero-art" viewBox="0 0 340 112" fill="none" aria-hidden="true">
+              <circle cx="304" cy="12" r="30" fill="#ffffff" opacity=".06"/>
+              <circle cx="26" cy="98" r="22" fill="#ffffff" opacity=".05"/>
+              <path d="M52 44 96 20l44 24v52H52z" fill="#ffffff" opacity=".14"/>
+              <path d="M52 44 96 20l44 24" stroke="#7dd3e8" stroke-width="3" stroke-linecap="round"/>
+              <rect x="78" y="62" width="36" height="34" rx="2" fill="#0b3549" opacity=".55"/>
+              <path d="M78 72h36M78 82h36M96 62v34" stroke="#7dd3e8" stroke-width="1.6" opacity=".8"/>
+              <rect x="60" y="52" width="10" height="10" rx="1.5" fill="#ffd166" opacity=".9"/>
+              <rect x="122" y="52" width="10" height="10" rx="1.5" fill="#ffffff" opacity=".5"/>
+              <rect x="158" y="66" width="30" height="30" rx="3" fill="#1288a8"/>
+              <rect x="192" y="66" width="30" height="30" rx="3" fill="#0e7490"/>
+              <rect x="175" y="38" width="30" height="30" rx="3" fill="#17a2c6"/>
+              <path d="M158 81h30M192 81h30M175 53h30" stroke="#ffffff" stroke-width="1.6" opacity=".45"/>
+              <rect x="244" y="30" width="72" height="52" rx="7" fill="#ffffff" opacity=".13"/>
+              <rect x="256" y="58" width="9" height="14" rx="2" fill="#7dd3e8"/>
+              <rect x="270" y="50" width="9" height="22" rx="2" fill="#ffd166"/>
+              <rect x="284" y="42" width="9" height="30" rx="2" fill="#39d0a5"/>
+              <path d="M254 40l14-6 12 4 18-9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+              <path d="M16 98h308" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".25"/>
+            </svg>
+          </div>
+          <div class="items-stats" id="mHomeStats"></div>
+          <h3 class="sub">أقسام سريعة</h3>
+          <div class="sc-grid">
+            <button class="sc-card" type="button" data-goto-m="items"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span><span class="nm" style="display:block">الأصناف والأرصدة</span><span class="dt" style="display:block">أكواد الأصناف وأرصدتها في كل مخزن</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="moves"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg></span><span><span class="nm" style="display:block">الحركات</span><span class="dt" style="display:block">كل الصرف والإضافة بسعرها وجهتها</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="report"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg></span><span><span class="nm" style="display:block">التقرير اليومي</span><span class="dt" style="display:block">حركات أي يوم والبحث بالسيريال</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="permits"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span><span><span class="nm" style="display:block">الصيانة الخارجية</span><span class="dt" style="display:block">متابعة الورش والمدفوع والمتبقي</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="prices"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.3-2.7-2-5-2-3 0-5 1.3-5 3.2 0 4.4 10 2.4 10 6.6 0 1.9-2 3.2-5 3.2-2.3 0-4.2-.7-5-2"/></svg></span><span><span class="nm" style="display:block">الأسعار</span><span class="dt" style="display:block">أسعار الورش وأسعار المشتريات</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="users"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .6 3.3 2.1 3.8 4.6"/></svg></span><span><span class="nm" style="display:block">إدارة الوصول</span><span class="dt" style="display:block">تفعيل الأمناء ومخازنهم وصلاحياتهم</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="chat"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><span><span class="nm" style="display:block">الشات</span><span class="dt" style="display:block">الشات العمومي ومحادثات الأمناء</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="dash"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span><span class="nm" style="display:block">المتابعة</span><span class="dt" style="display:block">لوحة المتابعة وأحدث الحركات والطلبات</span></span></button>
+          </div>
+        </div>
+
         <!-- dashboard -->
         <div class="mview" id="mv-dash">
           <h2 class="sec">لوحة المتابعة</h2>
           <div id="dashPending"></div>
           <div class="card">
-            <h3 class="sub" style="margin-top:0">إضافة وصرف — سجّل حركة بنفسك</h3>
-            <div class="big-actions">
-              <button class="big-act add on" type="button" id="dashAddBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة قطع غيار</button>
-              <button class="big-act issue on" type="button" id="dashIssueBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>صرف قطع غيار</button>
-            </div>
-            <div style="height:.6rem"></div>
+            <h3 class="sub" style="margin-top:0">التقرير اليومي والبحث بالسيريال</h3>
+            <p class="muted small" style="margin-top:-.3rem">راجع صرف وإضافة أي يوم في كل المخازن، ودور على أي حركة أو إذن برقم السيريال.</p>
             <button class="btn ghost" type="button" id="dashReportBtn">التقرير اليومي — صرف أو إضافة أي يوم + البحث بالسيريال</button>
           </div>
           <div class="wh-grid" id="dashWhGrid"></div>
@@ -728,62 +908,11 @@
               <label class="f" for="mNewCategory">القسم (اختياري)</label>
               <input class="inp" id="mNewCategory" list="mCatList" placeholder="اختر قسمًا موجودًا أو اكتب قسمًا جديدًا — فاضي يعني بدون قسم" />
               <datalist id="mCatList"></datalist>
-              <label class="f" for="mNewQty">الكمية الافتتاحية</label>
-              <input class="inp" id="mNewQty" type="number" min="0" step="1" value="0" />
+              <p class="small muted" style="margin:.8rem 0 0">الصنف الجديد بيبدأ برصيد صفر — أي كمية بتتضاف بعد كده بتتسجل بحركة إضافة من أمين المخزن بصورة الإذن.</p>
               <label class="f" for="mNewMin">حد النقص (تنبيه عند الوصول له)</label>
               <input class="inp" id="mNewMin" type="number" min="0" step="1" value="0" />
               <div style="height:.9rem"></div>
               <button class="btn" type="submit" id="mAddItemBtn">إضافة الصنف</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- manager: add & issue -->
-        <div class="mview" id="mv-move" style="display:none">
-          <button class="btn ghost sm" id="backToDash" type="button">→ رجوع للمتابعة</button>
-          <div style="height:.7rem"></div>
-          <h2 class="sec">إضافة وصرف</h2>
-          <div class="card">
-            <form id="mMoveForm">
-              <label class="f" for="mmWh" style="margin-top:0">المخزن</label>
-              <select class="inp" id="mmWh"></select>
-              <label class="f">نوع الحركة — اضغط على الزرار الكبير</label>
-              <div class="big-actions" id="mmTypeSeg"></div>
-              <label class="f" for="mmItemSearch">البحث عن الصنف بالكود</label>
-              <input class="inp" id="mmItemSearch" type="search" placeholder="اكتب كود الصنف أو اسمه لتصفية القائمة…" />
-              <label class="f" for="mmItem">الصنف</label>
-              <select class="inp" id="mmItem"></select>
-              <div id="mmNewItemFields" style="display:none">
-                <label class="f" for="mmNewName">اسم الصنف الجديد</label>
-                <input class="inp" id="mmNewName" />
-                <label class="f" for="mmNewCode">كود الصنف</label>
-                <input class="inp" id="mmNewCode" dir="ltr" placeholder="مثال: A-101" />
-                <label class="f" for="mmNewUnit">الوحدة</label>
-                <input class="inp" id="mmNewUnit" value="قطعة" />
-                <label class="f" for="mmNewCategory">القسم (اختياري)</label>
-                <input class="inp" id="mmNewCategory" list="mmCatList" placeholder="اختر قسمًا موجودًا أو اكتب قسمًا جديدًا" />
-                <datalist id="mmCatList"></datalist>
-              </div>
-              <label class="f" for="mmQty">الكمية</label>
-              <input class="inp" id="mmQty" type="number" min="1" step="1" required />
-              <div id="mmPriceFields" style="display:none">
-                <label class="f" for="mmUnitPrice">سعر الوحدة (جنيه)</label>
-                <input class="inp" id="mmUnitPrice" type="number" min="0" step="0.01" inputmode="decimal" />
-                <div class="small" style="margin-top:.45rem">الإجمالي: <b id="mmTotal">—</b></div>
-              </div>
-              <label class="f" for="mmRef" id="mmRefLabel">رقم الإذن (السيريال)</label>
-              <input class="inp" id="mmRef" placeholder="مثال: 125" />
-              <label class="f" for="mmNotes">ملاحظات (اختياري)</label>
-              <textarea class="inp" id="mmNotes"></textarea>
-              <label class="f">صورة الإذن (مطلوبة)</label>
-              <label class="photo-btn" for="mmPhoto">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
-                <span><span class="photo-btn-main" id="mmPhotoLabel">تصوير إذن الإضافة</span><span class="photo-btn-sub" id="mmPhotoSub">اضغط لفتح الكاميرا وتصوير الإذن الورقي</span></span>
-              </label>
-              <input class="photo-file" id="mmPhoto" type="file" accept="image/*" capture="environment" />
-              <div class="photo-prev" id="mmPhotoPrev"></div>
-              <div style="height:.9rem"></div>
-              <button class="btn" type="submit" id="mmSubmit">تسجيل الحركة</button>
             </form>
           </div>
         </div>
@@ -816,6 +945,40 @@
             <div id="mrTotals"></div>
           </div>
           <div id="mrList"></div>
+        </div>
+
+        <!-- manager: all movements ledger -->
+        <div class="mview" id="mv-moves" style="display:none">
+          <h2 class="sec">الحركات</h2>
+          <p class="muted small" style="margin-top:-.4rem">كل حركات الصرف والإضافة في المخازن بتاريخها وصنفها وكودها وعددها وسعرها والجهة المصروف لها — للمراجعة بس، تسجيل الحركات من عند أمناء المخازن.</p>
+          <div class="card">
+            <label class="f" for="mmWh" style="margin-top:0">المخزن</label>
+            <select class="inp" id="mmWh"></select>
+            <label class="f">النوع</label>
+            <div class="seg" id="mmTypeSeg">
+              <button type="button" data-mmtype="all" class="on">الكل</button>
+              <button type="button" data-mmtype="add">إضافة</button>
+              <button type="button" data-mmtype="issue">صرف</button>
+            </div>
+            <div class="row">
+              <div class="grow">
+                <label class="f" for="mmFrom">من تاريخ</label>
+                <input class="inp" id="mmFrom" type="date" />
+              </div>
+              <div class="grow">
+                <label class="f" for="mmTo">إلى تاريخ</label>
+                <input class="inp" id="mmTo" type="date" />
+              </div>
+            </div>
+            <label class="f" for="mmSearch">بحث</label>
+            <input class="inp" id="mmSearch" type="search" placeholder="ابحث باسم الصنف أو كوده أو رقم الإذن أو الجهة…" />
+            <div id="mmTotals"></div>
+          </div>
+          <div id="mmList"></div>
+          <div class="more-wrap" id="mmMoreWrap" style="display:none">
+            <button class="btn ghost" type="button" id="mmMore">عرض المزيد</button>
+            <div class="left-txt" id="mmMoreTxt"></div>
+          </div>
         </div>
 
         <!-- users -->
@@ -986,6 +1149,50 @@
           <label class="f" for="kWhPicker" id="kWhPickerLabel">المخزن</label>
           <select class="inp" id="kWhPicker"></select>
 
+          <!-- home -->
+          <div class="kview" id="kv-home" style="display:none">
+            <div class="hero" style="margin-top:1rem">
+              <div class="hero-top">
+                <div class="hero-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10.2L12 4l9 6.2V21"/><path d="M6.5 21v-7.5h11V21"/><path d="M6.5 17.2h11"/><path d="M10 21v-3.8h4V21"/></svg></div>
+                <div>
+                  <div class="hero-app">نظام إدارة المخازن</div>
+                  <div class="hero-welcome" id="kHomeWelcome"></div>
+                  <div class="hero-role" id="kHomeRole">أمين مخزن</div>
+                </div>
+              </div>
+              <svg class="hero-art" viewBox="0 0 340 112" fill="none" aria-hidden="true">
+                <circle cx="304" cy="12" r="30" fill="#ffffff" opacity=".06"/>
+                <circle cx="26" cy="98" r="22" fill="#ffffff" opacity=".05"/>
+                <path d="M52 44 96 20l44 24v52H52z" fill="#ffffff" opacity=".14"/>
+                <path d="M52 44 96 20l44 24" stroke="#7dd3e8" stroke-width="3" stroke-linecap="round"/>
+                <rect x="78" y="62" width="36" height="34" rx="2" fill="#0b3549" opacity=".55"/>
+                <path d="M78 72h36M78 82h36M96 62v34" stroke="#7dd3e8" stroke-width="1.6" opacity=".8"/>
+                <rect x="60" y="52" width="10" height="10" rx="1.5" fill="#ffd166" opacity=".9"/>
+                <rect x="122" y="52" width="10" height="10" rx="1.5" fill="#ffffff" opacity=".5"/>
+                <rect x="158" y="66" width="30" height="30" rx="3" fill="#1288a8"/>
+                <rect x="192" y="66" width="30" height="30" rx="3" fill="#0e7490"/>
+                <rect x="175" y="38" width="30" height="30" rx="3" fill="#17a2c6"/>
+                <path d="M158 81h30M192 81h30M175 53h30" stroke="#ffffff" stroke-width="1.6" opacity=".45"/>
+                <rect x="244" y="30" width="72" height="52" rx="7" fill="#ffffff" opacity=".13"/>
+                <rect x="256" y="58" width="9" height="14" rx="2" fill="#7dd3e8"/>
+                <rect x="270" y="50" width="9" height="22" rx="2" fill="#ffd166"/>
+                <rect x="284" y="42" width="9" height="30" rx="2" fill="#39d0a5"/>
+                <path d="M254 40l14-6 12 4 18-9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+                <path d="M16 98h308" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".25"/>
+              </svg>
+            </div>
+            <div class="items-stats" id="kHomeStats"></div>
+            <h3 class="sub">أقسام سريعة</h3>
+            <div class="sc-grid">
+              <button class="sc-card" type="button" data-goto-k="items"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span><span class="nm" style="display:block">الأصناف والأرصدة</span><span class="dt" style="display:block">أصناف مخزنك وأرصدتها وأكوادها</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="move"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg></span><span><span class="nm" style="display:block">إضافة وصرف</span><span class="dt" style="display:block">تسجيل إضافة أو صرف بصورة الإذن</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="report"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg></span><span><span class="nm" style="display:block">التقرير اليومي</span><span class="dt" style="display:block">حركات أي يوم والبحث بالسيريال</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="permits"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span><span><span class="nm" style="display:block">الصيانة الخارجية</span><span class="dt" style="display:block">أذون صرف الصيانة ومتابعتها</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="mylog"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><span><span class="nm" style="display:block">سجلي</span><span class="dt" style="display:block">حركاتك وطلباتك اللي سجلتها</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="chat"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><span><span class="nm" style="display:block">الشات</span><span class="dt" style="display:block">الشات العمومي ومدير المخازن</span></span></button>
+            </div>
+          </div>
+
           <!-- items -->
           <div class="kview" id="kv-items">
             <h2 class="sec" style="margin-top:1rem">الأصناف والأرصدة</h2>
@@ -1071,6 +1278,8 @@
                 </div>
                 <label class="f" for="mvRef" id="mvRefLabel">رقم الإذن (السيريال)</label>
                 <input class="inp" id="mvRef" placeholder="مثال: 125" />
+                <label class="f" for="mvDest" id="mvDestLabel">الجهة المصروف لها</label>
+                <input class="inp" id="mvDest" placeholder="اسم القسم أو الماكينة أو جهة الاستلام — زي ما مكتوب في الإذن" />
                 <label class="f" for="mvNotes">ملاحظات (اختياري)</label>
                 <textarea class="inp" id="mvNotes"></textarea>
                 <label class="f">صورة الإذن (مطلوبة)</label>
@@ -1197,28 +1406,6 @@
       </section>
     </main>
 
-    <!-- bottom navs -->
-    <nav class="botnav" id="navManager" aria-label="تنقل المدير">
-      <button data-mv="dash" class="on" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>المتابعة</button>
-      <button data-mv="warehouses" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></svg>المخازن</button>
-      <button data-mv="items" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
-      <button data-mv="users" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .6 3.3 2.1 3.8 4.6"/></svg>إدارة الوصول<span class="nav-badge" id="usersBadge" style="display:none"></span></button>
-      <button data-mv="audit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>السجل</button>
-      <button data-mv="permits" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>الصيانة</button>
-      <button data-mv="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>الشات<span class="nav-badge" id="chatBadgeM" style="display:none"></span></button>
-      <button data-mv="prices" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.3-2.7-2-5-2-3 0-5 1.3-5 3.2 0 4.4 10 2.4 10 6.6 0 1.9-2 3.2-5 3.2-2.3 0-4.2-.7-5-2"/></svg>الأسعار</button>
-    </nav>
-
-    <nav class="botnav" id="navKeeper" aria-label="تنقل أمين المخزن">
-      <button data-kv="items" class="on" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
-      <button data-kv="move" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg>إضافة وصرف</button>
-      <button data-kv="request" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>طلب جديد</button>
-      <button data-kv="mylog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>سجلي</button>
-      <button data-kv="report" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>التقرير</button>
-      <button data-kv="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>الشات<span class="nav-badge" id="chatBadgeK" style="display:none"></span></button>
-      <button data-kv="permits" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>الصيانة الخارجية</button>
-    </nav>
-
     <!-- edit item modal -->
     <div class="modal-bg" id="editItemModal">
       <div class="modal">
@@ -1343,7 +1530,9 @@
         priceTab:"workshop", wpRows:[], ppRows:[], mItems:[],
         mItemFilter:"all", mItemSort:"code", mItemLimit:60, mItemCat:"all",
         kItemFilter:"all", kItemSort:"code", kItemLimit:60, kItemCat:"all",
-        mMoveType:null, mMoveItems:[], mrType:"all", krType:"all",
+        mrType:"all", krType:"all",
+        mmType:"all", mmRows:[], mmItemById:{}, mmPpByName:{}, mmLimit:60, mmLoaded:false,
+        pendingCount:0,
         chatConv:null, chatMsgs:[], chatIds:{}, chatReads:{}, chatUnread:{}, chatKeepers:[], chatEntries:[], chatDirectory:{},
         chatChannel:null, chatInitDone:false, chatPendingFile:null, chatHasMore:false, chatLoadingOlder:false,
         keeperBlocked:null, pickerHidden:false, appStarted:false, deepLinkRunning:false
@@ -1356,7 +1545,8 @@
       var dtfDay = new Intl.DateTimeFormat("ar-EG", { timeZone:"Africa/Cairo", year:"numeric", month:"long", day:"numeric" });
       function fmtPermitDate(dstr){
         if (!dstr) return "";
-        try { return dtfDay.format(new Date(dstr + "T12:00:00")); } catch(e){ return esc(dstr); }
+        var day = String(dstr).slice(0,10);
+        try { return dtfDay.format(new Date(day + "T12:00:00")); } catch(e){ return esc(day); }
       }
       function fmtMoney(n){
         var v = Number(n);
@@ -1616,9 +1806,46 @@
         screens.forEach(function(s){ $(s).classList.toggle("on", s === id); });
         var inApp = (id === "scr-manager" || id === "scr-keeper");
         $("topbar").style.display = (inApp || id === "scr-pending") ? "flex" : "none";
-        $("navManager").classList.toggle("on", id === "scr-manager");
-        $("navKeeper").classList.toggle("on", id === "scr-keeper");
+        $("menuBtn").style.display = inApp ? "" : "none";
+        $("drawerMgr").style.display = id === "scr-manager" ? "" : "none";
+        $("drawerKpr").style.display = id === "scr-keeper" ? "" : "none";
+        closeDrawer();
         window.scrollTo(0,0);
+      }
+      /* ----- القائمة الجانبية ----- */
+      function openDrawer(){
+        $("drawer").classList.add("open");
+        $("drawer").setAttribute("aria-hidden", "false");
+        $("drawerBackdrop").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeDrawer(){
+        var d = $("drawer");
+        if (!d) return;
+        d.classList.remove("open");
+        d.setAttribute("aria-hidden", "true");
+        $("drawerBackdrop").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      function goHome(){
+        closeDrawer();
+        if (!S.profile) return;
+        if (S.profile.role === "manager") managerNav("home"); else keeperNav("home");
+      }
+      function chatUnreadTotal(){
+        var t = 0;
+        Object.keys(S.chatUnread || {}).forEach(function(k){ t += S.chatUnread[k] || 0; });
+        return t;
+      }
+      function updateMenuDot(){
+        var dot = $("menuDot");
+        if (!dot) return;
+        var show = chatUnreadTotal() > 0 || (S.profile && S.profile.role === "manager" && (S.pendingCount || 0) > 0);
+        dot.style.display = show ? "" : "none";
+      }
+      function firstNameOf(full){
+        var n = String(full || "").trim();
+        return n ? n.split(/\s+/)[0] : "";
       }
       function whName(id){
         for (var i=0;i<S.warehouses.length;i++) if (S.warehouses[i].id === id) return S.warehouses[i].name;
@@ -1806,6 +2033,8 @@
                 return;
               }
               $("whoLine").textContent = (S.profile.full_name || displayUsernameFromEmail(S.user.email)) + " — " + (S.profile.role === "manager" ? "مدير المخازن" : "أمين مخزن");
+              $("drawerName").textContent = S.profile.full_name || displayUsernameFromEmail(S.user.email) || "مستخدم";
+              $("drawerRole").textContent = S.profile.role === "manager" ? "مدير المخازن" : "أمين مخزن";
               loadWarehouses().then(function(){
                 if (S.profile.role === "manager") startManager();
                 else startKeeper();
@@ -1823,12 +2052,13 @@
 
       /* ================= MANAGER ================= */
       function managerNav(view){
-        var views = ["dash","warehouses","items","move","report","users","userdetail","audit","permits","prices","chat","thread"];
+        var views = ["home","dash","warehouses","items","report","moves","users","userdetail","audit","permits","prices","chat","thread"];
         views.forEach(function(v){ $("mv-"+v).style.display = v === view ? "" : "none"; });
-        var navBtns = $("navManager").querySelectorAll("button");
-        navBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mv") === view || (view === "userdetail" && b.getAttribute("data-mv") === "users") || (view === "thread" && b.getAttribute("data-mv") === "chat")); });
+        var navBtns = $("drawerMgr").querySelectorAll("button");
+        navBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-dnav-m") === view || (view === "userdetail" && b.getAttribute("data-dnav-m") === "users") || (view === "thread" && b.getAttribute("data-dnav-m") === "chat")); });
         window.scrollTo(0,0);
         if (view !== "thread") leaveChatThread();
+        if (view === "home") loadManagerHome();
         if (view === "dash") loadDashboard();
         if (view === "warehouses") renderWarehouses();
         if (view === "items") loadManagerItems();
@@ -1837,15 +2067,23 @@
         if (view === "permits") loadManagerPermits();
         if (view === "prices") loadPrices();
         if (view === "report") loadManagerReport();
+        if (view === "moves") loadManagerMoves();
         if (view === "chat") loadChatList();
       }
-      $("navManager").querySelectorAll("button").forEach(function(b){
-        b.addEventListener("click", function(){ managerNav(b.getAttribute("data-mv")); });
+      $("drawerMgr").querySelectorAll("button").forEach(function(b){
+        b.addEventListener("click", function(){ closeDrawer(); managerNav(b.getAttribute("data-dnav-m")); });
       });
-      $("dashAddBtn").addEventListener("click", function(){ openManagerMove("parts_add"); });
-      $("dashIssueBtn").addEventListener("click", function(){ openManagerMove("parts_issue"); });
+      $("menuBtn").addEventListener("click", openDrawer);
+      $("drawerBackdrop").addEventListener("click", closeDrawer);
+      $("drawerClose").addEventListener("click", closeDrawer);
+      $("brandHome").addEventListener("click", goHome);
+      document.querySelectorAll("[data-goto-m]").forEach(function(b){
+        b.addEventListener("click", function(){ managerNav(b.getAttribute("data-goto-m")); });
+      });
+      document.querySelectorAll("[data-goto-k]").forEach(function(b){
+        b.addEventListener("click", function(){ keeperNav(b.getAttribute("data-goto-k")); });
+      });
       $("dashReportBtn").addEventListener("click", function(){ managerNav("report"); });
-      $("backToDash").addEventListener("click", function(){ managerNav("dash"); });
       $("backToDash2").addEventListener("click", function(){ managerNav("dash"); });
 
       function startManager(){
@@ -1855,17 +2093,20 @@
         sb.from("profiles").select("*").then(function(r){
           if (!r.error){ (r.data||[]).forEach(function(p){ S.profilesById[p.id] = p; }); }
           setPendingBadge((r.data || []).filter(function(p){ return !p.active; }).length);
-          managerNav("dash");
+          managerNav("home");
         });
         watchNewSignups();
       }
 
       /* ----- new account requests: badge + live alert for the manager ----- */
       function setPendingBadge(n){
+        S.pendingCount = n || 0;
         var b = $("usersBadge");
-        if (!b) return;
-        if (n > 0){ b.textContent = n; b.style.display = ""; }
-        else { b.textContent = ""; b.style.display = "none"; }
+        if (b){
+          if (n > 0){ b.textContent = n; b.style.display = ""; }
+          else { b.textContent = ""; b.style.display = "none"; }
+        }
+        updateMenuDot();
       }
       function refreshPendingBadge(){
         sb.from("profiles").select("id, active").then(function(r){
@@ -1954,7 +2195,7 @@
         var html = '<div class="lrow">' +
           (m.photo_url ? '<img class="thumb" data-photo="' + esc(m.photo_url) + '" alt="صورة المستند" />' : '') +
           '<div class="grow"><div class="nm">' + esc(itemName) + ' — <span class="' + (add ? "tag-add" : "tag-issue") + '">' + esc(MOVE_LABELS[m.type] || m.type) + '</span></div>' +
-          '<div class="dt">الكمية: ' + esc(m.quantity) + (wh ? ' • ' + esc(wh) : '') + (who ? ' • ' + esc(who) : '') + (m.reference_no ? ' • مستند: ' + esc(m.reference_no) : '') + '</div>' +
+          '<div class="dt">الكمية: ' + esc(m.quantity) + (wh ? ' • ' + esc(wh) : '') + (who ? ' • ' + esc(who) : '') + (m.reference_no ? ' • مستند: ' + esc(m.reference_no) : '') + (m.destination ? ' • ' + (add ? 'المصدر: ' : 'الجهة: ') + esc(m.destination) : '') + '</div>' +
           priceLine +
           '<div class="dt">' + fmtDate(m.created_at) + (m.notes ? ' • ' + esc(m.notes) : '') + '</div></div></div>';
         return html;
@@ -2092,145 +2333,17 @@
             code: code,
             category: $("mNewCategory").value.trim() || null,
             unit: $("mNewUnit").value.trim() || "قطعة",
-            quantity: parseInt($("mNewQty").value, 10) || 0,
+            quantity: 0,
             min_quantity: parseInt($("mNewMin").value, 10) || 0,
             created_by: S.user.id
           }).then(function(r){
             btn.disabled = false; btn.textContent = "إضافة الصنف";
             if (r.error){ toast(friendlyErr(r.error), "err"); return; }
-            e.target.reset(); $("mNewUnit").value = "قطعة"; $("mNewQty").value = 0; $("mNewMin").value = 0;
+            e.target.reset(); $("mNewUnit").value = "قطعة"; $("mNewMin").value = 0;
             toast("تمت إضافة الصنف", "ok");
             loadManagerItems();
           });
         });
-      });
-
-      /* ----- manager: إضافة وصرف — المدير يسجل حركات قطع الغيار بنفسه ----- */
-      function openManagerMove(type){
-        S.mMoveType = type;
-        managerNav("move");
-        prepareManagerMoveForm();
-      }
-      function updateManagerMoveTotal(){
-        var el = $("mmTotal"); if (!el) return;
-        var q = parseFloat($("mmQty").value), p = parseFloat($("mmUnitPrice").value);
-        el.textContent = (!isNaN(q) && !isNaN(p) && q > 0 && p >= 0) ? fmtMoney(q * p) : "—";
-      }
-      function prepareManagerMoveForm(){
-        var sel = $("mmWh");
-        if (!sel.options.length) fillWarehouseSelect(sel);
-        if (!S.mMoveType) S.mMoveType = "parts_add";
-        $("mmTypeSeg").innerHTML = ["parts_add","parts_issue"].map(function(t){
-          var add = isAdd(t);
-          return '<button type="button" data-mmtype="' + t + '" class="big-act ' + (add ? "add" : "issue") + (S.mMoveType === t ? " on" : "") + '">' +
-            (add ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>') +
-            esc(MOVE_LABELS[t]) + '</button>';
-        }).join("");
-        $("mmTypeSeg").querySelectorAll("[data-mmtype]").forEach(function(b){
-          b.addEventListener("click", function(){ S.mMoveType = b.getAttribute("data-mmtype"); prepareManagerMoveForm(); });
-        });
-        var isAddNow = S.mMoveType === "parts_add";
-        $("mmPriceFields").style.display = isAddNow ? "" : "none";
-        $("mmRefLabel").textContent = isAddNow ? "رقم الإذن (السيريال) — مطلوب" : "رقم الإذن / المستند (اختياري)";
-        $("mmPhotoLabel").textContent = isAddNow ? "تصوير إذن الإضافة" : "تصوير ورقة الصرف";
-        updateManagerMoveTotal();
-        loadManagerMoveItems();
-      }
-      function loadManagerMoveItems(){
-        var whId = $("mmWh").value || (S.warehouses[0] && S.warehouses[0].id);
-        if (!whId){ S.mMoveItems = []; renderManagerMoveItemOptions(); return; }
-        fetchAllItems([whId], "*").then(function(rows){
-          S.mMoveItems = sortItemsBy(rows, "code");
-          fillCategoryControls(null, $("mmCatList"), S.mMoveItems, "all");
-          renderManagerMoveItemOptions();
-        }).catch(function(){ S.mMoveItems = []; renderManagerMoveItemOptions(); });
-      }
-      function renderManagerMoveItemOptions(){
-        var q = $("mmItemSearch").value.trim().toLowerCase();
-        var prev = $("mmItem").value;
-        var items = S.mMoveItems.filter(function(it){
-          return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
-        });
-        items = sortItemsBy(items, "code");
-        var html = items.map(function(it){
-          return '<option value="' + it.id + '">' + esc(itemLabel(it)) + ' (المتاح: ' + esc(it.quantity) + ' ' + esc(it.unit || "") + ')</option>';
-        }).join("");
-        if (!items.length) html = '<option value="" disabled>لا توجد أصناف مطابقة للبحث</option>';
-        html += '<option value="__new__">+ صنف جديد…</option>';
-        $("mmItem").innerHTML = html;
-        if (prev && $("mmItem").querySelector('option[value="' + prev + '"]')) $("mmItem").value = prev;
-        $("mmNewItemFields").style.display = $("mmItem").value === "__new__" ? "" : "none";
-      }
-      $("mmWh").addEventListener("change", loadManagerMoveItems);
-      $("mmItemSearch").addEventListener("input", renderManagerMoveItemOptions);
-      $("mmItem").addEventListener("change", function(){ $("mmNewItemFields").style.display = this.value === "__new__" ? "" : "none"; });
-      $("mmPhoto").addEventListener("change", function(){ previewPhoto("mmPhoto", "mmPhotoPrev", "mmPhotoSub"); });
-      $("mmQty").addEventListener("input", updateManagerMoveTotal);
-      $("mmUnitPrice").addEventListener("input", updateManagerMoveTotal);
-      $("mMoveForm").addEventListener("submit", function(e){
-        e.preventDefault();
-        var whId = $("mmWh").value;
-        if (!whId){ toast("اختر المخزن", "err"); return; }
-        var qty = parseInt($("mmQty").value, 10);
-        if (!qty || qty <= 0){ toast("اكتب كمية صحيحة", "err"); return; }
-        var isAddNow = S.mMoveType === "parts_add";
-        var unitPrice = null;
-        if (isAddNow){
-          var rawPrice = $("mmUnitPrice").value.trim();
-          unitPrice = parseFloat(rawPrice);
-          if (rawPrice === "" || isNaN(unitPrice) || unitPrice < 0){ toast("اكتب سعر الوحدة", "err"); return; }
-        }
-        var ref = $("mmRef").value.trim();
-        if (isAddNow && !ref){ toast("اكتب رقم الإذن (السيريال) — مطلوب في الإضافة عشان تقدر تبحث عنها بالسيريال بعد كده", "err"); return; }
-        var photoFile = $("mmPhoto").files[0];
-        if (!photoFile){ toast(isAddNow ? "صوّر إذن الإضافة أولًا من زرار «تصوير الإذن» — الصورة مطلوبة" : "صوّر الورقة أولًا — الصورة مطلوبة", "err"); return; }
-        var btn = $("mmSubmit");
-        btn.disabled = true; btn.textContent = "جارٍ رفع الصورة وتسجيل الحركة…";
-        function fail(err){ btn.disabled = false; btn.textContent = "تسجيل الحركة"; toast(friendlyErr(err), "err"); }
-        var itemPromise;
-        if ($("mmItem").value === "__new__"){
-          var nm = $("mmNewName").value.trim();
-          if (!nm){ fail(new Error("اكتب اسم الصنف الجديد")); return; }
-          var ncode = $("mmNewCode").value.trim();
-          if (!ncode){ fail(new Error("اكتب كود الصنف الجديد — كل صنف لازم يكون له كود")); return; }
-          itemPromise = codeTaken(whId, ncode, null).then(function(taken){
-            if (taken) throw new Error("كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر");
-            return sb.from("items").insert({
-              warehouse_id: whId, name: nm, code: ncode,
-              category: $("mmNewCategory").value.trim() || null,
-              unit: $("mmNewUnit").value.trim() || "قطعة",
-              quantity: 0, min_quantity: 0, created_by: S.user.id
-            }).select("id").single().then(function(r){
-              if (r.error) throw r.error;
-              return r.data.id;
-            });
-          });
-        } else if (!$("mmItem").value){
-          fail(new Error("اختر الصنف من القائمة — ابحث بكود الصنف لو مش لاقيه"));
-          return;
-        } else {
-          itemPromise = Promise.resolve($("mmItem").value);
-        }
-        itemPromise.then(function(itemId){
-          return uploadPhoto(whId, photoFile).then(function(path){
-            return sb.from("movements").insert({
-              warehouse_id: whId, item_id: itemId, type: S.mMoveType,
-              quantity: qty, unit_price: unitPrice,
-              reference_no: ref || null,
-              notes: $("mmNotes").value.trim() || null,
-              photo_url: path, created_by: S.user.id
-            }).then(function(r){ if (r.error) throw r.error; return itemId; });
-          });
-        }).then(function(itemId){
-          return sb.from("items").select("name, quantity, unit").eq("id", itemId).single();
-        }).then(function(r){
-          btn.disabled = false; btn.textContent = "تسجيل الحركة";
-          e.target.reset(); $("mmPhotoPrev").innerHTML = ""; $("mmNewItemFields").style.display = "none";
-          $("mmPhotoSub").textContent = "اضغط لفتح الكاميرا وتصوير الإذن الورقي";
-          var it = r.data || {};
-          toast("تم تسجيل الحركة بنجاح — رصيد «" + (it.name || "") + "» الآن: " + (it.quantity != null ? it.quantity : "") + " " + (it.unit || ""), "ok");
-          prepareManagerMoveForm();
-        }).catch(fail);
       });
 
       /* ----- التقرير اليومي + البحث بالسيريال — دوال مشتركة بين المدير والأمين ----- */
@@ -2344,6 +2457,185 @@
       }
       $("mrSerialBtn").addEventListener("click", doManagerSerialSearch);
       $("mrSerial").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); doManagerSerialSearch(); } });
+
+      /* ----- manager: الصفحة الرئيسية — ترحيب وملخص سريع واختصارات ----- */
+      function loadManagerHome(){
+        var fn = firstNameOf(S.profile && S.profile.full_name);
+        $("mHomeWelcome").textContent = fn ? ("أهلاً بيك يا " + fn) : "أهلاً بيك";
+        $("mHomeStats").innerHTML = '<div class="muted small" style="grid-column:1/-1; padding:.4rem 0">جارٍ تحميل ملخص المخازن…</div>';
+        var since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
+        Promise.all([
+          fetchAllItems(S.warehouses.map(function(w){ return w.id; }), "id, warehouse_id, quantity, min_quantity").catch(function(){ return []; }),
+          sb.from("movements").select("id, type, created_at").gte("created_at", since).order("created_at", { ascending:false }).limit(1000),
+          sb.from("profiles").select("id, active")
+        ]).then(function(rs){
+          var items = rs[0] || [];
+          var today = cairoTodayStr();
+          var todayMoves = (rs[1].data || []).filter(function(m){ return cairoDayStr(m.created_at) === today; });
+          var tAdds = todayMoves.filter(function(m){ return isAdd(m.type); }).length;
+          var low = items.filter(function(it){ return Number(it.quantity) <= Number(it.min_quantity); }).length;
+          var pending = (rs[2].data || []).filter(function(p){ return !p.active; }).length;
+          setPendingBadge(pending);
+          var html =
+            '<div class="istat"><b>' + S.warehouses.length + '</b><span>عدد المخازن</span></div>' +
+            '<div class="istat"><b>' + items.length + '</b><span>إجمالي الأصناف</span></div>' +
+            '<div class="istat low"><b>' + low + '</b><span>أصناف قربت تخلص</span></div>' +
+            '<div class="istat"><b>' + todayMoves.length + '</b><span>حركات النهاردة (' + tAdds + ' إضافة • ' + (todayMoves.length - tAdds) + ' صرف)</span></div>';
+          if (pending > 0) html += '<div class="istat low"><b>' + pending + '</b><span>حسابات منتظرة التفعيل</span></div>';
+          $("mHomeStats").innerHTML = html;
+        }).catch(function(){
+          $("mHomeStats").innerHTML = '<div class="empty" style="grid-column:1/-1">تعذر تحميل الملخص — ادخل أي قسم من القائمة الجانبية</div>';
+        });
+      }
+
+      /* ----- manager: صفحة الحركات — كل الحركات بتاريخها وصنفها وكودها وعددها وسعرها والجهة المصروف لها ----- */
+      function normItemName(s){ return String(s == null ? "" : s).trim().replace(/\s+/g, " ").toLowerCase(); }
+      function cairoDaysAgoStr(n){
+        var d = new Date(Date.now() - n * 86400000);
+        try { return d.toLocaleDateString("en-CA", { timeZone:"Africa/Cairo" }); } catch(e){ return d.toISOString().slice(0,10); }
+      }
+      function fetchMovesPaged(warehouseIds){
+        var PAGE = 1000, all = [];
+        function page(from){
+          var q = sb.from("movements").select("*");
+          if (warehouseIds && warehouseIds.length === 1) q = q.eq("warehouse_id", warehouseIds[0]);
+          else if (warehouseIds && warehouseIds.length > 1) q = q.in("warehouse_id", warehouseIds);
+          return q.order("created_at", { ascending:false }).order("id").range(from, from + PAGE - 1).then(function(r){
+            if (r.error) throw r.error;
+            var rows = r.data || [];
+            all = all.concat(rows);
+            if (rows.length === PAGE && all.length < 5000) return page(from + PAGE);
+            return all;
+          });
+        }
+        return page(0);
+      }
+      function fetchPurchasePriceMap(){
+        var PAGE = 1000, all = [];
+        function page(from){
+          return sb.from("purchase_prices").select("item_name, price, updated_at")
+            .order("updated_at", { ascending:false }).range(from, from + PAGE - 1).then(function(r){
+              if (r.error) throw r.error;
+              var rows = r.data || [];
+              all = all.concat(rows);
+              if (rows.length === PAGE && all.length < 10000) return page(from + PAGE);
+              return all;
+            });
+        }
+        return page(0).then(function(rows){
+          var map = {};
+          rows.forEach(function(x){
+            var k = normItemName(x.item_name);
+            if (k && !(k in map)) map[k] = Number(x.price);
+          });
+          return map;
+        });
+      }
+      function mgrMoveRowHtml(m){
+        var it = S.mmItemById[m.item_id];
+        var add = isAdd(m.type);
+        var priceLine;
+        if (add){
+          if (m.unit_price != null && m.unit_price !== "" && !isNaN(Number(m.unit_price))){
+            priceLine = 'سعر الوحدة: ' + esc(fmtMoney(m.unit_price)) + ' • إجمالي الإضافة: ' + esc(fmtMoney(Number(m.quantity) * Number(m.unit_price)));
+          } else priceLine = 'السعر: —';
+        } else {
+          var pp = it ? S.mmPpByName[normItemName(it.name)] : undefined;
+          if (pp != null && !isNaN(pp)) priceLine = 'بسعر الشراء: ' + esc(fmtMoney(pp)) + ' للوحدة • قيمة المنصرف: ' + esc(fmtMoney(Number(m.quantity) * pp));
+          else priceLine = 'السعر: — (لا يوجد سعر شراء مسجل للصنف)';
+        }
+        return '<div class="lrow">' +
+          (m.photo_url ? '<img class="thumb" data-photo="' + esc(m.photo_url) + '" alt="صورة المستند" />' : '') +
+          '<div class="grow"><div class="nm">' + esc(it ? it.name : "صنف") + ' — <span class="' + (add ? "tag-add" : "tag-issue") + '">' + esc(MOVE_LABELS[m.type] || m.type) + '</span></div>' +
+          '<div class="dt">' + (it && it.code ? 'الكود: <span class="code-chip">' + esc(it.code) + '</span> • ' : '') + esc(whName(m.warehouse_id)) + ' • الأمين: ' + esc(userName(m.created_by)) + '</div>' +
+          '<div class="dt">التاريخ: ' + fmtDate(m.created_at) + ' • الكمية: ' + esc(m.quantity) + (it ? ' ' + esc(it.unit || "قطعة") : '') + '</div>' +
+          '<div class="dt">' + priceLine + '</div>' +
+          '<div class="dt">' + (add ? 'المصدر: ' : 'الجهة المصروف لها: ') + esc(m.destination || "—") + (m.reference_no ? ' • رقم الإذن: ' + esc(m.reference_no) : '') + (m.notes ? ' • ' + esc(m.notes) : '') + '</div></div></div>';
+      }
+      function mgrMovesTotalsHtml(rows){
+        var adds = rows.filter(function(m){ return isAdd(m.type); });
+        var issues = rows.filter(function(m){ return !isAdd(m.type); });
+        function sumQty(list){ return list.reduce(function(s, m){ return s + (Number(m.quantity) || 0); }, 0); }
+        var addVal = adds.reduce(function(s, m){ return s + ((Number(m.quantity) || 0) * (m.unit_price != null ? (Number(m.unit_price) || 0) : 0)); }, 0);
+        var issueVal = issues.reduce(function(s, m){
+          var it = S.mmItemById[m.item_id];
+          var pp = it ? S.mmPpByName[normItemName(it.name)] : undefined;
+          return s + ((Number(m.quantity) || 0) * (pp != null && !isNaN(pp) ? pp : 0));
+        }, 0);
+        return '<div style="height:.6rem"></div>' +
+          '<div class="fin-row"><span>عدد الحركات</span><b>' + rows.length + '</b></div>' +
+          '<div class="fin-row"><span>إجمالي كمية الإضافة</span><b>' + sumQty(adds) + '</b></div>' +
+          '<div class="fin-row"><span>إجمالي كمية الصرف</span><b>' + sumQty(issues) + '</b></div>' +
+          '<div class="fin-row"><span>قيمة الإضافات (بالأسعار المسجلة)</span><b>' + fmtMoney(addVal) + '</b></div>' +
+          '<div class="fin-row"><span>قيمة المنصرف بسعر الشراء</span><b>' + fmtMoney(issueVal) + '</b></div>';
+      }
+      function filteredMgrMoves(){
+        var from = $("mmFrom").value, to = $("mmTo").value;
+        var q = $("mmSearch").value.trim().toLowerCase();
+        return S.mmRows.filter(function(m){
+          var day = cairoDayStr(m.created_at);
+          if (from && day < from) return false;
+          if (to && day > to) return false;
+          if (S.mmType === "add" && !isAdd(m.type)) return false;
+          if (S.mmType === "issue" && isAdd(m.type)) return false;
+          if (q){
+            var it = S.mmItemById[m.item_id];
+            var hay = ((it ? it.name : "") + " " + (it ? (it.code || "") : "") + " " + (m.reference_no || "") + " " + (m.destination || "")).toLowerCase();
+            if (hay.indexOf(q) < 0) return false;
+          }
+          return true;
+        });
+      }
+      function renderManagerMoves(){
+        var rows = filteredMgrMoves();
+        $("mmTotals").innerHTML = rows.length ? mgrMovesTotalsHtml(rows) : "";
+        var visible = rows.slice(0, S.mmLimit);
+        $("mmList").innerHTML = visible.length ? visible.map(mgrMoveRowHtml).join("")
+          : '<div class="empty">' + (S.mmRows.length ? "لا توجد حركات مطابقة للفلاتر الحالية" : "لا توجد حركات مسجلة في الفترة دي") + '</div>';
+        var moreWrap = $("mmMoreWrap");
+        if (rows.length > visible.length){
+          moreWrap.style.display = "";
+          $("mmMoreTxt").textContent = "عرض " + visible.length + " من " + rows.length + " حركة — باقي " + (rows.length - visible.length);
+        } else moreWrap.style.display = "none";
+        hydrateThumbs($("mmList"));
+      }
+      function loadManagerMoves(){
+        var whSel = $("mmWh");
+        if (!whSel.options.length){
+          whSel.innerHTML = '<option value="">كل المخازن</option>' + S.warehouses.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("");
+        }
+        if (!$("mmFrom").value) $("mmFrom").value = cairoDaysAgoStr(29);
+        if (!$("mmTo").value) $("mmTo").value = cairoTodayStr();
+        var whVal = whSel.value;
+        var ids = whVal ? [whVal] : S.warehouses.map(function(w){ return w.id; });
+        $("mmList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ تحميل الحركات…</div>';
+        $("mmTotals").innerHTML = "";
+        Promise.all([
+          fetchMovesPaged(ids),
+          fetchAllItems(ids, "id, name, code, unit, warehouse_id").catch(function(){ return []; }),
+          fetchPurchasePriceMap().catch(function(){ return {}; })
+        ]).then(function(rs){
+          S.mmRows = rs[0] || [];
+          S.mmItemById = {}; (rs[1] || []).forEach(function(it){ S.mmItemById[it.id] = it; });
+          S.mmPpByName = rs[2] || {};
+          S.mmLimit = 60;
+          renderManagerMoves();
+        }).catch(function(err){
+          $("mmList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
+        });
+      }
+      $("mmWh").addEventListener("change", loadManagerMoves);
+      $("mmFrom").addEventListener("change", function(){ S.mmLimit = 60; renderManagerMoves(); });
+      $("mmTo").addEventListener("change", function(){ S.mmLimit = 60; renderManagerMoves(); });
+      $("mmSearch").addEventListener("input", function(){ S.mmLimit = 60; renderManagerMoves(); });
+      $("mmTypeSeg").querySelectorAll("[data-mmtype]").forEach(function(b){
+        b.addEventListener("click", function(){
+          S.mmType = b.getAttribute("data-mmtype");
+          $("mmTypeSeg").querySelectorAll("[data-mmtype]").forEach(function(x){ x.classList.toggle("on", x === b); });
+          S.mmLimit = 60; renderManagerMoves();
+        });
+      });
+      $("mmMore").addEventListener("click", function(){ S.mmLimit += 60; renderManagerMoves(); });
 
       /* ----- manager: users ----- */
       function userRowHtml(p, pending, permInfo){
@@ -2655,8 +2947,12 @@
         return null;
       }
       function applyKeeperAccess(){
-        $("navKeeper").querySelectorAll("button").forEach(function(b){
-          b.style.display = viewAllowed(b.getAttribute("data-kv")) ? "" : "none";
+        $("drawerKpr").querySelectorAll("button").forEach(function(b){
+          b.style.display = viewAllowed(b.getAttribute("data-dnav-k")) ? "" : "none";
+        });
+        // اختصارات الصفحة الرئيسية بتتفلتر بنفس صلاحيات الأمين
+        document.querySelectorAll("[data-goto-k]").forEach(function(b){
+          b.style.display = viewAllowed(b.getAttribute("data-goto-k")) ? "" : "none";
         });
       }
       function keeperNav(view){
@@ -2664,8 +2960,8 @@
           view = firstAllowedView();
           if (!view) return;
         }
-        ["items","move","request","mylog","report","permits","chat","thread"].forEach(function(v){ $("kv-"+v).style.display = v === view ? "" : "none"; });
-        $("navKeeper").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-kv") === view || (view === "thread" && b.getAttribute("data-kv") === "chat")); });
+        ["home","items","move","request","mylog","report","permits","chat","thread"].forEach(function(v){ $("kv-"+v).style.display = v === view ? "" : "none"; });
+        $("drawerKpr").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-dnav-k") === view || (view === "thread" && b.getAttribute("data-dnav-k") === "chat")); });
         window.scrollTo(0,0);
         if (view !== "thread") leaveChatThread();
         var inChat = (view === "chat" || view === "thread");
@@ -2682,6 +2978,7 @@
             $("kWhPickerLabel").style.display = S.pickerHidden ? "none" : "";
           }
         }
+        if (view === "home") loadKeeperHome();
         if (view === "items") loadKeeperItems();
         if (view === "move") prepareMoveForm();
         if (view === "request") prepareReqForm();
@@ -2690,8 +2987,8 @@
         if (view === "permits") loadKeeperPermitsView();
         if (view === "chat") loadChatList();
       }
-      $("navKeeper").querySelectorAll("button").forEach(function(b){
-        b.addEventListener("click", function(){ keeperNav(b.getAttribute("data-kv")); });
+      $("drawerKpr").querySelectorAll("button").forEach(function(b){
+        b.addEventListener("click", function(){ closeDrawer(); keeperNav(b.getAttribute("data-dnav-k")); });
       });
 
       function startKeeper(){
@@ -2713,6 +3010,7 @@
             S.keeperBlocked = "wh";
             $("keeperNoWh").style.display = "";
             $("keeperMain").style.display = "none";
+            applyKeeperAccess();
             return;
           }
           S.keeperBlocked = null;
@@ -2729,19 +3027,44 @@
             S.keeperBlocked = "perm";
             $("keeperNoPerm").style.display = "";
             $("keeperMain").style.display = "none";
-            $("navKeeper").classList.remove("on");
+            applyKeeperAccess();
             return;
           }
-          keeperNav(firstView);
+          keeperNav("home");
         });
       }
       $("kWhPicker").addEventListener("change", function(){
         S.curWh = this.value;
         S.kItemCat = "all";
         var cur = "items";
-        ["items","move","request","mylog","report","permits","chat","thread"].forEach(function(v){ if ($("kv-"+v).style.display !== "none") cur = v; });
+        ["home","items","move","request","mylog","report","permits","chat","thread"].forEach(function(v){ if ($("kv-"+v).style.display !== "none") cur = v; });
         keeperNav(cur);
       });
+
+      /* ----- keeper: الصفحة الرئيسية — ترحيب باسمه وملخص مخازنه وحركاته ----- */
+      function loadKeeperHome(){
+        var fn = firstNameOf(S.profile && S.profile.full_name);
+        $("kHomeWelcome").textContent = fn ? ("أهلاً بيك يا " + fn) : "أهلاً بيك";
+        var mine = S.warehouses.filter(function(w){ return S.myWarehouseIds.indexOf(w.id) >= 0; });
+        $("kHomeRole").textContent = "أمين مخزن" + (mine.length ? " — " + mine.map(function(w){ return w.name; }).join(" • ") : "");
+        $("kHomeStats").innerHTML =
+          '<div class="istat"><b>' + mine.length + '</b><span>مخازني المخصصة</span></div>' +
+          '<div class="istat"><b id="homeKToday">…</b><span>حركاتي النهاردة</span></div>' +
+          '<div class="istat"><b id="homeKUnread">' + chatUnreadTotal() + '</b><span>رسايل شات غير مقروءة</span></div>';
+        var since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
+        sb.from("movements").select("id, type, created_at").eq("created_by", S.user.id).gte("created_at", since)
+          .order("created_at", { ascending:false }).limit(500).then(function(r){
+            var today = cairoTodayStr();
+            var rows = (r.data || []).filter(function(m){ return cairoDayStr(m.created_at) === today; });
+            var adds = rows.filter(function(m){ return isAdd(m.type); }).length;
+            var el = document.getElementById("homeKToday");
+            if (el){
+              el.textContent = rows.length;
+              el.parentElement.querySelector("span").textContent = "حركاتي النهاردة (" + adds + " إضافة • " + (rows.length - adds) + " صرف)";
+            }
+          });
+        refreshChatUnread();
+      }
 
       /* ----- keeper: items ----- */
       function loadKeeperItems(){
@@ -2839,6 +3162,8 @@
         $("mvPriceFields").style.display = isPartsAddNow ? "" : "none";
         $("mvPhotoLabel").textContent = isPartsAddNow ? "تصوير إذن الإضافة" : "تصوير ورقة الصرف";
         $("mvRefLabel").textContent = isPartsAddNow ? "رقم الإذن (السيريال) — مطلوب" : "رقم الإذن / المستند (اختياري)";
+        $("mvDestLabel").textContent = isPartsAddNow ? "المصدر / المورد (اختياري)" : "الجهة المصروف لها — مطلوب";
+        $("mvDest").placeholder = isPartsAddNow ? "اسم المورد أو مصدر الإضافة (اختياري)" : "اسم القسم أو الماكينة أو جهة الاستلام — زي ما مكتوب في الإذن";
         updateMoveTotal();
         fetchAllItems([S.curWh], "*").then(function(rows){
           S.keeperItems = sortItemsBy(rows, "code");
@@ -2896,6 +3221,8 @@
           if (rawPrice === "" || isNaN(unitPrice) || unitPrice < 0){ toast("اكتب سعر الوحدة", "err"); return; }
         }
         if (isPartsAdd && !$("mvRef").value.trim()){ toast("اكتب رقم الإذن (السيريال) — مطلوب في الإضافة عشان تقدر تبحث عنها بالسيريال بعد كده", "err"); return; }
+        var destVal = $("mvDest").value.trim();
+        if (!isPartsAdd && !destVal){ toast("اكتب الجهة المصروف لها — مطلوبة في الصرف عشان يبقى معروف القطع راحت فين", "err"); return; }
         var photoFile = $("mvPhoto").files[0];
         if (!photoFile){ toast(isPartsAdd ? "صوّر إذن الإضافة أولًا من زرار «تصوير الإذن» — الصورة مطلوبة" : "صوّر الورقة أولًا — الصورة مطلوبة", "err"); return; }
         var btn = $("mvSubmit");
@@ -2928,14 +3255,24 @@
         }
         itemPromise.then(function(itemId){
           return uploadPhoto(S.curWh, photoFile).then(function(path){
-            return sb.from("movements").insert({
+            var payload = {
               warehouse_id: S.curWh, item_id: itemId, type: S.moveType,
               quantity: qty,
               unit_price: unitPrice,
               reference_no: $("mvRef").value.trim() || null,
+              destination: destVal || null,
               notes: $("mvNotes").value.trim() || null,
               photo_url: path, created_by: S.user.id
-            }).then(function(r){ if (r.error) throw r.error; return itemId; });
+            };
+            return sb.from("movements").insert(payload).then(function(r){
+              if (!r.error) return itemId;
+              // لو عمود «الجهة» لسه مش مفعّل في قاعدة البيانات (schema-v22) الحركة تتسجل من غيره بدل ما تضيع
+              if (String(r.error.message || "").indexOf("destination") >= 0){
+                delete payload.destination;
+                return sb.from("movements").insert(payload).then(function(r2){ if (r2.error) throw r2.error; return itemId; });
+              }
+              throw r.error;
+            });
           });
         }).then(function(itemId){
           return sb.from("items").select("name, quantity, unit").eq("id", itemId).single();
@@ -3363,11 +3700,11 @@
           return !q || (x.workshop_name || "").indexOf(q) >= 0 || (x.procedure || "").indexOf(q) >= 0;
         });
         $("wpList").innerHTML = rows.length ? rows.map(function(x){
-          return '<div class="lrow"><div class="grow"><div class="nm">' + esc(x.workshop_name) + ' — ' + esc(x.procedure) + '</div>' +
-            '<div class="dt">آخر تحديث للسعر: ' + esc(fmtPermitDate(x.updated_at)) + (x.notes ? ' • ' + esc(x.notes) : '') + '</div></div>' +
-            '<span class="qty">' + fmtMoney(x.price) + '</span>' +
+          return '<div class="lrow prow"><div class="grow"><div class="nm">' + esc(x.workshop_name) + ' — ' + esc(x.procedure) + '</div>' +
+            '<div class="dt">آخر تحديث للسعر: ' + esc(fmtDate(x.updated_at)) + (x.notes ? ' • ' + esc(x.notes) : '') + '</div></div>' +
+            '<div class="prow-foot"><span class="qty">' + fmtMoney(x.price) + '</span><span class="sp"></span>' +
             '<button class="btn ghost sm" type="button" data-wp-edit="' + x.id + '">تعديل</button>' +
-            '<button class="btn ghost sm" type="button" data-wp-del="' + x.id + '" style="border-color:var(--red); color:var(--red)">حذف</button></div>';
+            '<button class="btn ghost sm" type="button" data-wp-del="' + x.id + '" style="border-color:var(--red); color:var(--red)">حذف</button></div></div>';
         }).join("") : '<div class="empty">لا توجد أسعار ورش مسجلة بعد</div>';
         $("wpList").querySelectorAll("[data-wp-edit]").forEach(function(b){
           b.addEventListener("click", function(){
@@ -3438,11 +3775,11 @@
           return !q || (x.item_name || "").indexOf(q) >= 0;
         });
         $("ppList").innerHTML = rows.length ? rows.map(function(x){
-          return '<div class="lrow"><div class="grow"><div class="nm">' + esc(x.item_name) + '</div>' +
-            '<div class="dt">' + (x.supplier ? 'المورد: ' + esc(x.supplier) + ' • ' : '') + 'الوحدة: ' + esc(x.unit || "قطعة") + ' • آخر تحديث للسعر: ' + esc(fmtPermitDate(x.updated_at)) + (x.notes ? ' • ' + esc(x.notes) : '') + '</div></div>' +
-            '<span class="qty">' + fmtMoney(x.price) + '</span>' +
+          return '<div class="lrow prow"><div class="grow"><div class="nm">' + esc(x.item_name) + '</div>' +
+            '<div class="dt">' + (x.supplier ? 'المورد: ' + esc(x.supplier) + ' • ' : '') + 'الوحدة: ' + esc(x.unit || "قطعة") + ' • آخر تحديث للسعر: ' + esc(fmtDate(x.updated_at)) + (x.notes ? ' • ' + esc(x.notes) : '') + '</div></div>' +
+            '<div class="prow-foot"><span class="qty">' + fmtMoney(x.price) + '</span><span class="sp"></span>' +
             '<button class="btn ghost sm" type="button" data-pp-edit="' + x.id + '">تعديل</button>' +
-            '<button class="btn ghost sm" type="button" data-pp-del="' + x.id + '" style="border-color:var(--red); color:var(--red)">حذف</button></div>';
+            '<button class="btn ghost sm" type="button" data-pp-del="' + x.id + '" style="border-color:var(--red); color:var(--red)">حذف</button></div></div>';
         }).join("") : '<div class="empty">لا توجد أسعار مشتريات مسجلة بعد</div>';
         $("ppList").querySelectorAll("[data-pp-edit]").forEach(function(b){
           b.addEventListener("click", function(){
@@ -3601,13 +3938,15 @@
         return stats;
       }
       function updateChatBadges(){
-        var total = 0;
-        Object.keys(S.chatUnread || {}).forEach(function(k){ total += S.chatUnread[k] || 0; });
+        var total = chatUnreadTotal();
         ["chatBadgeM","chatBadgeK"].forEach(function(id){
           var b = $(id); if (!b) return;
           if (total > 0){ b.textContent = total > 99 ? "99+" : String(total); b.style.display = ""; }
           else { b.textContent = ""; b.style.display = "none"; }
         });
+        var hk = $("homeKUnread");
+        if (hk) hk.textContent = total;
+        updateMenuDot();
       }
       function chatListVisible(){
         if (!S.profile) return false;
