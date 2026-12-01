@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <style>
       :root{
         --bg:#edf1f5; --card:#ffffff; --ink:#14232c; --muted:#5b6d77; --line:#dbe3e9; --line-strong:#bccfda;
@@ -399,6 +399,21 @@
         display:flex; align-items:center; justify-content:center; line-height:1;
         box-shadow:0 2px 6px rgba(0,0,0,.22);
       }
+      /* تسجيل الخروج آخر القائمة الجانبية — منفصل عن الأقسام بخط فاصل */
+      .drawer-foot{
+        border-top:1px solid var(--line);
+        padding:.55rem .55rem calc(.65rem + env(safe-area-inset-bottom));
+        background:var(--card);
+      }
+      .drawer-logout{
+        display:flex; align-items:center; gap:.65rem; width:100%;
+        background:none; border:none; color:var(--red); font:inherit; font-weight:800; font-size:.97rem;
+        text-align:right; padding:.62rem .6rem; min-height:3rem; border-radius:.7rem; cursor:pointer;
+        transition:background .2s ease, transform .15s ease;
+      }
+      .drawer-logout svg{ width:1.3rem; height:1.3rem; flex:none; }
+      .drawer-logout:hover{ background:var(--red-bg); }
+      .drawer-logout:active{ transform:scale(.99); }
 
       /* ---------- الصفحة الرئيسية ---------- */
       .hero{
@@ -556,6 +571,13 @@
       }
       .pline .prm:hover{ background:var(--red); color:#fff; }
       .pline .prm:active{ transform:scale(.94); }
+      /* سطور نموذج رجوع الصيانة: اسم الصنف وحالته + خانة الكمية الراجعة */
+      .rline{ display:flex; gap:.6rem; align-items:flex-end; margin-bottom:.65rem; padding:.6rem .65rem; background:var(--bg); border:1px solid var(--line); border-radius:.75rem; }
+      .rline .rinfo{ flex:1; min-width:0; }
+      .rline .rinfo .nm{ font-weight:800; line-height:1.5; overflow-wrap:break-word; }
+      .rline .rinfo .dt{ font-size:.79rem; color:var(--muted); line-height:1.55; }
+      .rline .rqty{ width:6.4rem; flex:none; }
+      .rline .rqty label.f{ margin-top:0; font-size:.8rem; }
       .permit-photo{ width:100%; max-height:340px; object-fit:contain; border-radius:.75rem; border:1px solid var(--line); background:var(--bg); }
       .err-text{ color:var(--red); font-weight:700; font-size:.9rem; margin-top:.5rem; display:none; }
       .fin-row{ display:flex; justify-content:space-between; gap:.6rem; padding:.45rem 0; border-bottom:1px dashed var(--line); font-size:.93rem; flex-wrap:wrap; }
@@ -684,7 +706,6 @@
         </span>
       </button>
       <div class="sp"></div>
-      <button class="logout-btn" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>تسجيل الخروج</button>
     </div>
 
     <!-- القائمة الجانبية -->
@@ -728,6 +749,9 @@
           <button data-dnav-k="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>الشات<span class="nav-badge" id="chatBadgeK" style="display:none"></span></button>
         </div>
       </nav>
+      <div class="drawer-foot">
+        <button class="drawer-logout" id="drawerLogout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>تسجيل الخروج</button>
+      </div>
     </aside>
 
     <main>
@@ -1065,7 +1089,7 @@
           <h2 class="sec">الصيانة الخارجية</h2>
           <label class="f" for="mpMgrWh">المخزن</label>
           <select class="inp" id="mpMgrWh"></select>
-          <p class="muted small">الأصناف اللي برا في الورش لكل إذن: تاريخ صرفها، الإجراء اللي بيتم عليها، بقالها كام يوم برا، وسعر الإجراء والمدفوع والمتبقي. اضغط على رقم الإذن للتفاصيل وإضافة دفعات.</p>
+          <p class="muted small">الأصناف اللي برا في الورش لكل إذن: تاريخ صرفها، الإجراء اللي بيتم عليها، بقالها كام يوم برا، حالة الرجوع (برا / رجع جزئياً / رجع بالكامل) وكمية الراجع والمتبقي برا، وسعر الإجراء والمدفوع والمتبقي. اضغط على رقم الإذن للتفاصيل وإضافة دفعات.</p>
           <div id="mPermitList"></div>
         </div>
 
@@ -1388,7 +1412,7 @@
 
             <div id="mpListWrap">
             <h3 class="sub">أذون الصرف</h3>
-            <p class="muted small" style="margin-top:-.3rem">اضغط على رقم الإذن لعرض صورته وأصنافه.</p>
+            <p class="muted small" style="margin-top:-.3rem">اضغط على رقم الإذن لعرض صورته وأصنافه وحالة رجوعها — ومن نفس الشاشة تقدر تسجّل رجوع الأصناف من الورشة (إضافة صيانة خارجية) لما ترجع، كليًا أو على دفعات.</p>
             <div id="kPermitList"></div>
             </div>
           </div>
@@ -1409,6 +1433,7 @@
     <!-- edit item modal -->
     <div class="modal-bg" id="editItemModal">
       <div class="modal">
+        <button class="btn ghost sm" type="button" id="eiBack" style="margin-bottom:.6rem">→ رجوع للأصناف</button>
         <h3 class="sub" style="margin-top:0">تعديل الصنف</h3>
         <form id="editItemForm">
           <input type="hidden" id="eiId" />
@@ -1441,13 +1466,41 @@
     <!-- permit details modal -->
     <div class="modal-bg" id="permitModal">
       <div class="modal">
+        <button class="btn ghost sm" type="button" id="permitModalBack" style="margin-bottom:.6rem">→ رجوع لأذون الصيانة</button>
         <h3 class="sub" style="margin-top:0" id="pmTitle">تفاصيل الإذن</h3>
         <div id="pmMeta" class="small" style="line-height:1.9"></div>
         <div style="height:.7rem"></div>
         <img class="permit-photo" id="pmPhoto" alt="صورة الإذن" style="display:none" />
         <div class="empty" id="pmNoPhoto" style="display:none">لا توجد صورة لهذا الإذن</div>
-        <h3 class="sub">الأصناف المصروفة</h3>
+        <h3 class="sub">الأصناف — المصروف والراجع والمتبقي برا</h3>
         <div id="pmItems"></div>
+        <h3 class="sub">سجل الرجوع — الإضافات من الورشة</h3>
+        <div id="pmReturns"></div>
+        <div id="pmReturnWrap" style="display:none">
+          <h3 class="sub">تسجيل رجوع جديد — إضافة صيانة خارجية</h3>
+          <button class="btn green" type="button" id="pmRetOpenBtn">+ تسجيل رجوع — إضافة من الورشة</button>
+          <form id="pmRetForm" style="display:none">
+            <label class="f" for="pmRetNo">رقم إذن الرجوع / الإضافة (اختياري)</label>
+            <input class="inp" id="pmRetNo" placeholder="رقم إذن الإضافة اللي رجعت بيه الأصناف — لو موجود" />
+            <label class="f" for="pmRetDate">تاريخ الرجوع</label>
+            <input class="inp" id="pmRetDate" type="date" />
+            <label class="f">كميات الرجوع لكل صنف — اللي مش راجع دلوقتي اكتب قدامه 0</label>
+            <div id="pmRetLines"></div>
+            <label class="f">صورة إذن الرجوع</label>
+            <label class="photo-btn" for="pmRetPhoto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span><span class="photo-btn-main">تصوير إذن الرجوع</span><span class="photo-btn-sub" id="pmRetPhotoSub">اضغط لفتح الكاميرا وتصوير إذن الإضافة/الرجوع الورقي</span></span>
+            </label>
+            <input class="photo-file" id="pmRetPhoto" type="file" accept="image/*" capture="environment" />
+            <div class="photo-prev" id="pmRetPhotoPrev"></div>
+            <label class="f" for="pmRetNotes">ملاحظات (اختياري)</label>
+            <input class="inp" id="pmRetNotes" placeholder="أي تفاصيل عن حالة الأصناف الراجعة" />
+            <div class="err-text" id="pmRetErr"></div>
+            <div style="height:.7rem"></div>
+            <button class="btn green" type="submit" id="pmRetSubmit">حفظ الرجوع</button>
+            <p class="small muted" style="margin:.6rem 0 0">رجوع الصيانة الخارجية منفصل تمامًا عن رصيد المخزن — تسجيل الرجوع مش بيغيّر رصيد أصناف المخزن ولا بيخصم منه.</p>
+          </form>
+        </div>
         <div id="pmFinance" style="display:none">
           <h3 class="sub">الإجراء والدفع — مدير المخازن</h3>
           <div id="pmFinSummary"></div>
@@ -1495,7 +1548,7 @@
         { key:"add_items",        group:"المخزن والأصناف",   label:"إضافة صنف جديد",                 desc:"ينشئ أصناف جديدة في المخزن (من صفحة الأصناف أو أثناء تسجيل حركة)" },
         { key:"parts_add",        group:"المخزن والأصناف",   label:"إضافة قطع غيار",                 desc:"يسجل حركات إضافة قطع غيار بالسعر وصورة إذن الإضافة" },
         { key:"parts_issue",      group:"المخزن والأصناف",   label:"صرف قطع غيار",                   desc:"يسجل حركات صرف قطع غيار من المخزن بصورة الورقة" },
-        { key:"maint_issue",      group:"الصيانة الخارجية",  label:"صرف صيانة خارجية",               desc:"يسجل أذون صرف جديدة للورش ويرفع صور الأذون" },
+        { key:"maint_issue",      group:"الصيانة الخارجية",  label:"صرف وإضافة صيانة خارجية",        desc:"يسجل أذون صرف جديدة للورش ويرفع صور الأذون، ويسجل رجوع الأصناف من الورشة (إضافة) كليًا أو جزئيًا" },
         { key:"view_permits",     group:"الصيانة الخارجية",  label:"متابعة الصيانة الخارجية",        desc:"يشوف أذون الصرف المسجلة وأصنافها وصورها من غير ما يسجل أذون جديدة" },
         { key:"purchase_request", group:"الطلبات والسجل",    label:"طلب شراء قطع غيار",              desc:"يرفع طلبات شراء ورقية موقعة بالصورة" },
         { key:"repair_request",   group:"الطلبات والسجل",    label:"طلب إصلاح صيانة خارجية",         desc:"يرفع طلبات إصلاح ورقية موقعة بالصورة" },
@@ -1534,7 +1587,7 @@
         mmType:"all", mmRows:[], mmItemById:{}, mmPpByName:{}, mmLimit:60, mmLoaded:false,
         pendingCount:0,
         chatConv:null, chatMsgs:[], chatIds:{}, chatReads:{}, chatUnread:{}, chatKeepers:[], chatEntries:[], chatDirectory:{},
-        chatChannel:null, chatInitDone:false, chatPendingFile:null, chatHasMore:false, chatLoadingOlder:false,
+        chatChannel:null, chatInitDone:false, threadUiBuilt:null, chatPendingFile:null, chatHasMore:false, chatLoadingOlder:false,
         keeperBlocked:null, pickerHidden:false, appStarted:false, deepLinkRunning:false
       };
 
@@ -1567,6 +1620,13 @@
         var b = Date.parse(String(dateStr).slice(0,10) + "T00:00:00Z");
         if (isNaN(a) || isNaN(b)) return 0;
         return Math.max(0, Math.round((a - b) / 86400000));
+      }
+      function daysBetween(fromStr, toStr){
+        if (!fromStr || !toStr) return 0;
+        var a = Date.parse(String(fromStr).slice(0,10) + "T00:00:00Z");
+        var b = Date.parse(String(toStr).slice(0,10) + "T00:00:00Z");
+        if (isNaN(a) || isNaN(b)) return 0;
+        return Math.max(0, Math.round((b - a) / 86400000));
       }
       function isAdd(type){ return /_add$/.test(type); }
       /* ===== كود الصنف: كل صنف له كود خاص بيه في مخزنه، والإدخال والبحث بيتموا بالكود ===== */
@@ -1781,6 +1841,11 @@
       function friendlyErr(err){
         var m = (err && err.message) ? err.message : String(err || "");
         if (m.indexOf("insufficient stock") >= 0) return "الكمية غير كافية في المخزن";
+        if (m.indexOf("returned quantity exceeds") >= 0) return "الكمية الراجعة أكبر من الكمية اللي لسه برا في الورشة — راجع الكميات";
+        if (m.indexOf("permit item not found") >= 0) return "فيه صنف مش موجود في إذن الصرف ده";
+        if (m.indexOf("no return items") >= 0) return "اكتب كمية راجعة لصنف واحد على الأقل";
+        if (m.indexOf("invalid quantity") >= 0) return "راجع الكميات — لازم تكون أرقامًا صحيحة أكبر من صفر";
+        if (m.indexOf("permit not found") >= 0) return "إذن الصرف غير موجود";
         if (m.indexOf("duplicate") >= 0 || m.indexOf("unique") >= 0){
           if (m.indexOf("items") >= 0 || m.indexOf("code") >= 0) return "كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر";
           if (m.indexOf("permit") >= 0) return "رقم الإذن ده متسجل قبل كده في المخزن ده";
@@ -1919,6 +1984,7 @@
       $("photoModalClose").addEventListener("click", function(){ $("photoModal").classList.remove("on"); });
       $("photoModal").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
       $("permitModalClose").addEventListener("click", function(){ $("permitModal").classList.remove("on"); });
+      $("permitModalBack").addEventListener("click", function(){ $("permitModal").classList.remove("on"); });
       $("permitModal").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 
       /* ================= AUTH ================= */
@@ -2003,12 +2069,13 @@
       });
 
       function doLogout(){
+        closeDrawer();
         sb.auth.signOut().then(function(){
           S.user = null; S.profile = null;
           showScreen("scr-auth");
         });
       }
-      $("logoutBtn").addEventListener("click", doLogout);
+      $("drawerLogout").addEventListener("click", doLogout);
       $("pendingLogout").addEventListener("click", doLogout);
       $("pendingRefresh").addEventListener("click", function(){
         var btn = this;
@@ -2093,7 +2160,8 @@
         sb.from("profiles").select("*").then(function(r){
           if (!r.error){ (r.data||[]).forEach(function(p){ S.profilesById[p.id] = p; }); }
           setPendingBadge((r.data || []).filter(function(p){ return !p.active; }).length);
-          managerNav("home");
+          // لو محادثة اتفتحت أثناء بدء التشغيل (من إشعار مثلاً) منرجعش للرئيسية ونقفلها
+          if (!S.chatConv) managerNav("home");
         });
         watchNewSignups();
       }
@@ -2298,6 +2366,7 @@
       $("mItemSort").addEventListener("change", function(){ S.mItemSort = this.value; S.mItemLimit = 60; renderManagerItems(); });
       $("mItemMore").addEventListener("click", function(){ S.mItemLimit += 60; renderManagerItems(); });
       $("eiCancel").addEventListener("click", function(){ $("editItemModal").classList.remove("on"); });
+      $("eiBack").addEventListener("click", function(){ $("editItemModal").classList.remove("on"); });
       $("editItemForm").addEventListener("submit", function(e){
         e.preventDefault();
         var btn = $("eiSave");
@@ -2388,32 +2457,81 @@
         Promise.all([
           sb.from("movements").select("*").in("warehouse_id", ids).ilike("reference_no", pattern).order("created_at", { ascending:false }).limit(100),
           sb.from("maintenance_permits").select("*").in("warehouse_id", ids).ilike("permit_no", pattern).order("created_at", { ascending:false }).limit(100),
-          fetchAllItems(ids, "id, name, code").catch(function(){ return []; })
+          fetchAllItems(ids, "id, name, code").catch(function(){ return []; }),
+          sb.from("maintenance_returns").select("*").ilike("return_no", pattern).order("return_date", { ascending:false }).limit(100)
+            .then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
         ]).then(function(rs){
           var moves = rs[0].error ? [] : (rs[0].data || []);
           var permits = rs[1].error ? [] : (rs[1].data || []);
           var itemById = {}; (rs[2] || []).forEach(function(it){ itemById[it.id] = it; });
-          if (!moves.length && !permits.length){
-            container.innerHTML = '<div class="empty">لا توجد نتائج برقم الإذن (السيريال) «' + esc(serial) + '»</div>';
-            return;
-          }
-          var html = "";
-          if (moves.length){
-            html += '<h3 class="sub">حركات قطع الغيار بنفس الرقم</h3>' + moves.map(function(m){
-              var it = itemById[m.item_id];
-              return moveRowHtml(m, it ? itemLabel(it) : "صنف", whName(m.warehouse_id), userName(m.created_by));
-            }).join("");
-          }
-          function finish(permitHtml){
-            container.innerHTML = html + permitHtml;
-            hydrateThumbs(container);
-          }
-          if (!permits.length){ finish(""); return; }
-          var pids = permits.map(function(p){ return p.id; });
-          sb.from("permit_items").select("permit_id").in("permit_id", pids).then(function(r2){
-            var counts = {};
-            (r2.data || []).forEach(function(row){ counts[row.permit_id] = (counts[row.permit_id] || 0) + 1; });
-            finish('<h3 class="sub">أذون صيانة خارجية بنفس الرقم</h3>' + permits.map(function(p){ return permitRowHtml(p, counts[p.id] || 0); }).join(""));
+          var rawReturns = rs[3] || [];
+          var permitById = {};
+          permits.forEach(function(p){ permitById[p.id] = p; });
+          // الرجوعات اللي لقيناها برقم إذن الرجوع: هات أذون الصرف بتاعتها وصفّيها على مخازن البحث
+          var missingPids = [];
+          rawReturns.forEach(function(rt){ if (!permitById[rt.permit_id]) missingPids.push(rt.permit_id); });
+          var extraPermitsP = missingPids.length
+            ? sb.from("maintenance_permits").select("*").in("id", missingPids).then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
+            : Promise.resolve([]);
+          return extraPermitsP.then(function(extra){
+            extra.forEach(function(p){ permitById[p.id] = p; });
+            var matchedReturns = rawReturns.filter(function(rt){
+              var pp = permitById[rt.permit_id];
+              return pp && ids.indexOf(pp.warehouse_id) >= 0;
+            });
+            if (!moves.length && !permits.length && !matchedReturns.length){
+              container.innerHTML = '<div class="empty">لا توجد نتائج برقم الإذن (السيريال) «' + esc(serial) + '»</div>';
+              return;
+            }
+            var html = "";
+            if (moves.length){
+              html += '<h3 class="sub">حركات قطع الغيار بنفس الرقم</h3>' + moves.map(function(m){
+                var it = itemById[m.item_id];
+                return moveRowHtml(m, it ? itemLabel(it) : "صنف", whName(m.warehouse_id), userName(m.created_by));
+              }).join("");
+            }
+            function finish(permitHtml, returnsHtml){
+              container.innerHTML = html + permitHtml + returnsHtml;
+              hydrateThumbs(container);
+            }
+            var permitSectionP = Promise.resolve("");
+            if (permits.length){
+              var pids = permits.map(function(p){ return p.id; });
+              permitSectionP = Promise.all([
+                sb.from("permit_items").select("id, permit_id, quantity").in("permit_id", pids),
+                fetchReturnsData(pids)
+              ]).then(function(prs){
+                var lines = prs[0].error ? [] : (prs[0].data || []);
+                var counts = {};
+                lines.forEach(function(row){ counts[row.permit_id] = (counts[row.permit_id] || 0) + 1; });
+                var sum = summarizePermitReturns(lines, prs[1].returns, prs[1].returnItems);
+                return '<h3 class="sub">أذون صيانة خارجية بنفس الرقم</h3>' + permits.map(function(p){ return permitRowHtml(p, counts[p.id] || 0, sum.byPermit[p.id] || null); }).join("");
+              });
+            }
+            var returnsSectionP = Promise.resolve("");
+            if (matchedReturns.length){
+              var rpids = matchedReturns.map(function(rt){ return rt.permit_id; });
+              var rids = matchedReturns.map(function(rt){ return rt.id; });
+              returnsSectionP = Promise.all([
+                sb.from("permit_items").select("id, permit_id, item_name").in("permit_id", rpids),
+                sb.from("return_items").select("*").in("return_id", rids)
+              ]).then(function(rrs){
+                var nameByItemId = {};
+                (rrs[0].error ? [] : (rrs[0].data || [])).forEach(function(l){ nameByItemId[l.id] = l.item_name || "صنف"; });
+                var itemsByReturn = {};
+                (rrs[1].error ? [] : (rrs[1].data || [])).forEach(function(ri){ (itemsByReturn[ri.return_id] = itemsByReturn[ri.return_id] || []).push(ri); });
+                return '<h3 class="sub">رجوع / إضافات صيانة بنفس الرقم</h3>' + matchedReturns.map(function(rt){
+                  var pp = permitById[rt.permit_id];
+                  var its = (itemsByReturn[rt.id] || []).map(function(ri){ return esc(nameByItemId[ri.permit_item_id] || "صنف") + " × " + esc(ri.quantity); }).join("، ");
+                  return '<div class="lrow"><div class="grow">' +
+                    '<div class="nm">رجوع — إذن إضافة رقم: ' + esc(rt.return_no || "—") + '</div>' +
+                    '<div class="dt">تاريخ الرجوع: ' + esc(fmtPermitDate(rt.return_date)) + ' • إذن الصرف: <button type="button" class="permit-link" data-permit="' + rt.permit_id + '">' + esc(pp ? pp.permit_no : "") + '</button></div>' +
+                    '<div class="dt">' + esc(pp ? whName(pp.warehouse_id) : "") + ' • الأصناف الراجعة: ' + (its || "—") + ' • سجّله: ' + esc(userName(rt.created_by)) + '</div></div>' +
+                    (rt.photo_url ? '<img class="thumb" data-photo="' + esc(rt.photo_url) + '" alt="صورة إذن الرجوع" />' : '') + '</div>';
+                }).join("");
+              });
+            }
+            return Promise.all([permitSectionP, returnsSectionP]).then(function(secs){ finish(secs[0], secs[1]); });
           });
         }).catch(function(err){
           container.innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
@@ -3030,7 +3148,8 @@
             applyKeeperAccess();
             return;
           }
-          keeperNav("home");
+          // لو محادثة اتفتحت أثناء بدء التشغيل (من إشعار مثلاً) منرجعش للرئيسية ونقفلها
+          if (!S.chatConv) keeperNav("home");
         });
       }
       $("kWhPicker").addEventListener("change", function(){
@@ -3384,11 +3503,73 @@
       $("krSerial").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); doKeeperSerialSearch(); } });
 
       /* ================= MAINTENANCE PERMITS ================= */
-      function permitRowHtml(p, itemCount){
+      /* ----- رجوع الصيانة الخارجية (الإضافة): الأصناف بتخرج بإذن صرف وترجع على دفعات أو مرة واحدة.
+         الرجوع منفصل تمامًا عن رصيد المخزن زي الصرف بالظبط (schema-v23: maintenance_returns + return_items) ----- */
+      var PERMIT_STATUS_TXT = { out:"برا في الورشة", partial:"رجع جزئياً", full:"رجع بالكامل" };
+      function permitStatusOf(issued, returned){
+        if (!issued || !returned || returned <= 0) return "out";
+        if (returned >= issued) return "full";
+        return "partial";
+      }
+      function permitBadgeClass(p, status){
+        if (status === "full") return "ok";
+        if (status === "partial") return "mgr";
+        return daysOut(p.permit_date) >= 30 ? "off" : "wait";
+      }
+      function permitDaysText(p, st){
+        if (!st) return "برا من " + daysOut(p.permit_date) + " يوم";
+        if (st.status === "full" && st.lastDate) return "رجع بعد " + daysBetween(p.permit_date, st.lastDate) + " يوم";
+        return "برا من " + daysOut(p.permit_date) + " يوم";
+      }
+      function permitStatusBadgeHtml(p, st){
+        if (!st) return "";
+        return ' <span class="badge ' + permitBadgeClass(p, st.status) + '">' + esc(PERMIT_STATUS_TXT[st.status]) + '</span>';
+      }
+      /* جلب الرجوعات وبنودها لأذون معينة — أي خطأ (مثلاً جداول الرجوع لسه مش مفعّلة) بيرجع فاضي عشان باقي الشاشة يفضل شغال */
+      function fetchReturnsData(permitIds){
+        if (!permitIds || !permitIds.length) return Promise.resolve({ returns: [], returnItems: [] });
+        return sb.from("maintenance_returns").select("*").in("permit_id", permitIds)
+          .order("return_date", { ascending:false }).order("created_at", { ascending:false }).then(function(r){
+            if (r.error) return { returns: [], returnItems: [] };
+            var rets = r.data || [];
+            if (!rets.length) return { returns: rets, returnItems: [] };
+            var rids = rets.map(function(x){ return x.id; });
+            return sb.from("return_items").select("*").in("return_id", rids).then(function(r2){
+              return { returns: rets, returnItems: r2.error ? [] : (r2.data || []) };
+            });
+          }).catch(function(){ return { returns: [], returnItems: [] }; });
+      }
+      /* تلخيص حالة كل إذن من بنود الصرف والرجوع: المصروف / الراجع / المتبقي برا / الحالة / تاريخ آخر رجوع */
+      function summarizePermitReturns(lines, returnsRows, returnItems){
+        var returnedByItem = {};
+        (returnItems || []).forEach(function(ri){ returnedByItem[ri.permit_item_id] = (returnedByItem[ri.permit_item_id] || 0) + (Number(ri.quantity) || 0); });
+        var issuedByPermit = {}, returnedByPermit = {}, lastByPermit = {};
+        (lines || []).forEach(function(l){
+          issuedByPermit[l.permit_id] = (issuedByPermit[l.permit_id] || 0) + (Number(l.quantity) || 0);
+          returnedByPermit[l.permit_id] = (returnedByPermit[l.permit_id] || 0) + (returnedByItem[l.id] || 0);
+        });
+        (returnsRows || []).forEach(function(r){
+          var d = String(r.return_date || "").slice(0,10);
+          if (d && (!lastByPermit[r.permit_id] || d > lastByPermit[r.permit_id])) lastByPermit[r.permit_id] = d;
+          if (!(r.permit_id in issuedByPermit)) issuedByPermit[r.permit_id] = 0;
+        });
+        var byPermit = {};
+        Object.keys(issuedByPermit).forEach(function(pid){
+          var iss = issuedByPermit[pid] || 0, ret = returnedByPermit[pid] || 0;
+          byPermit[pid] = { issued: iss, returned: ret, remaining: Math.max(0, iss - ret), status: permitStatusOf(iss, ret), lastDate: lastByPermit[pid] || null };
+        });
+        return { byPermit: byPermit, returnedByItem: returnedByItem };
+      }
+      function permitRowHtml(p, itemCount, st){
+        var retLine = "";
+        if (st && st.issued > 0){
+          retLine = '<div class="dt">الرجوع: راجع ' + st.returned + ' من ' + st.issued + ' • لسه برا: ' + st.remaining + ' • ' + esc(permitDaysText(p, st)) + '</div>';
+        }
         return '<div class="lrow"><div class="grow">' +
-          '<div class="nm">إذن رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button></div>' +
+          '<div class="nm">إذن رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button>' + permitStatusBadgeHtml(p, st) + '</div>' +
           '<div class="dt">التاريخ: ' + esc(fmtPermitDate(p.permit_date)) + ' • الجهة: ' + esc(p.destination || "") + '</div>' +
           '<div class="dt">' + esc(whName(p.warehouse_id)) + ' • عدد الأصناف: ' + esc(itemCount != null ? itemCount : "—") + ' • بواسطة: ' + esc(userName(p.created_by)) + '</div>' +
+          retLine +
           '<div class="dt">' + fmtDate(p.created_at) + '</div>' +
           '</div>' + (p.photo_url ? '<img class="thumb" data-photo="' + esc(p.photo_url) + '" alt="صورة الإذن" />' : '') + '</div>';
       }
@@ -3398,18 +3579,23 @@
         return q.then(function(r){
           if (r.error) throw r.error;
           var permits = r.data || [];
-          if (!permits.length) return { permits: permits, counts: {} };
+          if (!permits.length) return { permits: permits, counts: {}, statusBy: {} };
           var ids = permits.map(function(p){ return p.id; });
-          return sb.from("permit_items").select("permit_id").in("permit_id", ids).then(function(r2){
+          return Promise.all([
+            sb.from("permit_items").select("id, permit_id, quantity").in("permit_id", ids),
+            fetchReturnsData(ids)
+          ]).then(function(rs){
+            var lines = rs[0].error ? [] : (rs[0].data || []);
             var counts = {};
-            (r2.data || []).forEach(function(row){ counts[row.permit_id] = (counts[row.permit_id] || 0) + 1; });
-            return { permits: permits, counts: counts };
+            lines.forEach(function(row){ counts[row.permit_id] = (counts[row.permit_id] || 0) + 1; });
+            var sum = summarizePermitReturns(lines, rs[1].returns, rs[1].returnItems);
+            return { permits: permits, counts: counts, statusBy: sum.byPermit };
           });
         });
       }
       function renderPermitsInto(container, result, emptyMsg){
         if (!result.permits.length){ container.innerHTML = '<div class="empty">' + esc(emptyMsg) + '</div>'; return; }
-        container.innerHTML = result.permits.map(function(p){ return permitRowHtml(p, result.counts[p.id] || 0); }).join("");
+        container.innerHTML = result.permits.map(function(p){ return permitRowHtml(p, result.counts[p.id] || 0, result.statusBy ? result.statusBy[p.id] : null); }).join("");
         hydrateThumbs(container);
       }
       document.addEventListener("click", function(e){
@@ -3420,39 +3606,57 @@
         }
       });
       function openPermitDetail(permitId){
-        S.curPermitId = permitId; S.curPermit = null;
+        S.curPermitId = permitId; S.curPermit = null; S.pmItems = []; S.pmStatus = null;
         var isMgr = S.profile && S.profile.role === "manager";
         $("pmTitle").textContent = "جارٍ تحميل الإذن…";
         $("pmMeta").innerHTML = "";
         $("pmItems").innerHTML = '<div class="muted small">جارٍ التحميل…</div>';
+        $("pmReturns").innerHTML = '<div class="muted small">جارٍ التحميل…</div>';
+        $("pmReturnWrap").style.display = "none";
+        $("pmRetForm").style.display = "none";
+        $("pmRetOpenBtn").textContent = "+ تسجيل رجوع — إضافة من الورشة";
         $("pmPhoto").style.display = "none"; $("pmPhoto").removeAttribute("src");
         $("pmNoPhoto").style.display = "none";
         $("pmFinance").style.display = "none";
         $("permitModal").classList.add("on");
         sb.from("maintenance_permits").select("*").eq("id", permitId).single().then(function(r){
-          if (r.error){ $("pmTitle").textContent = "تعذر تحميل الإذن"; $("pmItems").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; return; }
+          if (r.error){ $("pmTitle").textContent = "تعذر تحميل الإذن"; $("pmItems").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; $("pmReturns").innerHTML = ""; return; }
           var p = r.data;
           S.curPermit = p;
           $("pmTitle").textContent = "إذن صرف رقم " + (p.permit_no || "");
-          $("pmMeta").innerHTML =
-            '<div><b>رقم الإذن:</b> ' + esc(p.permit_no) + '</div>' +
-            '<div><b>تاريخ الإذن:</b> ' + esc(fmtPermitDate(p.permit_date)) + '</div>' +
-            '<div><b>الجهة المصروفة لها:</b> ' + esc(p.destination || "") + '</div>' +
-            '<div><b>المخزن:</b> ' + esc(whName(p.warehouse_id)) + '</div>' +
-            (p.procedure ? '<div><b>الإجراء في الورشة:</b> ' + esc(p.procedure) + '</div>' : '') +
-            '<div><b>سجّله:</b> ' + esc(userName(p.created_by)) + ' • ' + fmtDate(p.created_at) + '</div>';
           if (p.photo_url){
             signedUrl(p.photo_url).then(function(url){
               if (url){ $("pmPhoto").src = url; $("pmPhoto").style.display = ""; }
               else $("pmNoPhoto").style.display = "";
             });
           } else { $("pmNoPhoto").style.display = ""; }
-          sb.from("permit_items").select("*").eq("permit_id", permitId).order("created_at").then(function(r2){
-            var lines = r2.data || [];
+          Promise.all([
+            sb.from("permit_items").select("*").eq("permit_id", permitId).order("created_at"),
+            fetchReturnsData([permitId])
+          ]).then(function(rs){
+            var lines = rs[0].error ? [] : (rs[0].data || []);
+            var rets = rs[1].returns, retItems = rs[1].returnItems;
+            var sum = summarizePermitReturns(lines, rets, retItems);
+            var st = sum.byPermit[permitId] || { issued: 0, returned: 0, remaining: 0, status: "out", lastDate: null };
+            S.pmItems = lines; S.pmStatus = st; S.pmReturnedBy = sum.returnedByItem;
+            $("pmMeta").innerHTML =
+              '<div><b>رقم الإذن:</b> ' + esc(p.permit_no) + '</div>' +
+              '<div><b>تاريخ الإذن:</b> ' + esc(fmtPermitDate(p.permit_date)) + '</div>' +
+              '<div><b>الجهة المصروفة لها:</b> ' + esc(p.destination || "") + '</div>' +
+              '<div><b>المخزن:</b> ' + esc(whName(p.warehouse_id)) + '</div>' +
+              (p.procedure ? '<div><b>الإجراء في الورشة:</b> ' + esc(p.procedure) + '</div>' : '') +
+              '<div><b>حالة الإذن:</b> <span class="badge ' + permitBadgeClass(p, st.status) + '">' + esc(PERMIT_STATUS_TXT[st.status]) + '</span> ' + esc(permitDaysText(p, st)) + '</div>' +
+              (st.issued > 0 ? '<div><b>الرجوع:</b> راجع ' + st.returned + ' من ' + st.issued + ' — لسه برا: ' + st.remaining + '</div>' : '') +
+              '<div><b>سجّله:</b> ' + esc(userName(p.created_by)) + ' • ' + fmtDate(p.created_at) + '</div>';
             $("pmItems").innerHTML = lines.length ? lines.map(function(l){
-              return '<div class="lrow"><div class="grow"><div class="nm">' + esc(l.item_name || "صنف") + '</div></div>' +
-                '<span class="qty">' + esc(l.quantity) + '</span></div>';
+              var ret = sum.returnedByItem[l.id] || 0;
+              var rem = Math.max(0, (Number(l.quantity) || 0) - ret);
+              return '<div class="lrow"><div class="grow"><div class="nm">' + esc(l.item_name || "صنف") + '</div>' +
+                '<div class="dt">المصروف: ' + esc(l.quantity) + ' • الراجع: ' + ret + ' • لسه برا: ' + rem + '</div></div>' +
+                (rem > 0 ? '<span class="qty low">برا: ' + rem + '</span>' : '<span class="qty">رجع كله</span>') + '</div>';
             }).join("") : '<div class="empty">لا توجد أصناف مسجلة في هذا الإذن</div>';
+            renderPermitReturns(rets, retItems, lines);
+            setupPermitReturnForm(p, lines, sum.returnedByItem, st);
           });
           if (isMgr){
             $("pmFinance").style.display = "";
@@ -3465,6 +3669,108 @@
           $("pmItems").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
         });
       }
+      /* سجل الرجوع داخل تفاصيل الإذن: كل مرة رجوع بتاريخها ورقم إذنها وأصنافها وصورتها ومين سجّلها */
+      function renderPermitReturns(rets, retItems, lines){
+        var nameByItemId = {};
+        (lines || []).forEach(function(l){ nameByItemId[l.id] = l.item_name || "صنف"; });
+        var itemsByReturn = {};
+        (retItems || []).forEach(function(ri){ (itemsByReturn[ri.return_id] = itemsByReturn[ri.return_id] || []).push(ri); });
+        if (!rets || !rets.length){
+          $("pmReturns").innerHTML = '<div class="muted small" style="padding:.3rem 0">لسه مفيش رجوع مسجل للإذن ده — كل الأصناف برا في الورشة.</div>';
+          return;
+        }
+        $("pmReturns").innerHTML = rets.map(function(rt){
+          var its = (itemsByReturn[rt.id] || []).map(function(ri){ return esc(nameByItemId[ri.permit_item_id] || "صنف") + " × " + esc(ri.quantity); }).join("، ");
+          return '<div class="lrow"><div class="grow">' +
+            '<div class="nm">رجوع بتاريخ ' + esc(fmtPermitDate(rt.return_date)) + (rt.return_no ? ' — إذن رجوع رقم: ' + esc(rt.return_no) : '') + '</div>' +
+            '<div class="dt">الأصناف الراجعة: ' + (its || "—") + '</div>' +
+            (rt.notes ? '<div class="dt">ملاحظات: ' + esc(rt.notes) + '</div>' : '') +
+            '<div class="dt">سجّله: ' + esc(userName(rt.created_by)) + ' • ' + fmtDate(rt.created_at) + '</div></div>' +
+            (rt.photo_url ? '<img class="thumb" data-photo="' + esc(rt.photo_url) + '" alt="صورة إذن الرجوع" />' : '') + '</div>';
+        }).join("");
+        hydrateThumbs($("pmReturns"));
+      }
+      /* نموذج تسجيل الرجوع: للأمين صاحب صلاحية الصرف بس (المدير مراجعة فقط)، وبيختفي لما الإذن يرجع بالكامل */
+      function setupPermitReturnForm(p, lines, returnedByItem, st){
+        var isMgr = S.profile && S.profile.role === "manager";
+        var canReturn = !isMgr && !!S.perms.maint_issue && st.status !== "full" && (lines || []).length > 0;
+        $("pmReturnWrap").style.display = canReturn ? "" : "none";
+        if (!canReturn) return;
+        $("pmRetForm").reset();
+        $("pmRetForm").style.display = "none";
+        $("pmRetOpenBtn").textContent = "+ تسجيل رجوع — إضافة من الورشة";
+        $("pmRetDate").value = cairoTodayStr();
+        $("pmRetPhotoPrev").innerHTML = "";
+        $("pmRetPhotoSub").textContent = "اضغط لفتح الكاميرا وتصوير إذن الإضافة/الرجوع الورقي";
+        $("pmRetErr").style.display = "none";
+        $("pmRetLines").innerHTML = lines.map(function(l){
+          var ret = returnedByItem[l.id] || 0;
+          var rem = Math.max(0, (Number(l.quantity) || 0) - ret);
+          if (rem <= 0) return "";
+          return '<div class="rline"><div class="rinfo"><div class="nm">' + esc(l.item_name || "صنف") + '</div>' +
+            '<div class="dt">المصروف: ' + esc(l.quantity) + ' • راجع قبل كده: ' + ret + ' • لسه برا: ' + rem + '</div></div>' +
+            '<div class="rqty"><label class="f">الراجع دلوقتي</label>' +
+            '<input class="inp pm-ret-qty" type="number" min="0" max="' + rem + '" step="1" value="' + rem + '" data-pitem="' + l.id + '" data-max="' + rem + '" /></div></div>';
+        }).join("");
+      }
+      $("pmRetOpenBtn").addEventListener("click", function(){
+        var f = $("pmRetForm");
+        var open = f.style.display === "none";
+        f.style.display = open ? "" : "none";
+        this.textContent = open ? "إخفاء نموذج الرجوع" : "+ تسجيل رجوع — إضافة من الورشة";
+        if (open && !$("pmRetDate").value) $("pmRetDate").value = cairoTodayStr();
+      });
+      $("pmRetPhoto").addEventListener("change", function(){ previewPhoto("pmRetPhoto", "pmRetPhotoPrev", "pmRetPhotoSub"); });
+      function returnErrText(err){
+        var m = (err && err.message) ? err.message : String(err || "");
+        if ((err && err.code === "PGRST202") || m.indexOf("create_maintenance_return") >= 0 || m.indexOf("does not exist") >= 0 || m.indexOf("Could not find") >= 0)
+          return "خاصية رجوع/إضافة الصيانة لسه مش مفعّلة في قاعدة البيانات — فعّلها (schema-v23) وحاول تاني";
+        if (m.indexOf("not allowed") >= 0) return "ليس لديك صلاحية تسجيل رجوع لهذا الإذن";
+        return friendlyErr(err);
+      }
+      $("pmRetForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var errBox = $("pmRetErr"); errBox.style.display = "none";
+        function showErr(msg){ errBox.textContent = msg; errBox.style.display = "block"; }
+        var permit = S.curPermit;
+        if (!permit){ showErr("الإذن لسه بيتحمّل — استنى لحظة وحاول تاني"); return; }
+        if (!S.perms.maint_issue){ showErr("ليس لديك صلاحية تسجيل رجوع صيانة خارجية"); return; }
+        var retDate = $("pmRetDate").value || cairoTodayStr();
+        var lines = [], bad = false, over = false;
+        $("pmRetLines").querySelectorAll(".pm-ret-qty").forEach(function(inp){
+          var q = parseInt(inp.value, 10);
+          var mx = parseInt(inp.getAttribute("data-max"), 10) || 0;
+          if (isNaN(q) || q < 0) bad = true;
+          if (!isNaN(q) && q > mx) over = true;
+          if (q > 0) lines.push({ permit_item_id: inp.getAttribute("data-pitem"), quantity: q });
+        });
+        if (bad){ showErr("راجع الكميات — لازم تكون أرقامًا صحيحة (0 أو أكتر)"); return; }
+        if (over){ showErr("فيه كمية راجعة أكبر من اللي لسه برا في الورشة — راجع الكميات"); return; }
+        if (!lines.length){ showErr("اكتب كمية راجعة لصنف واحد على الأقل — واللي مش راجع دلوقتي خليه 0"); return; }
+        var btn = $("pmRetSubmit");
+        btn.disabled = true; btn.textContent = "جارٍ تسجيل الرجوع…";
+        var photoFile = $("pmRetPhoto").files[0];
+        var photoPromise = photoFile ? uploadPermitPhoto(permit.warehouse_id, photoFile) : Promise.resolve(null);
+        photoPromise.then(function(path){
+          return sb.rpc("create_maintenance_return", {
+            p_permit_id: permit.id,
+            p_return_no: $("pmRetNo").value.trim() || null,
+            p_return_date: retDate,
+            p_photo_url: path,
+            p_notes: $("pmRetNotes").value.trim() || null,
+            p_items: lines
+          });
+        }).then(function(r){
+          btn.disabled = false; btn.textContent = "حفظ الرجوع";
+          if (r.error){ showErr(returnErrText(r.error)); return; }
+          toast("تم تسجيل رجوع الأصناف من الورشة بنجاح", "ok");
+          openPermitDetail(permit.id);
+          if ($("kv-permits") && $("kv-permits").style.display !== "none") loadKeeperPermitList();
+        }).catch(function(err){
+          btn.disabled = false; btn.textContent = "حفظ الرجوع";
+          showErr(returnErrText(err));
+        });
+      });
 
       /* ----- manager: permit finance (procedure, price, payments) ----- */
       function finSummaryHtml(price, paid){
@@ -3527,9 +3833,21 @@
       });
 
       /* ----- manager: external maintenance tracking per warehouse ----- */
-      function mgrPermitRowHtml(p, lines, paid){
+      function mgrPermitRowHtml(p, lines, paid, st){
         var d = daysOut(p.permit_date);
         var itemsTxt = lines.length ? lines.map(function(l){ return esc(l.item_name || "") + " × " + esc(l.quantity); }).join("، ") : "—";
+        var statusBadge;
+        if (st && st.status === "full"){
+          statusBadge = '<span class="badge ok">رجع بالكامل</span> <span class="badge ok">' + esc(permitDaysText(p, st)) + '</span>';
+        } else if (st && st.status === "partial"){
+          statusBadge = '<span class="badge mgr">رجع جزئياً</span> <span class="badge ' + (d >= 30 ? "off" : "wait") + '">برا من ' + d + ' يوم</span>';
+        } else {
+          statusBadge = '<span class="badge ' + (d >= 30 ? "off" : "wait") + '">برا من ' + d + ' يوم</span>';
+        }
+        var retLine = "";
+        if (st && st.issued > 0){
+          retLine = '<div class="dt">الرجوع: المصروف ' + st.issued + ' • الراجع ' + st.returned + ' • لسه برا: ' + st.remaining + (st.status === "full" && st.lastDate ? ' • تاريخ آخر رجوع: ' + esc(fmtPermitDate(st.lastDate)) : '') + '</div>';
+        }
         var fin;
         if (p.procedure_price == null) fin = '<div class="dt">سعر الإجراء: <b>لم يحدد السعر</b> — اضغط على الإذن لإدخاله</div>';
         else {
@@ -3539,10 +3857,11 @@
         }
         return '<div class="lrow"><div class="grow">' +
           '<div class="nm">إذن رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button> ' +
-          '<span class="badge ' + (d >= 30 ? "off" : "wait") + '">برا من ' + d + (d === 1 ? " يوم" : " يوم") + '</span></div>' +
+          statusBadge + '</div>' +
           '<div class="dt">تاريخ الصرف: ' + esc(fmtPermitDate(p.permit_date)) + ' • الجهة (الورشة): ' + esc(p.destination || "") + '</div>' +
           '<div class="dt">الإجراء: ' + (p.procedure ? esc(p.procedure) : "—") + '</div>' +
           '<div class="dt items-line">الأصناف المصروفة: ' + itemsTxt + '</div>' +
+          retLine +
           fin +
           '</div>' + (p.photo_url ? '<img class="thumb" data-photo="' + esc(p.photo_url) + '" alt="صورة الإذن" />' : '') + '</div>';
       }
@@ -3561,13 +3880,16 @@
           if (!permits.length){ $("mPermitList").innerHTML = '<div class="empty">لا توجد أذون صرف صيانة خارجية في هذا المخزن بعد</div>'; return; }
           var ids = permits.map(function(p){ return p.id; });
           return Promise.all([
-            sb.from("permit_items").select("permit_id, item_name, quantity").in("permit_id", ids).order("created_at"),
-            sb.from("workshop_payments").select("permit_id, amount").in("permit_id", ids)
+            sb.from("permit_items").select("id, permit_id, item_name, quantity").in("permit_id", ids).order("created_at"),
+            sb.from("workshop_payments").select("permit_id, amount").in("permit_id", ids),
+            fetchReturnsData(ids)
           ]).then(function(rs){
             var linesBy = {}, paidBy = {};
-            (rs[0].data || []).forEach(function(l){ (linesBy[l.permit_id] = linesBy[l.permit_id] || []).push(l); });
+            var allLines = rs[0].error ? [] : (rs[0].data || []);
+            allLines.forEach(function(l){ (linesBy[l.permit_id] = linesBy[l.permit_id] || []).push(l); });
             (rs[1].data || []).forEach(function(x){ paidBy[x.permit_id] = (paidBy[x.permit_id] || 0) + Number(x.amount || 0); });
-            $("mPermitList").innerHTML = permits.map(function(p){ return mgrPermitRowHtml(p, linesBy[p.id] || [], paidBy[p.id] || 0); }).join("");
+            var sum = summarizePermitReturns(allLines, rs[2].returns, rs[2].returnItems);
+            $("mPermitList").innerHTML = permits.map(function(p){ return mgrPermitRowHtml(p, linesBy[p.id] || [], paidBy[p.id] || 0, sum.byPermit[p.id] || null); }).join("");
             hydrateThumbs($("mPermitList"));
           });
         }).catch(function(err){
@@ -4067,6 +4389,13 @@
           '</form></div>';
       }
       function openChatThread(conv){
+        // تأكد إن واجهة المحادثة مبنية قبل أي تنقّل — لو مش مبنية لأي سبب بتتبني دلوقتي،
+        // ولو فشل البناء بنرجع لقائمة المحادثات برسالة واضحة بدل شاشة بيضاء صامتة
+        if (!buildThreadUI() || !cel("ChatMsgs")){
+          toast("تعذر فتح المحادثة — ارجع لقائمة المحادثات وحاول تاني", "err");
+          if (S.profile && S.profile.role === "manager") managerNav("chat"); else keeperNav("chat");
+          return;
+        }
         S.chatConv = conv;
         S.chatMsgs = []; S.chatIds = {}; S.chatHasMore = false; S.chatLoadingOlder = false;
         setChatPendingFile(null);
@@ -4246,12 +4575,15 @@
             .subscribe();
         } catch(e){ /* اختياري */ }
       }
-      function initChat(){
-        if (S.chatInitDone){ refreshChatUnread(); return; }
-        S.chatInitDone = true;
+      /* بناء واجهة المحادثة (الهيدر + الرسائل + شريط الكتابة) داخل ThreadRoot الخاص بالدور الحالي.
+         Idempotent وبيصلّح نفسه: لو الجذر فاضي لأي سبب (تهيئة اتقطعت، DOM اتمسح) بيتبني من جديد
+         وبتتربط الأحداث من جديد — فتح المحادثة مينفعش يسيب شاشة بيضاء أبدًا. */
+      function buildThreadUI(){
         var p = chatPrefix();
         var root = $(p + "ThreadRoot");
-        if (root) root.innerHTML = threadHtml(p);
+        if (!root) return false;
+        if (S.threadUiBuilt === p && root.innerHTML) return true;
+        root.innerHTML = threadHtml(p);
         $(p + "ChatBack").addEventListener("click", function(){
           if (S.profile.role === "manager") managerNav("chat"); else keeperNav("chat");
         });
@@ -4262,6 +4594,13 @@
         });
         $(p + "ChatAttachRm").addEventListener("click", function(){ setChatPendingFile(null); });
         $(p + "ChatOlder").addEventListener("click", function(){ loadChatThread(true); });
+        S.threadUiBuilt = p;
+        return true;
+      }
+      function initChat(){
+        if (S.chatInitDone){ refreshChatUnread(); return; }
+        S.chatInitDone = true;
+        buildThreadUI();
         watchChatGlobal();
         refreshChatUnread();
       }
