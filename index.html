@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      /* الوضع الليلي: تطبيق الاختيار المحفوظ قبل أول رسم للصفحة عشان ميحصلش وميض فاتح */
+      try { if (window.localStorage && localStorage.getItem("erp-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+    </script>
     <link rel="icon" href="data:," />
     <title>نظام إدارة المخازن</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,16 +26,15 @@
         --shadow-lg:0 18px 40px -12px rgba(8,32,44,.28);
         color-scheme: light;
       }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#0a141a; --card:#13242f; --ink:#e8f0f4; --muted:#9db0ba; --line:#263c49; --line-strong:#33505f;
-          --teal-ink:#6fd3ec; --teal-soft:rgba(56,178,214,.13);
-          --green-bg:#123524; --red-bg:#3d1a1a; --amber-bg:#3a3013; --amber-ink:#f0d48a;
-          --input-bg:#0f1f29; --nav-bg:rgba(16,32,42,.94);
-          --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px -14px rgba(0,0,0,.55);
-          --shadow-lg:0 18px 40px -12px rgba(0,0,0,.6);
-          color-scheme: dark;
-        }
+      /* الوضع الليلي: بيتفعّل يدويًا من مفتاح «الوضع الليلي» (data-theme على html) — الافتراضي فاتح دايمًا */
+      :root[data-theme="dark"]{
+        --bg:#0a141a; --card:#13242f; --ink:#e8f0f4; --muted:#9db0ba; --line:#263c49; --line-strong:#33505f;
+        --teal-ink:#6fd3ec; --teal-soft:rgba(56,178,214,.13);
+        --green-bg:#123524; --red-bg:#3d1a1a; --amber-bg:#3a3013; --amber-ink:#f0d48a;
+        --input-bg:#0f1f29; --nav-bg:rgba(16,32,42,.94);
+        --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px -14px rgba(0,0,0,.55);
+        --shadow-lg:0 18px 40px -12px rgba(0,0,0,.6);
+        color-scheme: dark;
       }
       *{ box-sizing:border-box; }
       html{ scroll-behavior:smooth; }
@@ -90,9 +93,9 @@
         content:""; width:.34rem; height:1.15em; flex:none; border-radius:1rem;
         background:linear-gradient(180deg, var(--teal), var(--navy));
       }
-      @media (prefers-color-scheme: dark){ h2.sec{ color:#8fd8ec; } h2.sec::before{ background:linear-gradient(180deg, #38b2d6, #0e7490); } }
+      [data-theme="dark"] h2.sec{ color:#8fd8ec; } [data-theme="dark"] h2.sec::before{ background:linear-gradient(180deg, #38b2d6, #0e7490); }
       h3.sub{ font-size:1rem; font-weight:800; margin:1.15rem 0 .55rem; color:var(--navy); }
-      @media (prefers-color-scheme: dark){ h3.sub{ color:#a8cede; } }
+      [data-theme="dark"] h3.sub{ color:#a8cede; }
 
       .card{
         background:var(--card); border:1px solid var(--line); border-radius:1rem;
@@ -203,7 +206,7 @@
       .badge.ok{ background:var(--green-bg); color:var(--green); }
       .badge.off{ background:var(--red-bg); color:var(--red); }
       .badge.mgr{ background:#e0f2f7; color:var(--teal-d); }
-      @media (prefers-color-scheme: dark){ .badge.mgr{ background:#123a47; color:#8fd8ec; } }
+      [data-theme="dark"] .badge.mgr{ background:#123a47; color:#8fd8ec; }
       .code-chip{
         display:inline-block; font-weight:800; font-size:.78rem; line-height:1.5;
         background:var(--teal-soft); color:var(--teal-ink); border:1px solid var(--line);
@@ -418,6 +421,30 @@
       .drawer-logout:hover{ background:var(--red-bg); }
       .drawer-logout:active{ transform:scale(.99); }
 
+      /* مفتاح تبديل الوضع الليلي (في القائمة الجانبية وشاشة الدخول) */
+      .theme-toggle{
+        display:flex; align-items:center; gap:.65rem; width:100%;
+        background:none; border:none; color:var(--ink); font:inherit; font-weight:800; font-size:.97rem;
+        text-align:right; padding:.62rem .6rem; min-height:3rem; border-radius:.7rem; cursor:pointer;
+        transition:background .2s ease, transform .15s ease;
+      }
+      .theme-toggle svg{ width:1.3rem; height:1.3rem; flex:none; color:var(--muted); }
+      .theme-toggle:hover{ background:var(--bg); }
+      .theme-toggle:active{ transform:scale(.99); }
+      .theme-toggle .tsw{
+        margin-inline-start:auto; flex:none; width:2.7rem; height:1.55rem; border-radius:2rem;
+        background:var(--line-strong); position:relative; transition:background .22s ease;
+      }
+      .theme-toggle .tsw::after{
+        content:""; position:absolute; top:.21rem; inset-inline-start:.21rem;
+        width:1.13rem; height:1.13rem; border-radius:50%; background:#fff;
+        box-shadow:0 1px 4px rgba(0,0,0,.3); transition:transform .22s ease;
+      }
+      .theme-toggle[aria-checked="true"] .tsw{ background:var(--teal); }
+      .theme-toggle[aria-checked="true"] .tsw::after{ transform:translateX(-1.15rem); }
+      .theme-toggle.inline{ width:auto; border:1.5px solid var(--line); background:var(--card); box-shadow:var(--shadow); padding:.45rem .8rem; min-height:2.9rem; }
+      .theme-toggle.inline .tsw{ margin-inline-start:.35rem; }
+
       /* ---------- الصفحة الرئيسية ---------- */
       .hero{
         background:linear-gradient(150deg, #12506d, var(--navy2) 78%);
@@ -619,8 +646,13 @@
       .chat-older{ align-self:center; margin-bottom:.5rem; }
       .chat-msgs{
         flex:1; overflow-y:auto; overscroll-behavior:contain;
-        padding:.35rem .15rem .8rem; display:flex; flex-direction:column; gap:.35rem;
+        /* حشوة سفلية أكبر من ارتفاع شريط الكتابة المثبّت + منطقة الأمان، عشان آخر رسالة
+           (بتاعتي أو بتاعة غيري) تظهر كاملة فوق الشريط ومفيش حاجة تتقصّ وراه أبدًا */
+        padding:.35rem .15rem calc(5.4rem + env(safe-area-inset-bottom));
+        display:flex; flex-direction:column; gap:.35rem;
       }
+      /* ومعاينة الصورة المرفقة مفتوحة بنزوّد الحشوة على قدّها هي كمان */
+      .chat-msgs.attaching{ padding-bottom:calc(9.4rem + env(safe-area-inset-bottom)); }
       .chat-msgs::-webkit-scrollbar{ width:5px; }
       .chat-msgs::-webkit-scrollbar-thumb{ background:var(--line-strong); border-radius:1rem; }
       .chat-day{
@@ -636,9 +668,33 @@
         line-height:1.55; font-size:.95rem; overflow-wrap:break-word; box-shadow:var(--shadow);
         animation:viewIn .25s ease both;
       }
-      .brow.mine .bubble{ background:linear-gradient(180deg, #1288a8, var(--teal-d)); color:#fff; border-bottom-left-radius:.3rem; }
-      .brow.theirs .bubble{ background:var(--card); border:1px solid var(--line); color:var(--ink); border-bottom-right-radius:.3rem; }
-      .bubble .bname{ display:block; font-size:.75rem; font-weight:800; color:var(--teal-ink); margin-bottom:.15rem; }
+      .brow.mine .bubble{ border-bottom-left-radius:.3rem; }
+      .brow.theirs .bubble{ border-bottom-right-radius:.3rem; }
+      /* لون لكل مرسل: ثابت ومشتق من الـ id بتاعه (hash → لوحة 10 ألوان) — نفس الشخص نفس
+         اللون في كل المحادثات وعند كل اللي بيشوفوا، ورسايل المدير نفسه بتاخد لونه هو.
+         النظام: خلفية ملوّنة فاتحة ونص غامق في الثيم الفاتح، وخلفية غامقة مشبعة ونص فاتح في الليلي */
+      .bubble{ background:var(--bub-bg, var(--card)); color:var(--bub-ink, var(--ink)); }
+      .bubble .bname{ display:block; font-size:.75rem; font-weight:800; color:var(--bub-name, var(--teal-ink)); margin-bottom:.15rem; }
+      .bubble.sc0{ --bub-bg:#d3efe8; --bub-ink:#0b4a3e; --bub-name:#0a7a64; }
+      .bubble.sc1{ --bub-bg:#dbe9fd; --bub-ink:#173d6e; --bub-name:#1d5bbf; }
+      .bubble.sc2{ --bub-bg:#e9e2fb; --bub-ink:#3a2a6b; --bub-name:#6a3ec9; }
+      .bubble.sc3{ --bub-bg:#fde0ea; --bub-ink:#671233; --bub-name:#c2185b; }
+      .bubble.sc4{ --bub-bg:#fdebd3; --bub-ink:#6b3410; --bub-name:#c2570c; }
+      .bubble.sc5{ --bub-bg:#dcf5df; --bub-ink:#14532d; --bub-name:#178a3c; }
+      .bubble.sc6{ --bub-bg:#fdf0c0; --bub-ink:#5f4303; --bub-name:#a86e04; }
+      .bubble.sc7{ --bub-bg:#d2f2f7; --bub-ink:#0d4356; --bub-name:#0e7d99; }
+      .bubble.sc8{ --bub-bg:#eaf7c8; --bub-ink:#3a5410; --bub-name:#5d8f04; }
+      .bubble.sc9{ --bub-bg:#fde3e0; --bub-ink:#6e1d16; --bub-name:#c03428; }
+      [data-theme="dark"] .bubble.sc0{ --bub-bg:#0d3f36; --bub-ink:#d7f5ec; --bub-name:#5fd3b8; }
+      [data-theme="dark"] .bubble.sc1{ --bub-bg:#1b3357; --bub-ink:#dcebfd; --bub-name:#8db8f8; }
+      [data-theme="dark"] .bubble.sc2{ --bub-bg:#33255c; --bub-ink:#e9e2fb; --bub-name:#bda6f5; }
+      [data-theme="dark"] .bubble.sc3{ --bub-bg:#4d1430; --bub-ink:#fde0ea; --bub-name:#f79ec1; }
+      [data-theme="dark"] .bubble.sc4{ --bub-bg:#4d2c10; --bub-ink:#fdebd3; --bub-name:#f7b26a; }
+      [data-theme="dark"] .bubble.sc5{ --bub-bg:#153a20; --bub-ink:#dcf5df; --bub-name:#7fdc97; }
+      [data-theme="dark"] .bubble.sc6{ --bub-bg:#473708; --bub-ink:#fdf0c0; --bub-name:#f5cd5c; }
+      [data-theme="dark"] .bubble.sc7{ --bub-bg:#10333d; --bub-ink:#d2f2f7; --bub-name:#63cfe0; }
+      [data-theme="dark"] .bubble.sc8{ --bub-bg:#2f4210; --bub-ink:#eaf7c8; --bub-name:#b5dd6e; }
+      [data-theme="dark"] .bubble.sc9{ --bub-bg:#471d18; --bub-ink:#fde3e0; --bub-name:#f59a8d; }
       .bubble .btime{ display:block; font-size:.68rem; opacity:.75; margin-top:.25rem; text-align:left; font-variant-numeric:tabular-nums; }
       .bubble img.chat-img{
         display:block; width:230px; max-width:100%; max-height:260px; object-fit:cover;
@@ -739,6 +795,7 @@
           <button data-dnav-m="items" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
           <button data-dnav-m="moves" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg>الحركات</button>
           <button data-dnav-m="counts" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg>الجرد<span class="nav-badge" id="countsBadge" style="display:none"></span></button>
+          <button data-dnav-m="transfers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg>طلبات التحويل<span class="nav-badge" id="transfersBadge" style="display:none"></span></button>
           <button data-dnav-m="report" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>التقرير اليومي</button>
           <button data-dnav-m="audit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>السجل</button>
           <button data-dnav-m="permits" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>الصيانة الخارجية</button>
@@ -751,7 +808,7 @@
           <button data-dnav-k="items" data-dnav-k-alias="warehouses" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></svg>مخازني</button>
           <button data-dnav-k="items" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>الأصناف</button>
           <button data-dnav-k="move" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg>إضافة وصرف</button>
-          <button data-dnav-k="transfer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg>تحويل بين المخازن</button>
+          <button data-dnav-k="transfer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg>تحويل بين المخازن<span class="nav-badge" id="trBadgeK" style="display:none"></span></button>
           <button data-dnav-k="count" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg>الجرد</button>
           <button data-dnav-k="request" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>طلب جديد</button>
           <button data-dnav-k="report" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>التقرير اليومي</button>
@@ -761,6 +818,7 @@
         </div>
       </nav>
       <div class="drawer-foot">
+        <button class="theme-toggle" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>الوضع الليلي<span class="tsw" aria-hidden="true"></span></button>
         <button class="drawer-logout" id="drawerLogout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>تسجيل الخروج</button>
       </div>
     </aside>
@@ -778,7 +836,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10.2L12 4l9 6.2V21"/><path d="M6.5 21v-7.5h11V21"/><path d="M6.5 17.2h11"/><path d="M10 21v-3.8h4V21"/></svg>
           </div>
           <h1 class="center" style="margin:.2rem 0 .2rem; font-size:1.35rem; font-weight:800">نظام إدارة المخازن</h1>
-          <p class="center muted" style="margin:0 0 1.2rem">مخازن قطع الغيار — سجّل دخولك للمتابعة</p>
+          <p class="center muted" style="margin:0 0 .8rem">مخازن قطع الغيار — سجّل دخولك للمتابعة</p>
+          <div style="display:flex; justify-content:center; margin-bottom:1.1rem">
+            <button class="theme-toggle inline" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>الوضع الليلي<span class="tsw" aria-hidden="true"></span></button>
+          </div>
           <div class="tabs" role="tablist">
             <button id="tabLogin" class="on" type="button">تسجيل الدخول</button>
             <button id="tabSignup" type="button">حساب جديد</button>
@@ -865,6 +926,7 @@
             <button class="sc-card" type="button" data-goto-m="items"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span><span class="nm" style="display:block">الأصناف والأرصدة</span><span class="dt" style="display:block">أكواد الأصناف وأرصدتها في كل مخزن</span></span></button>
             <button class="sc-card" type="button" data-goto-m="moves"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg></span><span><span class="nm" style="display:block">الحركات</span><span class="dt" style="display:block">كل الصرف والإضافة بسعرها وجهتها</span></span></button>
             <button class="sc-card" type="button" data-goto-m="counts"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg></span><span><span class="nm" style="display:block">الجرد</span><span class="dt" style="display:block">مراجعة جرد الأمناء واعتماد التسويات أو رفضها</span></span></button>
+            <button class="sc-card" type="button" data-goto-m="transfers"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg></span><span><span class="nm" style="display:block">طلبات التحويل</span><span class="dt" style="display:block">موافقتك الأولى على طلبات التحويل قبل ما تروح لأمين المخزن المصدر</span></span></button>
             <button class="sc-card" type="button" data-goto-m="report"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg></span><span><span class="nm" style="display:block">التقرير اليومي</span><span class="dt" style="display:block">حركات أي يوم والبحث بالسيريال</span></span></button>
             <button class="sc-card" type="button" data-goto-m="permits"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span><span><span class="nm" style="display:block">الصيانة الخارجية</span><span class="dt" style="display:block">متابعة الورش والمدفوع والمتبقي</span></span></button>
             <button class="sc-card" type="button" data-goto-m="prices"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.3-2.7-2-5-2-3 0-5 1.3-5 3.2 0 4.4 10 2.4 10 6.6 0 1.9-2 3.2-5 3.2-2.3 0-4.2-.7-5-2"/></svg></span><span><span class="nm" style="display:block">الأسعار</span><span class="dt" style="display:block">أسعار الورش وأسعار المشتريات</span></span></button>
@@ -1026,6 +1088,20 @@
           <p class="muted small" style="margin-top:-.4rem">الأمين بيعدّ أصناف مخزنه فعليًا ويرفع الجرد — الفروق بتظهر لك هنا، و<b>مفيش أي تسوية بتتسجل في الرصيد غير لما تعتمد الجرد بنفسك</b>. الاعتماد بيسجل حركات «تسوية جرد» بالفروق، والرفض بيرجّع الجرد للأمين بملاحظتك من غير ما الرصيد يتغير.</p>
           <div id="mCountsList"></div>
           <div id="mCountDetail"></div>
+        </div>
+
+        <!-- manager: transfer requests approval (first step) -->
+        <div class="mview" id="mv-transfers" style="display:none">
+          <h2 class="sec">طلبات التحويل بين المخازن</h2>
+          <p class="muted small" style="margin-top:-.4rem">أمين المخزن المستلم بيقدّم طلب التحويل، وبيوصلك <b>إنت الأول</b>: موافقتك بتنقل الطلب لأمين المخزن المصدر، وهو بيأكد التنفيذ بناءً على الرصيد الفعلي عنده (يقدر ينفّذ كمية أقل لو رصيده ما يكفيش المطلوب) أو يرفض بسبب. <b>مفيش أي خصم أو إضافة بتتسجل في أي مخزن غير بعد تأكيد أمين المخزن المصدر.</b></p>
+          <div class="fchips" id="mTrFilters" style="margin-bottom:.6rem">
+            <button type="button" data-trfilter="all" class="on">الكل</button>
+            <button type="button" data-trfilter="pending_manager">بانتظار موافقتي</button>
+            <button type="button" data-trfilter="pending_source">بانتظار أمين المصدر</button>
+            <button type="button" data-trfilter="executed">تم تنفيذها</button>
+            <button type="button" data-trfilter="closed">مرفوضة وملغية</button>
+          </div>
+          <div id="mTrList"></div>
         </div>
 
         <!-- users -->
@@ -1234,7 +1310,7 @@
             <div class="sc-grid">
               <button class="sc-card" type="button" data-goto-k="items"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span><span class="nm" style="display:block">الأصناف والأرصدة</span><span class="dt" style="display:block">أصناف مخزنك وأرصدتها وأكوادها</span></span></button>
               <button class="sc-card" type="button" data-goto-k="move"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4.5 14 7 16.5 9.5 14"/><path d="M17 20V7M14.5 10 17 7.5 19.5 10"/></svg></span><span><span class="nm" style="display:block">إضافة وصرف</span><span class="dt" style="display:block">تسجيل إضافة أو صرف بصورة الإذن</span></span></button>
-              <button class="sc-card" type="button" data-goto-k="transfer"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg></span><span><span class="nm" style="display:block">تحويل بين المخازن</span><span class="dt" style="display:block">نقل قطع من مخزنك لمخزن تاني بإذن تحويل</span></span></button>
+              <button class="sc-card" type="button" data-goto-k="transfer"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/></svg></span><span><span class="nm" style="display:block">تحويل بين المخازن</span><span class="dt" style="display:block">اطلب تحويل لمخزنك — بيعدّي على موافقة المدير الأول وبعده تأكيد أمين المخزن المصدر حسب رصيده</span></span></button>
               <button class="sc-card" type="button" data-goto-k="count"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.2 1.2L7 4.4M3.5 11.5l1.2 1.2L7 10.4M3.5 17.5l1.2 1.2L7 16.4"/></svg></span><span><span class="nm" style="display:block">الجرد</span><span class="dt" style="display:block">عدّ فعلي للأصناف ورفع الفروق لاعتماد المدير</span></span></button>
               <button class="sc-card" type="button" data-goto-k="report"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg></span><span><span class="nm" style="display:block">التقرير اليومي</span><span class="dt" style="display:block">حركات أي يوم والبحث بالسيريال</span></span></button>
               <button class="sc-card" type="button" data-goto-k="permits"><span class="wh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span><span><span class="nm" style="display:block">الصيانة الخارجية</span><span class="dt" style="display:block">أذون صرف الصيانة ومتابعتها</span></span></button>
@@ -1404,37 +1480,40 @@
             <div id="krList"></div>
           </div>
 
-          <!-- warehouse transfer -->
+          <!-- warehouse transfer requests (approval chain) -->
           <div class="kview" id="kv-transfer" style="display:none">
             <h2 class="sec" style="margin-top:1rem">تحويل بين المخازن</h2>
-            <p class="muted small" style="margin-top:-.4rem">نقل قطع غيار من مخزنك لمخزن تاني: التحويل بيخصم من مخزنك ويضيف للمخزن المستلم في نفس اللحظة وبيتسجل عند الطرفين برقم إذن التحويل. لو الصنف مش موجود في المخزن المستلم بنفس الكود، بيتنشئ هناك تلقائيًا.</p>
-            <div class="card">
-              <form id="transferForm">
-                <div class="small muted">من مخزن: <b id="trFromName" style="color:var(--ink)"></b> <span>(غيّره من اختيار المخزن بالأعلى)</span></div>
-                <label class="f" for="trItemSearch">البحث عن الصنف بالكود</label>
-                <input class="inp" id="trItemSearch" type="search" placeholder="اكتب كود الصنف أو اسمه لتصفية القائمة…" />
-                <label class="f" for="trItem">الصنف</label>
-                <select class="inp" id="trItem"></select>
-                <label class="f" for="trTo">إلى مخزن</label>
-                <select class="inp" id="trTo"></select>
-                <label class="f" for="trQty">الكمية</label>
-                <input class="inp" id="trQty" type="number" min="1" step="1" required />
-                <label class="f" for="trRef">رقم إذن التحويل (السيريال) — مطلوب</label>
-                <input class="inp" id="trRef" required placeholder="رقم إذن التحويل الورقي" />
-                <label class="f" for="trNotes">ملاحظات (اختياري)</label>
-                <textarea class="inp" id="trNotes"></textarea>
-                <label class="f">صورة إذن التحويل (اختياري)</label>
-                <label class="photo-btn" for="trPhoto">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
-                  <span><span class="photo-btn-main">تصوير إذن التحويل</span><span class="photo-btn-sub" id="trPhotoSub">اضغط لفتح الكاميرا وتصوير الإذن الورقي</span></span>
-                </label>
-                <input class="photo-file" id="trPhoto" type="file" accept="image/*" capture="environment" />
-                <div class="photo-prev" id="trPhotoPrev"></div>
+            <p class="muted small" style="margin-top:-.4rem">التحويل بقى بطلب وسلسلة موافقات: إنت بتقدّم طلب تحويل لمخزنك من مخزن تاني → الطلب بيروح <b>لمدير المخازن الأول</b> يوافق عليه أو يرفضه → بعد موافقته بيروح <b>لأمين المخزن المصدر</b>، وهو بيأكد التنفيذ بناءً على الرصيد الفعلي عنده (يقدر ينفّذ كمية أقل لو الرصيد ما يكفيش) أو يرفض بسبب. <b>مفيش أي خصم أو إضافة بتتسجل غير لحظة تأكيد أمين المخزن المصدر.</b></p>
+            <div class="card" id="trqFormCard">
+              <h3 class="sub" style="margin-top:0">طلب تحويل جديد لمخزني</h3>
+              <form id="trqForm">
+                <label class="f" for="trqTo">إلى مخزني (المستلم)</label>
+                <select class="inp" id="trqTo"></select>
+                <label class="f" for="trqFrom">من مخزن (المصدر)</label>
+                <select class="inp" id="trqFrom"></select>
+                <label class="f" for="trqCode">كود الصنف المطلوب في مخزن المصدر</label>
+                <div class="row">
+                  <input class="inp grow" id="trqCode" dir="ltr" placeholder="اكتب كود الصنف زي ما هو متسجل في مخزن المصدر" />
+                  <button class="btn ghost sm" type="button" id="trqLookupBtn" style="flex:none">بحث بالكود</button>
+                </div>
+                <div id="trqItemInfo" style="margin-top:.5rem"></div>
+                <label class="f" for="trqQty">الكمية المطلوبة</label>
+                <input class="inp" id="trqQty" type="number" min="1" step="1" required />
+                <label class="f" for="trqNotes">سبب الطلب / ملاحظات (اختياري)</label>
+                <textarea class="inp" id="trqNotes"></textarea>
                 <div style="height:.9rem"></div>
-                <button class="btn" type="submit" id="trSubmit">تسجيل التحويل</button>
+                <button class="btn" type="submit" id="trqSubmit">إرسال طلب التحويل لمدير المخازن</button>
+                <p class="small muted" style="margin:.6rem 0 0">الطلب هيوصل لمدير المخازن الأول، وبعد موافقته هيروح لأمين المخزن المصدر للتأكيد والتنفيذ حسب رصيده.</p>
               </form>
             </div>
-            <h3 class="sub">أحدث التحويلات من مخازني وإليها</h3>
+            <div id="trConfirmWrap">
+              <h3 class="sub">طلبات وافق عليها المدير — بانتظار تأكيدي (أنا أمين المخزن المصدر)</h3>
+              <p class="muted small" style="margin-top:-.3rem">دي طلبات تحويل من مخازنك وافق عليها مدير المخازن. راجع رصيدك: أكّد التنفيذ بالكمية المتاحة عندك ورقم إذن التحويل، أو ارفض بسبب واضح.</p>
+              <div id="trConfirmList"></div>
+            </div>
+            <h3 class="sub">طلبات التحويل اللي تخص مخازني وحالتها</h3>
+            <div id="trReqList"></div>
+            <h3 class="sub">أحدث التحويلات المنفذة من مخزني الحالي وإليه</h3>
             <div id="trList"></div>
           </div>
 
@@ -1649,8 +1728,8 @@
       var PERMS = [
         { key:"view_items",       group:"المخزن والأصناف",   label:"عرض الأصناف",                    desc:"يشوف أصناف مخازنه وأرصدتها وتنبيهات النقص" },
         { key:"add_items",        group:"المخزن والأصناف",   label:"إضافة صنف جديد",                 desc:"ينشئ أصناف جديدة في المخزن (من صفحة الأصناف أو أثناء تسجيل حركة)" },
-        { key:"parts_add",        group:"المخزن والأصناف",   label:"إضافة قطع غيار",                 desc:"يسجل حركات إضافة قطع غيار بالسعر وصورة إذن الإضافة" },
-        { key:"parts_issue",      group:"المخزن والأصناف",   label:"صرف قطع غيار",                   desc:"يسجل حركات صرف قطع غيار من المخزن بصورة الورقة — وبيشمل كمان التحويل بين المخازن وتصحيح حركاته الغلط" },
+        { key:"parts_add",        group:"المخزن والأصناف",   label:"إضافة قطع غيار",                 desc:"يسجل حركات إضافة قطع غيار بالسعر وصورة إذن الإضافة — وبيشمل كمان تقديم طلبات تحويل لمخزنه من مخازن تانية (الطلب بيعدّي على موافقة مدير المخازن الأول وبعده تأكيد أمين المخزن المصدر)" },
+        { key:"parts_issue",      group:"المخزن والأصناف",   label:"صرف قطع غيار",                   desc:"يسجل حركات صرف قطع غيار من المخزن بصورة الورقة — وبيشمل كمان تأكيد وتنفيذ طلبات التحويل الصادرة من مخزنه بعد موافقة المدير (أو رفضها) وتصحيح حركاته الغلط" },
         { key:"stock_count",      group:"المخزن والأصناف",   label:"الجرد",                          desc:"يبدأ جرد لمخزنه ويعدّ الأصناف فعليًا ويرفع الجرد لمدير المخازن — تسويات الجرد لا تُسجل في الرصيد إلا بعد اعتماد المدير" },
         { key:"maint_issue",      group:"الصيانة الخارجية",  label:"صرف وإضافة صيانة خارجية",        desc:"يسجل أذون صرف جديدة للورش ويرفع صور الأذون، ويسجل رجوع الأصناف من الورشة (إضافة) كليًا أو جزئيًا" },
         { key:"view_permits",     group:"الصيانة الخارجية",  label:"متابعة الصيانة الخارجية",        desc:"يشوف أذون الصرف المسجلة وأصنافها وصورها من غير ما يسجل أذون جديدة" },
@@ -1692,6 +1771,7 @@
         myMoves:[], countsBadgeN:0,
         countEd:null, countListK:[], countListM:[], countDetailM:null,
         trItems:[], trWarehouses:[], corrMove:null,
+        trAllWh:[], trLookup:null, trReqsK:[], trReqsM:[], trBadgeN:0, transfersBadgeN:0, trFilterM:"all",
         pendingCount:0,
         chatConv:null, chatMsgs:[], chatIds:{}, chatReads:{}, chatUnread:{}, chatKeepers:[], chatEntries:[], chatDirectory:{},
         chatChannel:null, chatInitDone:false, threadUiBuilt:null, chatPendingFile:null, chatHasMore:false, chatLoadingOlder:false,
@@ -1947,6 +2027,7 @@
       }
       function friendlyErr(err){
         var m = (err && err.message) ? err.message : String(err || "");
+        if ((m.indexOf("transfer_requests") >= 0 || m.indexOf("create_transfer_request") >= 0 || m.indexOf("manager_decide_transfer") >= 0 || m.indexOf("source_decide_transfer") >= 0 || m.indexOf("lookup_item_by_code") >= 0) && (m.indexOf("does not exist") >= 0 || m.indexOf("schema cache") >= 0 || m.indexOf("Could not find") >= 0)) return "خاصية طلبات التحويل لسه مش مفعّلة في قاعدة البيانات — فعّلها (schema-v26) وحاول تاني";
         if (m.indexOf("insufficient stock") >= 0) return "الكمية غير كافية في المخزن";
         if (m.indexOf("returned quantity exceeds") >= 0) return "الكمية الراجعة أكبر من الكمية اللي لسه برا في الورشة — راجع الكميات";
         if (m.indexOf("permit item not found") >= 0) return "فيه صنف مش موجود في إذن الصرف ده";
@@ -1962,6 +2043,18 @@
         if (m.indexOf("no stock_count permission") >= 0) return "ليس لديك صلاحية الجرد — فعّلها من مدير المخازن";
         if (m.indexOf("manager cannot start counts") >= 0) return "مدير المخازن بيراجع الجرد ويعتمده بس — بدء الجرد وعدّه شغل أمين المخزن";
         if (m.indexOf("manager cannot correct") >= 0) return "تصحيح الحركات شغل أمين المخزن بس — مدير المخازن بيراجع بس";
+        if (m.indexOf("request not found") >= 0) return "طلب التحويل ده غير موجود";
+        if (m.indexOf("request not pending manager") >= 0) return "الطلب ده مش في مرحلة موافقة المدير دلوقتي — اتقرر فيه خلاص";
+        if (m.indexOf("request not pending source") >= 0) return "الطلب ده مش في مرحلة تأكيد أمين المخزن المصدر دلوقتي";
+        if (m.indexOf("rejection reason required") >= 0) return "اكتب سبب الرفض — الرفض لازم يكون له سبب يوصل للطرف التاني";
+        if (m.indexOf("manager cannot create transfer requests") >= 0) return "تقديم طلبات التحويل شغل أمين المخزن المستلم — مدير المخازن بيوافق عليها بس";
+        if (m.indexOf("manager cannot execute transfers") >= 0) return "تنفيذ التحويل شغل أمين المخزن المصدر بس — دور المدير هو الموافقة الأولية";
+        if (m.indexOf("no warehouse access") >= 0) return "المخزن ده مش من مخازنك المخصصة لك";
+        if (m.indexOf("no parts_add permission") >= 0) return "ليس لديك صلاحية «إضافة قطع غيار» اللازمة لتقديم طلبات التحويل — فعّلها من مدير المخازن";
+        if (m.indexOf("no parts_issue permission") >= 0) return "ليس لديك صلاحية «صرف قطع غيار» اللازمة لتأكيد تنفيذ التحويلات — فعّلها من مدير المخازن";
+        if (m.indexOf("not your request") >= 0) return "الطلب ده مش بتاعك — مقدم الطلب بس هو اللي يقدر يلغيه";
+        if (m.indexOf("request already decided") >= 0) return "الطلب ده اتقرر فيه خلاص — مينفعش يتلغي دلوقتي";
+        if (m.indexOf("inactive user") >= 0) return "حسابك غير مفعّل — تواصل مع مدير المخازن";
         if (m.indexOf("manager only") >= 0) return "الإجراء ده لمدير المخازن بس";
         if (m.indexOf("already corrected") >= 0) return "الحركة دي اتصححت قبل كده — مينفعش تتصحح مرتين";
         if (m.indexOf("correction rows cannot") >= 0) return "حركات التصحيح نفسها مينفعش تتصحح";
@@ -2031,7 +2124,9 @@
       function updateMenuDot(){
         var dot = $("menuDot");
         if (!dot) return;
-        var show = chatUnreadTotal() > 0 || (S.profile && S.profile.role === "manager" && (S.pendingCount || 0) > 0);
+        var show = chatUnreadTotal() > 0
+          || (S.profile && S.profile.role === "manager" && ((S.pendingCount || 0) > 0 || (S.transfersBadgeN || 0) > 0))
+          || (S.profile && S.profile.role !== "manager" && (S.trBadgeN || 0) > 0);
         dot.style.display = show ? "" : "none";
       }
       function firstNameOf(full){
@@ -2202,6 +2297,26 @@
         });
       }
       $("drawerLogout").addEventListener("click", doLogout);
+
+      /* ---------- الوضع الليلي: مفتاح تبديل في القائمة وشاشة الدخول ----------
+         الاختيار بيتحفظ في localStorage على الجهاز ده بس، وبيتطبق قبل أول رسم
+         بسطر صغير في أول الـ head — هنا بنزامن حالة المفاتيح وبنبدّل عند الضغط */
+      function syncThemeToggles(){
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.querySelectorAll(".theme-toggle").forEach(function(b){ b.setAttribute("aria-checked", dark ? "true" : "false"); });
+      }
+      function setTheme(dark){
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+        else document.documentElement.removeAttribute("data-theme");
+        try { localStorage.setItem("erp-theme", dark ? "dark" : "light"); } catch(e){}
+        syncThemeToggles();
+      }
+      document.querySelectorAll(".theme-toggle").forEach(function(b){
+        b.addEventListener("click", function(){
+          setTheme(document.documentElement.getAttribute("data-theme") !== "dark");
+        });
+      });
+      syncThemeToggles();
       $("pendingLogout").addEventListener("click", doLogout);
       $("pendingRefresh").addEventListener("click", function(){
         var btn = this;
@@ -2245,7 +2360,7 @@
 
       /* ================= MANAGER ================= */
       function managerNav(view){
-        var views = ["home","dash","warehouses","items","report","moves","counts","users","userdetail","audit","permits","prices","chat","thread"];
+        var views = ["home","dash","warehouses","items","report","moves","counts","transfers","users","userdetail","audit","permits","prices","chat","thread"];
         views.forEach(function(v){ $("mv-"+v).style.display = v === view ? "" : "none"; });
         var navBtns = $("drawerMgr").querySelectorAll("button");
         navBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-dnav-m") === view || (view === "userdetail" && b.getAttribute("data-dnav-m") === "users") || (view === "thread" && b.getAttribute("data-dnav-m") === "chat")); });
@@ -2262,6 +2377,7 @@
         if (view === "report") loadManagerReport();
         if (view === "moves") loadManagerMoves();
         if (view === "counts") loadManagerCounts();
+        if (view === "transfers") loadManagerTransfers();
         if (view === "chat") loadChatList();
       }
       $("drawerMgr").querySelectorAll("button").forEach(function(b){
@@ -2288,6 +2404,7 @@
           if (!r.error){ (r.data||[]).forEach(function(p){ S.profilesById[p.id] = p; }); }
           setPendingBadge((r.data || []).filter(function(p){ return !p.active; }).length);
           refreshCountsBadge();
+          refreshTransfersBadge();
           // لو محادثة اتفتحت أثناء بدء التشغيل (من إشعار مثلاً) منرجعش للرئيسية ونقفلها
           if (!S.chatConv) managerNav("home");
         });
@@ -2720,7 +2837,8 @@
         Promise.all([
           fetchAllItems(S.warehouses.map(function(w){ return w.id; }), "id, warehouse_id, quantity, min_quantity").catch(function(){ return []; }),
           sb.from("movements").select("id, type, created_at").gte("created_at", since).order("created_at", { ascending:false }).limit(1000),
-          sb.from("profiles").select("id, active")
+          sb.from("profiles").select("id, active"),
+          sb.from("transfer_requests").select("id").eq("status", "pending_manager")
         ]).then(function(rs){
           var items = rs[0] || [];
           var today = cairoTodayStr();
@@ -2735,6 +2853,9 @@
             '<div class="istat low"><b>' + low + '</b><span>أصناف قربت تخلص</span></div>' +
             '<div class="istat"><b>' + todayMoves.length + '</b><span>حركات النهاردة (' + tAdds + ' إضافة • ' + (todayMoves.length - tAdds) + ' صرف)</span></div>';
           if (pending > 0) html += '<div class="istat low"><b>' + pending + '</b><span>حسابات منتظرة التفعيل</span></div>';
+          var trPending = (rs[3] && !rs[3].error) ? (rs[3].data || []).length : 0;
+          setTransfersBadge(trPending);
+          if (trPending > 0) html += '<div class="istat low"><b>' + trPending + '</b><span>طلبات تحويل منتظرة موافقتك</span></div>';
           $("mHomeStats").innerHTML = html;
         }).catch(function(){
           $("mHomeStats").innerHTML = '<div class="empty" style="grid-column:1/-1">تعذر تحميل الملخص — ادخل أي قسم من القائمة الجانبية</div>';
@@ -3188,7 +3309,7 @@
         if (view === "chat" || view === "thread") return true;
         if (view === "items") return !!S.perms.view_items;
         if (view === "move") return !!(S.perms.parts_add || S.perms.parts_issue);
-        if (view === "transfer") return !!S.perms.parts_issue;
+        if (view === "transfer") return !!(S.perms.parts_add || S.perms.parts_issue);
         if (view === "count") return !!S.perms.stock_count;
         if (view === "request") return !!(S.perms.purchase_request || S.perms.repair_request);
         if (view === "mylog") return !!S.perms.view_history;
@@ -3321,6 +3442,22 @@
               el.parentElement.querySelector("span").textContent = "حركاتي النهاردة (" + adds + " إضافة • " + (rows.length - adds) + " صرف)";
             }
           });
+        // طلبات تحويل وافق عليها المدير وبانتظار تأكيدي كمخزن مصدر
+        sb.from("transfer_requests").select("id").eq("status", "pending_source").in("from_warehouse_id", S.myWarehouseIds).then(function(r){
+          if (r.error) return;
+          var n = (r.data || []).length;
+          setTrBadgeK(n);
+          if (n > 0){
+            var stats = document.getElementById("kHomeStats");
+            if (stats && !document.getElementById("homeKTrPending")){
+              var d = document.createElement("div");
+              d.className = "istat low";
+              d.id = "homeKTrPending";
+              d.innerHTML = "<b>" + n + "</b><span>طلبات تحويل وافق عليها المدير ومنتظرة تأكيدك كمصدر</span>";
+              stats.appendChild(d);
+            }
+          }
+        });
         refreshChatUnread();
       }
 
@@ -4337,6 +4474,34 @@
         if (p) return p.full_name || displayUsernameFromEmail(p.email) || "مستخدم";
         return "مستخدم";
       }
+      /* لون فقاعة كل مرسل: hash حتمي على الـ profile id → درجة من لوحة 10 ألوان (sc0..sc9).
+         نفس الشخص بيطلع له نفس اللون في كل محادثة وعند كل اللي بيشوفوا، لأنه بيتحسب من الـ id بس */
+      var CHAT_COLORS = 10;
+      function chatColorIdx(senderId){
+        var s = String(senderId || ""), h = 5381;
+        for (var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; }
+        return h % CHAT_COLORS;
+      }
+      function chatOtherId(){
+        if (!S.chatConv) return null;
+        if (S.profile && S.profile.role === "manager") return S.chatConv.keeperId || null;
+        var dir = S.chatDirectory || {};
+        for (var id in dir){ if (dir[id] && dir[id].role === "manager") return id; }
+        return null;
+      }
+      function chatBubbleColorIdx(senderId){
+        var idx = chatColorIdx(senderId);
+        /* محادثة خاصة: لو الطرفين طلع لهم نفس الدرجة، بنزوّد درجة صاحب الـ id الأكبر واحد —
+           الحساب معتمد على الـ idين بس فبيطلع نفس النتيجة عند الطرفين، واللونين بيختلفوا دايمًا */
+        if (S.chatConv && S.chatConv.type === "private" && S.user){
+          var other = chatOtherId();
+          if (other && chatColorIdx(other) === chatColorIdx(S.user.id)){
+            var bigger = String(S.user.id) > String(other) ? S.user.id : other;
+            if (String(senderId) === String(bigger)) idx = (idx + 1) % CHAT_COLORS;
+          }
+        }
+        return idx;
+      }
       var dtfTime = new Intl.DateTimeFormat("ar-EG", { timeZone:"Africa/Cairo", hour:"numeric", minute:"2-digit" });
       function fmtChatTime(iso){ try { return dtfTime.format(new Date(iso)); } catch(e){ return ""; } }
       var dtfDayShort = new Intl.DateTimeFormat("ar-EG", { timeZone:"Africa/Cairo", day:"numeric", month:"short" });
@@ -4610,7 +4775,7 @@
       function chatBubbleHtml(m){
         var mine = m.sender_id === S.user.id;
         var showName = !mine && S.chatConv && S.chatConv.type === "general";
-        return '<div class="brow ' + (mine ? "mine" : "theirs") + '"><div class="bubble">' +
+        return '<div class="brow ' + (mine ? "mine" : "theirs") + '"><div class="bubble sc' + chatBubbleColorIdx(m.sender_id) + '">' +
           (showName ? '<span class="bname">' + esc(chatSenderName(m.sender_id)) + '</span>' : '') +
           (m.image_url ? '<img class="chat-img" data-photo="' + esc(m.image_url) + '" alt="صورة مرسلة في الشات" />' : '') +
           (m.body ? '<span>' + esc(m.body) + '</span>' : '') +
@@ -4630,6 +4795,13 @@
           html += chatBubbleHtml(m);
         });
         el.innerHTML = html;
+        /* صور الشات بتتحمّل بعد الرسم (روابط موقعة) وبتطوّل المحتوى بعد ما نكون نزلنا لآخره —
+           لو المستخدم قريب من الآخر، كل صورة تخلّص تحميل بننزل بيه لآخر رسالة عشان تفضل باينة كاملة */
+        el.querySelectorAll("img.chat-img").forEach(function(img){
+          img.addEventListener("load", function(){
+            if (el.scrollHeight - el.scrollTop - el.clientHeight < 700) scrollChatBottom();
+          });
+        });
       }
       function scrollChatBottom(){
         var el = cel("ChatMsgs");
@@ -4669,9 +4841,12 @@
       function setChatPendingFile(file){
         S.chatPendingFile = file || null;
         var prev = cel("ChatAttachPrev"); if (!prev) return;
+        var msgs = cel("ChatMsgs");
+        if (msgs) msgs.classList.toggle("attaching", !!file);
         if (file){
           cel("ChatAttachImg").src = URL.createObjectURL(file);
           prev.style.display = "";
+          scrollChatBottom();
         } else {
           prev.style.display = "none";
           var f = cel("ChatFile"); if (f) f.value = "";
@@ -5300,85 +5475,305 @@
         });
       }
 
-      /* ================= التحويل بين المخازن ================= */
+      /* ================= طلبات التحويل بين المخازن (schema-v26) =================
+         سلسلة الموافقات اللي طلبها محمد: أمين المخزن المستلم بيقدّم طلب التحويل →
+         مدير المخازن بيوافق أو يرفض الأول → الطلب بيروح لأمين المخزن المصدر، وهو
+         بيأكد التنفيذ بناءً على الرصيد الفعلي عنده (يقدر ينفّذ كمية أقل من المطلوبة)
+         أو يرفض بسبب. مفيش خصم أو إضافة بتتسجل غير لحظة تأكيد أمين المخزن المصدر،
+         والتنفيذ بيتم بـ source_decide_transfer اللي بيسجل صادر/وارد وبيحدّث الرصيد. */
+      var TR_STATUS_TXT = { pending_manager:"بانتظار موافقة مدير المخازن", pending_source:"وافق المدير — بانتظار تأكيد أمين المخزن المصدر", executed:"تم تنفيذ التحويل", rejected_manager:"رفضه مدير المخازن", rejected_source:"رفضه أمين المخزن المصدر", cancelled:"ألغاه مقدم الطلب" };
+      var TR_STATUS_CLASS = { pending_manager:"wait", pending_source:"wait", executed:"ok", rejected_manager:"off", rejected_source:"off", cancelled:"off" };
+      function trStatusBadge(r){ return ' <span class="badge ' + (TR_STATUS_CLASS[r.status] || "wait") + '">' + esc(TR_STATUS_TXT[r.status] || r.status) + '</span>'; }
+      function trPhotoHtml(r){ return r.photo_url ? '<img class="thumb" data-photo="' + esc(r.photo_url) + '" alt="صورة إذن التحويل" />' : ''; }
+      function trReqInfoHtml(r){
+        var html = '<div class="nm">' + (r.item_code ? '<span class="code-chip">' + esc(r.item_code) + '</span> ' : '') + esc(r.item_name || "صنف") + trStatusBadge(r) + '</div>' +
+          '<div class="dt">الكمية المطلوبة: <b>' + esc(r.quantity) + '</b>' + (r.item_unit ? ' ' + esc(r.item_unit) : '') + ' • من مخزن «' + esc(whName(r.from_warehouse_id)) + '» إلى مخزن «' + esc(whName(r.to_warehouse_id)) + '»</div>' +
+          '<div class="dt">قدّم الطلب: ' + esc(userName(r.requested_by)) + ' • ' + fmtDate(r.created_at) + (r.notes ? ' • ملاحظة الطلب: ' + esc(r.notes) : '') + '</div>';
+        if (r.manager_at) html += '<div class="dt">قرار مدير المخازن: ' + (r.status === "rejected_manager" ? "رفض" : "موافقة") + ' — ' + esc(userName(r.manager_by)) + ' • ' + fmtDate(r.manager_at) + (r.manager_note ? ' • ' + esc(r.manager_note) : '') + '</div>';
+        if (r.status === "executed") html += '<div class="dt" style="color:var(--green); font-weight:700">اتنفذت كمية ' + esc(r.executed_quantity != null ? r.executed_quantity : r.quantity) + (r.reference_no ? ' • رقم إذن التحويل: ' + esc(r.reference_no) : '') + (r.source_at ? ' • نفّذه: ' + esc(userName(r.source_by)) + ' • ' + fmtDate(r.source_at) : '') + (r.source_note ? ' • ' + esc(r.source_note) : '') + '</div>';
+        if (r.status === "rejected_source") html += '<div class="dt" style="color:var(--red); font-weight:700">رفضه أمين المخزن المصدر: ' + esc(userName(r.source_by)) + ' • ' + fmtDate(r.source_at) + (r.source_note ? ' • السبب: ' + esc(r.source_note) : '') + '</div>';
+        return html;
+      }
+
+      /* ----- طلبات التحويل: الأمين (تقديم طلب + تأكيد المصدر + متابعة) ----- */
+      function setTrBadgeK(n){
+        S.trBadgeN = n || 0;
+        var b = $("trBadgeK");
+        if (b){
+          if (n > 0){ b.textContent = n; b.style.display = ""; }
+          else { b.textContent = ""; b.style.display = "none"; }
+        }
+        updateMenuDot();
+      }
+      function refreshKeeperTrBadge(){
+        if (!S.myWarehouseIds || !S.myWarehouseIds.length){ setTrBadgeK(0); return; }
+        sb.from("transfer_requests").select("id").eq("status", "pending_source").in("from_warehouse_id", S.myWarehouseIds).then(function(r){
+          if (!r.error) setTrBadgeK((r.data || []).length);
+        });
+      }
       function prepareTransferForm(){
-        $("trFromName").textContent = whName(S.curWh);
+        $("trqFormCard").style.display = S.perms.parts_add ? "" : "none";
         sb.rpc("list_warehouses").then(function(r){
-          S.trWarehouses = (!r.error && r.data && r.data.length) ? r.data : S.warehouses;
-          renderTrTargets();
-        }).catch(function(){ S.trWarehouses = S.warehouses; renderTrTargets(); });
-        fetchAllItems([S.curWh], "*").then(function(rows){
-          S.trItems = sortItemsBy(rows, "code");
-          renderTrItemOptions();
-        }).catch(function(){ S.trItems = []; renderTrItemOptions(); });
+          S.trAllWh = (!r.error && r.data && r.data.length) ? r.data : S.warehouses;
+          renderTrqFormOptions();
+        }).catch(function(){ S.trAllWh = S.warehouses; renderTrqFormOptions(); });
+        renderTrqFormOptions();
+        loadKeeperTransfers();
         loadTransferList();
       }
-      function renderTrTargets(){
-        var prev = $("trTo").value;
-        var targets = (S.trWarehouses || []).filter(function(w){ return w.id !== S.curWh; });
-        $("trTo").innerHTML = targets.length ? targets.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("")
-          : '<option value="">لا توجد مخازن أخرى</option>';
-        if (prev && targets.some(function(w){ return w.id === prev; })) $("trTo").value = prev;
+      function renderTrqFormOptions(){
+        var all = S.trAllWh || S.warehouses || [];
+        var mine = all.filter(function(w){ return S.myWarehouseIds.indexOf(w.id) >= 0; });
+        var toSel = $("trqTo"), fromSel = $("trqFrom");
+        if (!toSel || !fromSel) return;
+        var prevTo = toSel.value || S.curWh;
+        toSel.innerHTML = mine.length ? mine.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("") : '<option value="">لا توجد مخازن مخصصة لك</option>';
+        if (prevTo && mine.some(function(w){ return w.id === prevTo; })) toSel.value = prevTo;
+        var prevFrom = fromSel.value;
+        var sources = all.filter(function(w){ return w.id !== toSel.value; });
+        fromSel.innerHTML = sources.length ? sources.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("") : '<option value="">لا توجد مخازن أخرى</option>';
+        if (prevFrom && sources.some(function(w){ return w.id === prevFrom; })) fromSel.value = prevFrom;
+        $("trqItemInfo").innerHTML = "";
+        S.trLookup = null;
       }
-      function renderTrItemOptions(){
-        var q = $("trItemSearch").value.trim().toLowerCase();
-        var prev = $("trItem").value;
-        var items = (S.trItems || []).filter(function(it){
-          return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
+      $("trqTo").addEventListener("change", function(){ renderTrqFormOptions(); });
+      $("trqFrom").addEventListener("change", function(){ $("trqItemInfo").innerHTML = ""; S.trLookup = null; });
+      $("trqCode").addEventListener("input", function(){ $("trqItemInfo").innerHTML = ""; S.trLookup = null; });
+      $("trqLookupBtn").addEventListener("click", function(){
+        var code = $("trqCode").value.trim();
+        var fromId = $("trqFrom").value;
+        if (!fromId){ toast("اختر مخزن المصدر الأول", "err"); return; }
+        if (!code){ toast("اكتب كود الصنف المطلوب", "err"); return; }
+        var btn = this; btn.disabled = true; btn.textContent = "جارٍ البحث…";
+        sb.rpc("lookup_item_by_code", { p_warehouse_id: fromId, p_code: code }).then(function(r){
+          btn.disabled = false; btn.textContent = "بحث بالكود";
+          if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+          S.trLookup = r.data || null;
+          if (!S.trLookup){ $("trqItemInfo").innerHTML = '<div class="hint-warn">الكود ده مش موجود في مخزن المصدر — اتأكد من الكود وحاول تاني</div>'; return; }
+          $("trqItemInfo").innerHTML = '<div class="hint-ok">الصنف: <b>' + esc(S.trLookup.name) + '</b> • الرصيد الحالي في مخزن المصدر: <b>' + esc(S.trLookup.quantity) + '</b> ' + esc(S.trLookup.unit || "") + '<br />الرصيد ده للمعلومية بس — التنفيذ النهائي بيأكده أمين مخزن المصدر حسب الرصيد وقت التنفيذ.</div>';
         });
-        $("trItem").innerHTML = items.length ? items.map(function(it){
-          return '<option value="' + it.id + '">' + esc(itemLabel(it)) + ' (المتاح: ' + esc(it.quantity) + ' ' + esc(it.unit || "") + ')</option>';
-        }).join("") : '<option value="" disabled>لا توجد أصناف مطابقة للبحث</option>';
-        if (prev && $("trItem").querySelector('option[value="' + prev + '"]')) $("trItem").value = prev;
+      });
+      $("trqForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var fromId = $("trqFrom").value, toId = $("trqTo").value;
+        if (!fromId || !toId){ toast("اختر مخزن المصدر ومخزنك المستلم", "err"); return; }
+        if (fromId === toId){ toast("مينفعش التحويل لنفس المخزن", "err"); return; }
+        var code = $("trqCode").value.trim();
+        if (!code){ toast("اكتب كود الصنف المطلوب تحويله", "err"); return; }
+        var qty = parseInt($("trqQty").value, 10);
+        if (!qty || qty <= 0){ toast("اكتب كمية صحيحة", "err"); return; }
+        var btn = $("trqSubmit");
+        btn.disabled = true; btn.textContent = "جارٍ إرسال الطلب…";
+        sb.rpc("create_transfer_request", { p_from_warehouse: fromId, p_to_warehouse: toId, p_code: code, p_quantity: qty, p_notes: $("trqNotes").value.trim() || null }).then(function(r){
+          btn.disabled = false; btn.textContent = "إرسال طلب التحويل لمدير المخازن";
+          if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+          e.target.reset();
+          renderTrqFormOptions();
+          toast("اتقدّم طلب التحويل لمدير المخازن — بعد موافقته هيروح لأمين المخزن المصدر للتأكيد والتنفيذ", "ok");
+          loadKeeperTransfers();
+        });
+      });
+      function loadKeeperTransfers(){
+        sb.from("transfer_requests").select("*").order("created_at", { ascending:false }).limit(100).then(function(r){
+          if (r.error){
+            $("trConfirmList").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>';
+            $("trReqList").innerHTML = "";
+            return;
+          }
+          var reqs = r.data || [];
+          S.trReqsK = reqs;
+          var confirm = reqs.filter(function(x){ return x.status === "pending_source" && S.myWarehouseIds.indexOf(x.from_warehouse_id) >= 0; });
+          setTrBadgeK(confirm.length);
+          renderTrConfirmList(confirm);
+          $("trReqList").innerHTML = reqs.length ? reqs.map(function(x){ return trReqRowKeeperHtml(x); }).join("") : '<div class="empty">لا توجد طلبات تحويل تخص مخازنك بعد</div>';
+          hydrateThumbs($("trReqList"));
+          $("trReqList").querySelectorAll("[data-tr-cancel]").forEach(function(b){
+            b.addEventListener("click", function(){
+              var id = b.getAttribute("data-tr-cancel");
+              if (b.getAttribute("data-armed") !== "1"){ b.setAttribute("data-armed", "1"); b.textContent = "متأكد؟ دوس تاني لإلغاء الطلب"; return; }
+              b.disabled = true;
+              sb.rpc("cancel_transfer_request", { p_request_id: id }).then(function(rr){
+                if (rr.error){ b.disabled = false; b.removeAttribute("data-armed"); b.textContent = "إلغاء الطلب"; toast(friendlyErr(rr.error), "err"); return; }
+                toast("تم إلغاء طلب التحويل", "ok");
+                loadKeeperTransfers();
+              });
+            });
+          });
+        });
       }
-      $("trItemSearch").addEventListener("input", renderTrItemOptions);
-      $("trPhoto").addEventListener("change", function(){ previewPhoto("trPhoto", "trPhotoPrev", "trPhotoSub"); });
+      function trReqRowKeeperHtml(r){
+        var mine = r.requested_by === S.user.id;
+        return '<div class="lrow">' + trPhotoHtml(r) + '<div class="grow">' + trReqInfoHtml(r) + '</div>' +
+          (mine && (r.status === "pending_manager" || r.status === "pending_source") ? '<button class="btn ghost sm" type="button" data-tr-cancel="' + r.id + '" style="flex:none">إلغاء الطلب</button>' : '') + '</div>';
+      }
+      function renderTrConfirmList(list){
+        var wrap = $("trConfirmWrap");
+        if (!S.perms.parts_issue){ wrap.style.display = "none"; return; }
+        wrap.style.display = "";
+        if (!list.length){ $("trConfirmList").innerHTML = '<div class="empty">لا توجد طلبات بانتظار تأكيدك كمخزن مصدر</div>'; return; }
+        $("trConfirmList").innerHTML = '<div class="muted small" style="padding:.3rem 0">جارٍ تحميل أرصدة الأصناف المطلوبة من مخازنك…</div>';
+        var jobs = list.map(function(r){
+          return sb.rpc("lookup_item_by_code", { p_warehouse_id: r.from_warehouse_id, p_code: r.item_code })
+            .then(function(res){ return { id: r.id, item: res.error ? null : res.data }; })
+            .catch(function(){ return { id: r.id, item: null }; });
+        });
+        Promise.all(jobs).then(function(rs){
+          var bal = {}; rs.forEach(function(x){ bal[x.id] = x.item; });
+          $("trConfirmList").innerHTML = list.map(function(r){ return trConfirmCardHtml(r, bal[r.id]); }).join("");
+          wireTrConfirmCards();
+        });
+      }
+      function trConfirmCardHtml(r, item){
+        var avail = item ? Number(item.quantity || 0) : null;
+        var defQty = avail == null ? r.quantity : Math.max(0, Math.min(r.quantity, avail));
+        var warn = (avail != null && r.quantity > avail) ? '<div class="hint-warn" style="margin-top:.5rem">الكمية المطلوبة (' + r.quantity + ') أكبر من الرصيد الحالي عندك (' + avail + ') — نفّذ المتاح بس، أو ارفض الطلب بسبب.</div>' : '';
+        return '<div class="card" data-trcard="' + r.id + '">' +
+          trReqInfoHtml(r) +
+          '<div class="dt" style="margin-top:.35rem">الرصيد الحالي عندك للصنف ده: <b>' + (avail == null ? "—" : avail) + '</b>' + (r.item_unit ? ' ' + esc(r.item_unit) : '') + '</div>' + warn +
+          '<label class="f">كمية التنفيذ (تقدر تقللها حسب رصيدك — بحد أقصى الكمية المطلوبة)</label>' +
+          '<input class="inp trc-qty" type="number" min="1" step="1" value="' + defQty + '" />' +
+          '<label class="f">رقم إذن التحويل (السيريال) — مطلوب للتنفيذ</label>' +
+          '<input class="inp trc-ref" placeholder="رقم إذن التحويل الورقي" />' +
+          '<label class="f">صورة إذن التحويل (اختياري)</label>' +
+          '<input class="inp trc-photo" type="file" accept="image/*" capture="environment" />' +
+          '<label class="f">ملاحظة للمستلم (اختياري)</label>' +
+          '<input class="inp trc-note" placeholder="أي ملاحظة على التنفيذ" />' +
+          '<div style="height:.7rem"></div>' +
+          '<button class="btn green trc-approve" type="button">تأكيد التحويل وتنفيذه من مخزني</button>' +
+          '<div style="height:1rem"></div>' +
+          '<label class="f">رفض الطلب — سبب الرفض (هيوصل لمقدم الطلب والمدير)</label>' +
+          '<input class="inp trc-rnote" placeholder="مثال: الرصيد محجوز لشغل تاني / الصنف نافد" />' +
+          '<div style="height:.5rem"></div>' +
+          '<button class="btn ghost trc-reject" type="button">رفض الطلب</button>' +
+          '</div>';
+      }
+      function wireTrConfirmCards(){
+        $("trConfirmList").querySelectorAll("[data-trcard]").forEach(function(card){
+          var id = card.getAttribute("data-trcard");
+          var req = (S.trReqsK || []).filter(function(x){ return x.id === id; })[0];
+          if (!req) return;
+          var apBtn = card.querySelector(".trc-approve");
+          apBtn.addEventListener("click", function(){
+            var qty = parseInt(card.querySelector(".trc-qty").value, 10);
+            if (!qty || qty <= 0){ toast("اكتب كمية تنفيذ صحيحة", "err"); return; }
+            if (qty > req.quantity){ toast("كمية التنفيذ مينفعش تزيد عن الكمية المطلوبة (" + req.quantity + ")", "err"); return; }
+            var ref = card.querySelector(".trc-ref").value.trim();
+            if (!ref){ toast("اكتب رقم إذن التحويل (السيريال) — مطلوب للتنفيذ", "err"); return; }
+            if (apBtn.getAttribute("data-armed") !== "1"){ apBtn.setAttribute("data-armed", "1"); apBtn.textContent = "متأكد؟ التنفيذ هيخصم " + qty + " من مخزنك دلوقتي — دوس تاني للتأكيد"; return; }
+            apBtn.disabled = true; apBtn.textContent = "جارٍ تنفيذ التحويل…";
+            var file = card.querySelector(".trc-photo").files[0];
+            var pp = file ? uploadPhoto(req.from_warehouse_id, file) : Promise.resolve(null);
+            pp.then(function(path){
+              return sb.rpc("source_decide_transfer", { p_request_id: id, p_approve: true, p_quantity: qty, p_reference_no: ref, p_photo_url: path, p_note: card.querySelector(".trc-note").value.trim() || null });
+            }).then(function(r){
+              if (r.error){ apBtn.disabled = false; apBtn.removeAttribute("data-armed"); apBtn.textContent = "تأكيد التحويل وتنفيذه من مخزني"; toast(friendlyErr(r.error), "err"); return; }
+              var created = r.data && r.data.created_target_item;
+              toast("تم تنفيذ التحويل — اتخصم من مخزنك واتضاف لمخزن «" + whName(req.to_warehouse_id) + "»" + (created ? " (الصنف اتنشئ هناك بنفس الكود لأنه ماكانش موجود)" : ""), "ok");
+              loadKeeperTransfers(); loadTransferList();
+            }).catch(function(err){ apBtn.disabled = false; apBtn.removeAttribute("data-armed"); apBtn.textContent = "تأكيد التحويل وتنفيذه من مخزني"; toast(friendlyErr(err), "err"); });
+          });
+          var rjBtn = card.querySelector(".trc-reject");
+          rjBtn.addEventListener("click", function(){
+            var note = card.querySelector(".trc-rnote").value.trim();
+            if (!note){ toast("اكتب سبب الرفض — الرفض لازم يكون له سبب", "err"); return; }
+            rjBtn.disabled = true; rjBtn.textContent = "جارٍ الرفض…";
+            sb.rpc("source_decide_transfer", { p_request_id: id, p_approve: false, p_quantity: null, p_reference_no: null, p_photo_url: null, p_note: note }).then(function(r){
+              rjBtn.disabled = false; rjBtn.textContent = "رفض الطلب";
+              if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+              toast("تم رفض طلب التحويل — السبب وصل لمقدم الطلب والمدير، والرصيد ما اتغيرش", "ok");
+              loadKeeperTransfers();
+            });
+          });
+        });
+      }
       function loadTransferList(){
         sb.from("movements").select("*").eq("warehouse_id", S.curWh)
           .in("type", ["transfer_out","transfer_in"]).order("created_at", { ascending:false }).limit(50)
           .then(function(r){
             var moves = r.error ? [] : (r.data || []);
-            var itemById = {}; (S.trItems || []).forEach(function(it){ itemById[it.id] = it; });
-            $("trList").innerHTML = moves.length ? moves.map(function(m){
-              return moveRowHtml(m, itemById[m.item_id] ? itemLabel(itemById[m.item_id]) : "صنف", "", "");
-            }).join("") : '<div class="empty">لا توجد تحويلات مسجلة لمخزنك بعد</div>';
-            hydrateThumbs($("trList"));
+            if (!moves.length){ $("trList").innerHTML = '<div class="empty">لا توجد تحويلات منفذة لمخزنك بعد</div>'; return; }
+            fetchAllItems([S.curWh], "id, name, code").catch(function(){ return []; }).then(function(items){
+              var itemById = {}; (items || []).forEach(function(it){ itemById[it.id] = it; });
+              $("trList").innerHTML = moves.map(function(m){
+                return moveRowHtml(m, itemById[m.item_id] ? itemLabel(itemById[m.item_id]) : "صنف", "", "");
+              }).join("");
+              hydrateThumbs($("trList"));
+            });
           });
       }
-      $("transferForm").addEventListener("submit", function(e){
-        e.preventDefault();
-        var itemId = $("trItem").value;
-        if (!itemId){ toast("اختر الصنف المراد تحويله", "err"); return; }
-        var toId = $("trTo").value;
-        if (!toId){ toast("اختر المخزن المستلم", "err"); return; }
-        if (toId === S.curWh){ toast("مينفعش تحوّل لنفس المخزن", "err"); return; }
-        var qty = parseInt($("trQty").value, 10);
-        if (!qty || qty <= 0){ toast("اكتب كمية صحيحة", "err"); return; }
-        var item = (S.trItems || []).filter(function(it){ return it.id === itemId; })[0];
-        if (item && qty > Number(item.quantity || 0)){ toast("الكمية أكبر من المتاح في مخزنك (" + item.quantity + ")", "err"); return; }
-        var ref = $("trRef").value.trim();
-        if (!ref){ toast("اكتب رقم إذن التحويل (السيريال) — مطلوب", "err"); return; }
-        var toName = $("trTo").options[$("trTo").selectedIndex] ? $("trTo").options[$("trTo").selectedIndex].text : "";
-        var btn = $("trSubmit");
-        btn.disabled = true; btn.textContent = "جارٍ تسجيل التحويل…";
-        function fail(err){ btn.disabled = false; btn.textContent = "تسجيل التحويل"; toast(friendlyErr(err), "err"); }
-        var photoFile = $("trPhoto").files[0];
-        var photoPromise = photoFile ? uploadPhoto(S.curWh, photoFile) : Promise.resolve(null);
-        photoPromise.then(function(path){
-          return sb.rpc("transfer_stock", {
-            p_from_warehouse: S.curWh, p_to_warehouse: toId, p_item_id: itemId,
-            p_quantity: qty, p_reference_no: ref, p_photo_url: path,
-            p_notes: $("trNotes").value.trim() || null
+
+      /* ----- طلبات التحويل: مدير المخازن (الموافقة الأولى + متابعة السلسلة) ----- */
+      function setTransfersBadge(n){
+        S.transfersBadgeN = n || 0;
+        var b = $("transfersBadge");
+        if (b){
+          if (n > 0){ b.textContent = n; b.style.display = ""; }
+          else { b.textContent = ""; b.style.display = "none"; }
+        }
+        updateMenuDot();
+      }
+      function refreshTransfersBadge(){
+        sb.from("transfer_requests").select("id").eq("status", "pending_manager").then(function(r){
+          if (!r.error) setTransfersBadge((r.data || []).length);
+        });
+      }
+      function loadManagerTransfers(){
+        $("mTrList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ التحميل…</div>';
+        sb.from("transfer_requests").select("*").order("created_at", { ascending:false }).limit(100).then(function(r){
+          if (r.error){ $("mTrList").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; return; }
+          S.trReqsM = r.data || [];
+          setTransfersBadge(S.trReqsM.filter(function(x){ return x.status === "pending_manager"; }).length);
+          renderManagerTransfers();
+        });
+      }
+      function renderManagerTransfers(){
+        var f = S.trFilterM || "all";
+        document.querySelectorAll("#mTrFilters [data-trfilter]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-trfilter") === f); });
+        var rows = (S.trReqsM || []).filter(function(r){
+          if (f === "all") return true;
+          if (f === "closed") return ["executed","rejected_manager","rejected_source","cancelled"].indexOf(r.status) >= 0;
+          return r.status === f;
+        });
+        $("mTrList").innerHTML = rows.length ? rows.map(function(r){ return mTrRowHtml(r); }).join("") : '<div class="empty">لا توجد طلبات في التصنيف ده</div>';
+        hydrateThumbs($("mTrList"));
+        $("mTrList").querySelectorAll("[data-trm-card]").forEach(function(card){
+          var id = card.getAttribute("data-trm-card");
+          var noteEl = card.querySelector(".trm-note");
+          card.querySelector(".trm-approve").addEventListener("click", function(){
+            var btn = this; btn.disabled = true; btn.textContent = "جارٍ الاعتماد…";
+            sb.rpc("manager_decide_transfer", { p_request_id: id, p_approve: true, p_note: noteEl.value.trim() || null }).then(function(r){
+              if (r.error){ btn.disabled = false; btn.textContent = "اعتماد الطلب — يروح لأمين المخزن المصدر"; toast(friendlyErr(r.error), "err"); return; }
+              toast("تم اعتماد الطلب — اتنقل لأمين المخزن المصدر عشان يأكد التنفيذ حسب رصيده", "ok");
+              loadManagerTransfers();
+            });
           });
-        }).then(function(r){
-          btn.disabled = false; btn.textContent = "تسجيل التحويل";
-          if (r.error){ toast(friendlyErr(r.error), "err"); return; }
-          var created = r.data && r.data.created_target_item;
-          e.target.reset(); $("trPhotoPrev").innerHTML = "";
-          $("trPhotoSub").textContent = "اضغط لفتح الكاميرا وتصوير الإذن الورقي";
-          toast("تم التحويل بنجاح إلى «" + toName + "»" + (created ? " — الصنف اتنشئ هناك بنفس الكود لأنه ماكانش موجود" : ""), "ok");
-          prepareTransferForm();
-        }).catch(fail);
+          card.querySelector(".trm-reject").addEventListener("click", function(){
+            var note = noteEl.value.trim();
+            if (!note){ toast("اكتب سبب الرفض في خانة الملاحظة — الرفض لازم يكون له سبب يوصل لمقدم الطلب", "err"); return; }
+            var btn = this; btn.disabled = true; btn.textContent = "جارٍ الرفض…";
+            sb.rpc("manager_decide_transfer", { p_request_id: id, p_approve: false, p_note: note }).then(function(r){
+              btn.disabled = false; btn.textContent = "رفض الطلب";
+              if (r.error){ toast(friendlyErr(r.error), "err"); return; }
+              toast("تم رفض طلب التحويل — الرصيد ما اتغيرش ومفيش حاجة اتنفذت", "ok");
+              loadManagerTransfers();
+            });
+          });
+        });
+      }
+      function mTrRowHtml(r){
+        if (r.status === "pending_manager"){
+          return '<div class="card" data-trm-card="' + r.id + '">' + trReqInfoHtml(r) +
+            '<label class="f">ملاحظتك (اختياري عند الاعتماد — مطلوبة عند الرفض)</label>' +
+            '<input class="inp trm-note" placeholder="سبب الرفض أو أي ملاحظة على الاعتماد" />' +
+            '<div style="height:.7rem"></div>' +
+            '<button class="btn green trm-approve" type="button">اعتماد الطلب — يروح لأمين المخزن المصدر</button>' +
+            '<div style="height:.5rem"></div>' +
+            '<button class="btn ghost trm-reject" type="button">رفض الطلب</button></div>';
+        }
+        return '<div class="lrow">' + trPhotoHtml(r) + '<div class="grow">' + trReqInfoHtml(r) + '</div></div>';
+      }
+      document.querySelectorAll("#mTrFilters [data-trfilter]").forEach(function(b){
+        b.addEventListener("click", function(){ S.trFilterM = b.getAttribute("data-trfilter"); renderManagerTransfers(); });
       });
 
       /* ================= تصحيح الحركات (الأمين بس — المدير مراجعة فقط) ================= */
