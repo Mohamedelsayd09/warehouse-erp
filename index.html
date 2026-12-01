@@ -418,14 +418,15 @@
         display:inline-flex; align-items:center; justify-content:center; line-height:1;
         box-shadow:0 2px 6px rgba(0,0,0,.22);
       }
-      .chat-wrap{ display:flex; flex-direction:column; height:calc(100vh - 8.8rem); height:calc(100dvh - 8.8rem); min-height:300px; }
+      /* منطقة الرسائل بس هي اللي ارتفاعها محسوب — شريط الكتابة نفسه مثبّت تحت بشكل مستقل (شوف .chat-composer) عشان ميختفيش ورا شريط التنقّل مهما اختلف طول شريط العنوان أو الشاشة */
+      .chat-wrap{ display:flex; flex-direction:column; height:calc(100vh - 13.8rem); height:calc(100dvh - 13.8rem); min-height:240px; }
       .chat-head{ display:flex; align-items:center; gap:.6rem; margin-bottom:.55rem; }
       .chat-title{ font-weight:800; font-size:1.05rem; line-height:1.35; }
       .chat-sub{ font-size:.78rem; color:var(--muted); line-height:1.45; }
       .chat-older{ align-self:center; margin-bottom:.5rem; }
       .chat-msgs{
         flex:1; overflow-y:auto; overscroll-behavior:contain;
-        padding:.35rem .15rem; display:flex; flex-direction:column; gap:.35rem;
+        padding:.35rem .15rem .8rem; display:flex; flex-direction:column; gap:.35rem;
       }
       .chat-msgs::-webkit-scrollbar{ width:5px; }
       .chat-msgs::-webkit-scrollbar-thumb{ background:var(--line-strong); border-radius:1rem; }
@@ -451,17 +452,34 @@
         border-radius:.6rem; margin-bottom:.3rem; cursor:pointer; background:var(--bg);
       }
       .chat-attach-prev{
+        position:fixed; z-index:38;
+        bottom:calc(8.15rem + env(safe-area-inset-bottom));
+        left:50%; transform:translateX(-50%);
+        width:calc(100% - 1.8rem); max-width:611px;
         display:flex; align-items:center; gap:.6rem; background:var(--card);
-        border:1px solid var(--line); border-radius:.8rem; padding:.45rem .6rem; margin-top:.55rem;
-        box-shadow:var(--shadow);
+        border:1px solid var(--line); border-radius:.8rem; padding:.45rem .6rem;
+        box-shadow:var(--shadow-lg);
       }
       .chat-attach-prev img{ width:46px; height:46px; object-fit:cover; border-radius:.5rem; flex:none; }
-      .chat-composer{ display:flex; gap:.45rem; align-items:center; padding-top:.55rem; }
-      .chat-input{ flex:1; border-radius:2rem; padding:.55rem 1rem; min-width:0; }
+      /* شريط الكتابة مثبّت فوق شريط التنقّل السفلي على طول — مش جزء من حساب ارتفاع المحادثة،
+         فبيفضل ظاهر في أي شاشة وأي متصفح مهما طول شريط العنوان */
+      .chat-composer{
+        position:fixed; z-index:38;
+        bottom:calc(3.85rem + env(safe-area-inset-bottom));
+        left:50%; transform:translateX(-50%);
+        width:100%; max-width:640px;
+        display:flex; gap:.45rem; align-items:center;
+        padding:.6rem .9rem;
+        background:var(--nav-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        border-top:1px solid var(--line);
+        box-shadow:0 -6px 20px rgba(8,32,44,.10);
+      }
+      .chat-input{ flex:1; border-radius:2rem; padding:.55rem 1rem; min-width:0; background:var(--card); border-color:var(--line-strong); }
       .chat-icon-btn{
-        flex:none; width:2.9rem; height:2.9rem; min-height:2.9rem; border-radius:50%;
+        flex:none; height:2.9rem; min-height:2.9rem; border-radius:2rem; padding:0 .85rem;
         border:1.5px solid var(--teal); background:var(--card); color:var(--teal);
-        display:flex; align-items:center; justify-content:center; cursor:pointer;
+        display:flex; align-items:center; justify-content:center; gap:.35rem; cursor:pointer;
+        font-family:inherit; font-weight:800; font-size:.88rem;
         transition:background .2s ease, transform .15s ease;
       }
       .chat-icon-btn:hover{ background:var(--teal-soft); }
@@ -3367,7 +3385,7 @@
             '<button class="btn ghost sm" type="button" id="' + p + 'ChatAttachRm">إزالة</button>' +
           '</div>' +
           '<form class="chat-composer" id="' + p + 'ChatForm">' +
-            '<button class="chat-icon-btn" type="button" id="' + p + 'ChatImgBtn" aria-label="إرسال صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4.5 17.5 5-5 3 3 4-4 3 3"/></svg></button>' +
+            '<button class="chat-icon-btn" type="button" id="' + p + 'ChatImgBtn" aria-label="إرسال صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4.5 17.5 5-5 3 3 4-4 3 3"/></svg><span>صورة</span></button>' +
             '<input class="photo-file" id="' + p + 'ChatFile" type="file" accept="image/*" />' +
             '<input class="inp chat-input" id="' + p + 'ChatInput" type="text" placeholder="اكتب رسالة…" autocomplete="off" />' +
             '<button class="chat-send-btn" type="submit" id="' + p + 'ChatSend" aria-label="إرسال الرسالة"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14.05 12 3.39 13.87z"/></svg></button>' +
