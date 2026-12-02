@@ -1001,9 +1001,11 @@
             <form id="mAddItemForm">
               <label class="f" for="mNewName">اسم الصنف</label>
               <input class="inp" id="mNewName" required />
+              <label class="f" for="mNewCard">الكارته</label>
+              <select class="inp" id="mNewCard"></select>
               <label class="f" for="mNewCode">كود الصنف</label>
-              <input class="inp" id="mNewCode" dir="ltr" required placeholder="مثال: A-101" />
-              <p class="small muted" style="margin:.35rem 0 0">كل صنف له كود خاص بيه في المخزن ومبيتكررش — البحث والصرف والإضافة بيتموا بالكود.</p>
+              <input class="inp" id="mNewCode" dir="ltr" readonly placeholder="اختر الكارته لتوليد الكود" />
+              <p class="small muted" style="margin:.35rem 0 0">اختيار الكارته إلزامي — من غيرها الصنف مش هيتضاف. الكود بيتولد تلقائيًا بأول رقم فاضي في تسلسل الكارته، ومش بيتنطّى رقم ولا بيتكتب يدويًا أبدًا. كل صنف له كود خاص بيه في المخزن ومبيتكررش — البحث والصرف والإضافة بيتموا بالكود.</p>
               <label class="f" for="mNewUnit">الوحدة</label>
               <input class="inp" id="mNewUnit" value="قطعة" />
               <label class="f" for="mNewCategory">القسم (اختياري)</label>
@@ -1359,9 +1361,11 @@
               <form id="kAddItemForm">
                 <label class="f" for="kNewName">اسم الصنف</label>
                 <input class="inp" id="kNewName" required />
+                <label class="f" for="kNewCard">الكارته</label>
+                <select class="inp" id="kNewCard"></select>
                 <label class="f" for="kNewCode">كود الصنف</label>
-                <input class="inp" id="kNewCode" dir="ltr" required placeholder="مثال: A-101" />
-                <p class="small muted" style="margin:.35rem 0 0">كل صنف له كود خاص بيه في المخزن ومبيتكررش — البحث والصرف والإضافة بيتموا بالكود.</p>
+                <input class="inp" id="kNewCode" dir="ltr" readonly placeholder="اختر الكارته لتوليد الكود" />
+                <p class="small muted" style="margin:.35rem 0 0">اختيار الكارته إلزامي — من غيرها الصنف مش هيتضاف. الكود بيتولد تلقائيًا بأول رقم فاضي في تسلسل الكارته، ومش بيتنطّى رقم ولا بيتكتب يدويًا أبدًا. كل صنف له كود خاص بيه في المخزن ومبيتكررش — البحث والصرف والإضافة بيتموا بالكود.</p>
                 <label class="f" for="kNewUnit">الوحدة</label>
                 <input class="inp" id="kNewUnit" value="قطعة" />
                 <label class="f" for="kNewCategory">القسم (اختياري)</label>
@@ -1392,8 +1396,10 @@
                 <div id="mvNewItemFields" style="display:none">
                   <label class="f" for="mvNewName">اسم الصنف الجديد</label>
                   <input class="inp" id="mvNewName" />
+                  <label class="f" for="mvNewCard">الكارته</label>
+                  <select class="inp" id="mvNewCard"></select>
                   <label class="f" for="mvNewCode">كود الصنف</label>
-                  <input class="inp" id="mvNewCode" dir="ltr" placeholder="مثال: A-101" />
+                  <input class="inp" id="mvNewCode" dir="ltr" readonly placeholder="اختر الكارته لتوليد الكود" />
                   <label class="f" for="mvNewUnit">الوحدة</label>
                   <input class="inp" id="mvNewUnit" value="قطعة" />
                   <label class="f" for="mvNewCategory">القسم (اختياري)</label>
@@ -1892,6 +1898,83 @@
         sel.innerHTML = html;
         sel.value = val;
         return val;
+      }
+      /* ===== إضافة صنف جديد بالكارته: الكارتات المعروضة للاختيار هي من 1 لـ 16 وكارته 100
+         (وأي كارته تانية موجودة فعلًا في أصناف المخزن بتظهر برضه عشان ما تضيعش).
+         اختيار الكارته إلزامي في كل تدفقات إضافة صنف (مدير / أمين / صنف جديد من نموذج
+         الحركة): من غير كارته الحفظ بيقف برسالة «اختر الكارته الأول» ومفيش أي إدخال.
+         خانة الكود مقفولة دايمًا (read-only) ومفيش أي كتابة يدوية للكود في أي حالة:
+         قبل اختيار الكارته الخانة فاضية وبتعرض «اختر الكارته لتوليد الكود»، وبعد
+         الاختيار بيظهر فيها الكود المتولد تلقائيًا بصيغة «تسلسل/كارته» — والرقم هو
+         أول رقم فاضي في تسلسل الكارته دي في المخزن الحالي، يعني الفجوات بتتملي الأول:
+         لو 81 فاضي و82 موجود، الجديد بياخد 81. وعند الحفظ الكود بيتحسب من جديد من
+         أحدث أصناف متجابة من قاعدة البيانات، ولو اتاخد في النص بيتقدّم تلقائيًا للرقم
+         الفاضي اللي بعده وبيتقال للمستخدم في رسالة النجاح ===== */
+      var NEW_ITEM_CARDS = ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","100"];
+      function fillNewItemCardSelect(sel, items){
+        if (!sel) return;
+        var present = {};
+        (items || []).forEach(function(it){ var c = itemCardOf(it); if (c) present[c] = true; });
+        var cards = NEW_ITEM_CARDS.slice();
+        Object.keys(present).forEach(function(c){ if (cards.indexOf(c) < 0) cards.push(c); });
+        cards.sort(function(a, b){ return Number(a) - Number(b); });
+        var cur = sel.value;
+        sel.innerHTML = '<option value="">— اختر الكارته —</option>' +
+          cards.map(function(c){ return '<option value="' + esc(c) + '">كارته ' + esc(c) + '</option>'; }).join("");
+        if (cur && cards.indexOf(cur) >= 0) sel.value = cur;
+      }
+      /* أول رقم تسلسلي فاضي (أصغر عدد صحيح موجب مش مستخدم) في كارته معينة من أصناف مخزن */
+      function nextCodeForCard(items, card){
+        var used = {};
+        (items || []).forEach(function(it){
+          if (!it || !it.code) return;
+          if (codeGroupOf(it.code) !== String(card)) return;
+          var n = parseInt(String(it.code).split("/")[0], 10);
+          if (!isNaN(n) && n > 0) used[n] = true;
+        });
+        var n = 1;
+        while (used[n]) n++;
+        return n + "/" + card;
+      }
+      function applyCardCode(cardSel, codeInput, items){
+        if (!cardSel || !codeInput) return;
+        codeInput.readOnly = true; // مقفولة دايمًا: الكود بيتولد من الكارته بس، مفيش كتابة يدوية في أي حالة
+        if (!cardSel.value){ codeInput.value = ""; return; }
+        codeInput.value = nextCodeForCard(items, cardSel.value);
+      }
+      function isDupCodeError(err){
+        if (!err) return false;
+        if (err.code === "23505") return true;
+        var m = String(err.message || "") + " " + String(err.details || "");
+        return m.indexOf("duplicate key") >= 0 || m.indexOf("unique constraint") >= 0;
+      }
+      /* إدخال صنف جديد بكود كارته: الرقم بيتحسب لحظة الحفظ من أحدث أصناف متجابة طازجة من
+         قاعدة البيانات (fallbackItems لو الجلب فشل)، ولو الكود اتاخد في النص (خطأ تكرار)
+         بيتعاد الجلب وبيتقدّم للرقم الفاضي اللي بعده — بيرجع { id, code } بالكود النهائي */
+      function insertItemWithCardCode(warehouseId, card, fields, fallbackItems){
+        function tryWith(items, attempt){
+          var code = nextCodeForCard(items, card);
+          var payload = {};
+          Object.keys(fields).forEach(function(k){ payload[k] = fields[k]; });
+          payload.code = code;
+          return sb.from("items").insert(payload).select("id").single().then(function(r){
+            if (!r.error) return { id: r.data.id, code: code };
+            if (isDupCodeError(r.error) && attempt < 5){
+              return fetchAllItems([warehouseId], "id, code").then(function(fresh){ return tryWith(fresh, attempt + 1); });
+            }
+            throw r.error;
+          });
+        }
+        return fetchAllItems([warehouseId], "id, code").then(function(fresh){
+          return tryWith(fresh, 0);
+        }, function(){
+          return tryWith(fallbackItems || [], 0);
+        });
+      }
+      /* تعبئة اختيار الكارته من أصناف المخزن + توليد الكود لو كارته مختارة أصلًا (بيتنده بعد كل تحميل أصناف) */
+      function syncNewItemCard(cardSel, codeInput, items){
+        fillNewItemCardSelect(cardSel, items);
+        applyCardCode(cardSel, codeInput, items);
       }
       /* ===== تحميل كل أصناف المخزن: PostgREST بيرجع 1000 صف كحد أقصى في الطلب الواحد،
          فبنطلب على صفحات range لحد ما نجيب الكل — من غيرها أي مخزن فيه أكتر من 1000 صنف
@@ -2637,12 +2720,14 @@
           S.mItems = sortItemsBy(rows, "code");
           S.mItemCard = fillCardControls($("mItemCard"), S.mItems, S.mItemCard);
           S.mItemCat = fillCategoryControls($("mItemCat"), $("mCatList"), S.mItems, S.mItemCat);
+          syncNewItemCard($("mNewCard"), $("mNewCode"), S.mItems);
           renderManagerItems();
         }).catch(function(err){
           $("mItemList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>'; S.mItems = [];
         });
       }
       $("mItemWh").addEventListener("change", function(){ S.mItemLimit = 60; S.mItemCat = "all"; S.mItemCard = "all"; loadManagerItems(); });
+      $("mNewCard").addEventListener("change", function(){ applyCardCode($("mNewCard"), $("mNewCode"), S.mItems); });
       $("mItemCard").addEventListener("change", function(){ S.mItemCard = this.value; S.mItemLimit = 60; renderManagerItems(); });
       $("mItemCat").addEventListener("change", function(){ S.mItemCat = this.value; S.mItemLimit = 60; renderManagerItems(); });
       $("mItemSearch").addEventListener("input", function(){ S.mItemLimit = 60; renderManagerItems(); });
@@ -2677,28 +2762,27 @@
         e.preventDefault();
         var btn = $("mAddItemBtn");
         var whId = $("mItemWh").value;
-        var code = $("mNewCode").value.trim();
-        if (!code){ toast("اكتب كود الصنف — كل صنف لازم يكون له كود", "err"); return; }
+        var card = $("mNewCard").value;
+        var fields = {
+          warehouse_id: whId,
+          name: $("mNewName").value.trim(),
+          category: $("mNewCategory").value.trim() || null,
+          unit: $("mNewUnit").value.trim() || "قطعة",
+          quantity: 0,
+          min_quantity: parseInt($("mNewMin").value, 10) || 0,
+          created_by: S.user.id
+        };
+        function done(finalCode){
+          btn.disabled = false; btn.textContent = "إضافة الصنف";
+          e.target.reset(); $("mNewUnit").value = "قطعة"; $("mNewMin").value = 0;
+          toast("تمت إضافة الصنف" + (finalCode ? " — الكود: " + finalCode : ""), "ok");
+          loadManagerItems();
+        }
+        function fail(err){ btn.disabled = false; btn.textContent = "إضافة الصنف"; toast(friendlyErr(err), "err"); }
+        if (!card){ toast("اختر الكارته الأول", "err"); return; }
+        // الكود بيتحسب لحظة الحفظ من أحدث أصناف — مش من خانة الكود — ولو اتاخد في النص بيتقدّم تلقائيًا
         btn.disabled = true; btn.textContent = "جارٍ الإضافة…";
-        codeTaken(whId, code, null).then(function(taken){
-          if (taken){ btn.disabled = false; btn.textContent = "إضافة الصنف"; toast("كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر", "err"); return; }
-          return sb.from("items").insert({
-            warehouse_id: whId,
-            name: $("mNewName").value.trim(),
-            code: code,
-            category: $("mNewCategory").value.trim() || null,
-            unit: $("mNewUnit").value.trim() || "قطعة",
-            quantity: 0,
-            min_quantity: parseInt($("mNewMin").value, 10) || 0,
-            created_by: S.user.id
-          }).then(function(r){
-            btn.disabled = false; btn.textContent = "إضافة الصنف";
-            if (r.error){ toast(friendlyErr(r.error), "err"); return; }
-            e.target.reset(); $("mNewUnit").value = "قطعة"; $("mNewMin").value = 0;
-            toast("تمت إضافة الصنف", "ok");
-            loadManagerItems();
-          });
-        });
+        insertItemWithCardCode(whId, card, fields, S.mItems).then(function(res){ done(res.code); }).catch(fail);
       });
 
       /* ----- التقرير اليومي + البحث بالسيريال — دوال مشتركة بين المدير والأمين ----- */
@@ -3506,6 +3590,7 @@
           S.keeperItems = sortItemsBy(rows, "code");
           S.kItemCard = fillCardControls($("kItemCard"), S.keeperItems, S.kItemCard);
           S.kItemCat = fillCategoryControls($("kItemCat"), $("kCatList"), S.keeperItems, S.kItemCat);
+          syncNewItemCard($("kNewCard"), $("kNewCode"), S.keeperItems);
           renderKeeperItems();
         }).catch(function(err){
           $("kItemList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>'; S.keeperItems = [];
@@ -3532,31 +3617,31 @@
       });
       $("kItemSort").addEventListener("change", function(){ S.kItemSort = this.value; S.kItemLimit = 60; renderKeeperItems(); });
       $("kItemMore").addEventListener("click", function(){ S.kItemLimit += 60; renderKeeperItems(); });
+      $("kNewCard").addEventListener("change", function(){ applyCardCode($("kNewCard"), $("kNewCode"), S.keeperItems); });
       $("kAddItemForm").addEventListener("submit", function(e){
         e.preventDefault();
         var btn = $("kAddItemBtn");
-        var code = $("kNewCode").value.trim();
-        if (!code){ toast("اكتب كود الصنف — كل صنف لازم يكون له كود", "err"); return; }
+        var card = $("kNewCard").value;
+        var fields = {
+          warehouse_id: S.curWh,
+          name: $("kNewName").value.trim(),
+          category: $("kNewCategory").value.trim() || null,
+          unit: $("kNewUnit").value.trim() || "قطعة",
+          quantity: parseInt($("kNewQty").value, 10) || 0,
+          min_quantity: parseInt($("kNewMin").value, 10) || 0,
+          created_by: S.user.id
+        };
+        function done(finalCode){
+          btn.disabled = false; btn.textContent = "إضافة الصنف";
+          e.target.reset(); $("kNewUnit").value = "قطعة"; $("kNewQty").value = 0; $("kNewMin").value = 0;
+          toast("تمت إضافة الصنف" + (finalCode ? " — الكود: " + finalCode : ""), "ok");
+          loadKeeperItems();
+        }
+        function fail(err){ btn.disabled = false; btn.textContent = "إضافة الصنف"; toast(friendlyErr(err), "err"); }
+        if (!card){ toast("اختر الكارته الأول", "err"); return; }
+        // الكود بيتحسب لحظة الحفظ من أحدث أصناف — مش من خانة الكود — ولو اتاخد في النص بيتقدّم تلقائيًا
         btn.disabled = true; btn.textContent = "جارٍ الإضافة…";
-        codeTaken(S.curWh, code, null).then(function(taken){
-          if (taken){ btn.disabled = false; btn.textContent = "إضافة الصنف"; toast("كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر", "err"); return; }
-          return sb.from("items").insert({
-            warehouse_id: S.curWh,
-            name: $("kNewName").value.trim(),
-            code: code,
-            category: $("kNewCategory").value.trim() || null,
-            unit: $("kNewUnit").value.trim() || "قطعة",
-            quantity: parseInt($("kNewQty").value, 10) || 0,
-            min_quantity: parseInt($("kNewMin").value, 10) || 0,
-            created_by: S.user.id
-          }).then(function(r){
-            btn.disabled = false; btn.textContent = "إضافة الصنف";
-            if (r.error){ toast(friendlyErr(r.error), "err"); return; }
-            e.target.reset(); $("kNewUnit").value = "قطعة"; $("kNewQty").value = 0; $("kNewMin").value = 0;
-            toast("تمت إضافة الصنف", "ok");
-            loadKeeperItems();
-          });
-        });
+        insertItemWithCardCode(S.curWh, card, fields, S.keeperItems).then(function(res){ done(res.code); }).catch(fail);
       });
 
       /* ----- keeper: new movement ----- */
@@ -3600,6 +3685,7 @@
         fetchAllItems([S.curWh], "*").then(function(rows){
           S.keeperItems = sortItemsBy(rows, "code");
           fillCategoryControls(null, $("mvCatList"), S.keeperItems, "all");
+          syncNewItemCard($("mvNewCard"), $("mvNewCode"), S.keeperItems);
           renderMoveItemOptions();
         }).catch(function(){ S.keeperItems = []; renderMoveItemOptions(); });
       }
@@ -3618,12 +3704,17 @@
         if (S.perms.add_items) html += '<option value="__new__">+ صنف جديد…</option>';
         $("mvItem").innerHTML = html;
         if (prev && $("mvItem").querySelector('option[value="' + prev + '"]')) $("mvItem").value = prev;
-        $("mvNewItemFields").style.display = $("mvItem").value === "__new__" ? "" : "none";
+        var showMvNew = $("mvItem").value === "__new__";
+        $("mvNewItemFields").style.display = showMvNew ? "" : "none";
+        if (showMvNew) applyCardCode($("mvNewCard"), $("mvNewCode"), S.keeperItems);
       }
       $("mvItemSearch").addEventListener("input", renderMoveItemOptions);
       $("mvItem").addEventListener("change", function(){
-        $("mvNewItemFields").style.display = this.value === "__new__" ? "" : "none";
+        var showNew = this.value === "__new__";
+        $("mvNewItemFields").style.display = showNew ? "" : "none";
+        if (showNew) applyCardCode($("mvNewCard"), $("mvNewCode"), S.keeperItems);
       });
+      $("mvNewCard").addEventListener("change", function(){ applyCardCode($("mvNewCard"), $("mvNewCode"), S.keeperItems); });
       function previewPhoto(inputId, prevId, subId){
         var input = $(inputId), prev = $(prevId);
         if (input.files && input.files[0]){
@@ -3661,23 +3752,22 @@
         btn.disabled = true; btn.textContent = "جارٍ رفع الصورة وتسجيل الحركة…";
         function fail(err){ btn.disabled = false; btn.textContent = "تسجيل الحركة"; toast(friendlyErr(err), "err"); }
         var itemPromise;
+        var newItemFinalCode = null;
         if ($("mvItem").value === "__new__"){
           var nm = $("mvNewName").value.trim();
           if (!nm){ fail(new Error("اكتب اسم الصنف الجديد")); return; }
-          var ncode = $("mvNewCode").value.trim();
-          if (!ncode){ fail(new Error("اكتب كود الصنف الجديد — كل صنف لازم يكون له كود")); return; }
-          itemPromise = codeTaken(S.curWh, ncode, null).then(function(taken){
-            if (taken) throw new Error("كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر");
-            return sb.from("items").insert({
-              warehouse_id: S.curWh, name: nm,
-              code: ncode,
-              category: $("mvNewCategory").value.trim() || null,
-              unit: $("mvNewUnit").value.trim() || "قطعة",
-              quantity: 0, min_quantity: 0, created_by: S.user.id
-            }).select("id").single().then(function(r){
-              if (r.error) throw r.error;
-              return r.data.id;
-            });
+          var mvFields = {
+            warehouse_id: S.curWh, name: nm,
+            category: $("mvNewCategory").value.trim() || null,
+            unit: $("mvNewUnit").value.trim() || "قطعة",
+            quantity: 0, min_quantity: 0, created_by: S.user.id
+          };
+          var mvCard = $("mvNewCard").value;
+          if (!mvCard){ fail(new Error("اختر الكارته الأول")); return; }
+          // الكود بيتحسب لحظة الحفظ من أحدث أصناف وبيتقدّم تلقائيًا لو اتاخد في النص
+          itemPromise = insertItemWithCardCode(S.curWh, mvCard, mvFields, S.keeperItems).then(function(res){
+            newItemFinalCode = res.code;
+            return res.id;
           });
         } else if (!$("mvItem").value) {
           fail(new Error("اختر الصنف من القائمة — ابحث بكود الصنف لو مش لاقيه"));
@@ -3713,7 +3803,7 @@
           e.target.reset(); $("mvPhotoPrev").innerHTML = ""; $("mvNewItemFields").style.display = "none";
           $("mvPhotoSub").textContent = "اضغط لفتح الكاميرا وتصوير الإذن الورقي";
           var it = r.data || {};
-          toast("تم تسجيل الحركة بنجاح — رصيد «" + (it.name || "") + "» الآن: " + (it.quantity != null ? it.quantity : "") + " " + (it.unit || ""), "ok");
+          toast("تم تسجيل الحركة بنجاح — رصيد «" + (it.name || "") + "» الآن: " + (it.quantity != null ? it.quantity : "") + " " + (it.unit || "") + (newItemFinalCode ? " — كود الصنف الجديد: " + newItemFinalCode : ""), "ok");
           prepareMoveForm();
         }).catch(fail);
       });
