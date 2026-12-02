@@ -1848,6 +1848,36 @@
       function permDefault(key){ return DEFAULT_KEEPER_PERMS.indexOf(key) >= 0; }
       var MOVE_LABELS = { parts_issue:"صرف قطع غيار", parts_add:"إضافة قطع غيار", maint_issue:"صرف صيانة خارجية", maint_add:"إضافة صيانة خارجية", transfer_out:"تحويل صادر لمخزن آخر", transfer_in:"تحويل وارد من مخزن آخر", count_add:"تسوية جرد — إضافة", count_issue:"تسوية جرد — خصم" };
       var REQ_LABELS = { purchase:"طلب شراء قطع غيار", repair:"طلب إصلاح صيانة خارجية" };
+      /* schema-v41: قراءة جدول movements للمستخدمين المسجلين بقت بأعمدة محددة من غير
+         unit_price خالص — أي select("*") على الحركات هيفشل من قاعدة البيانات نفسها.
+         كل استعلامات الحركات لازم تستخدم MOVEMENT_COLS دي بس، وأسعار الحركات بتتقرأ
+         للمدير فقط من دالة manager_movement_prices وبتتدمج على الحركات برقمها */
+      var MOVEMENT_COLS = "id, warehouse_id, item_id, type, quantity, reference_no, destination, notes, photo_url, corrected, correction_of, created_by, created_at";
+      /* أسعار حركات مخزن واحد من دالة المدير: بترجع خريطة رقم الحركة ← سعر الوحدة.
+         أي خطأ أو استدعاء من غير مدير بيرجع خريطة فاضية عشان باقي الشاشة يفضل شغال من غير أسعار */
+      function fetchManagerMovementPriceMap(warehouseId){
+        if (!isManagerNow() || !warehouseId) return Promise.resolve({});
+        return sb.rpc("manager_movement_prices", { p_warehouse_id: warehouseId }).then(function(r){
+          if (r.error) return {};
+          var map = {};
+          (r.data || []).forEach(function(x){ if (x && x.id != null) map[x.id] = x.unit_price; });
+          return map;
+        }).catch(function(){ return {}; });
+      }
+      /* نفس الخريطة مدموجة على كذا مخزن مرة واحدة */
+      function fetchManagerMovementPricesMerged(warehouseIds){
+        if (!isManagerNow() || !warehouseIds || !warehouseIds.length) return Promise.resolve({});
+        return Promise.all(warehouseIds.map(function(wid){ return fetchManagerMovementPriceMap(wid); })).then(function(maps){
+          var merged = {};
+          maps.forEach(function(mp){ Object.keys(mp || {}).forEach(function(k){ merged[k] = mp[k]; }); });
+          return merged;
+        }).catch(function(){ return {}; });
+      }
+      /* دمج الأسعار على صفوف الحركات برقم الحركة — الحركات اللي سعرها مش في الخريطة بتفضل من غير سعر */
+      function mergeMovementPrices(rows, priceMap){
+        (rows || []).forEach(function(m){ if (m && priceMap && (m.id in priceMap)) m.unit_price = priceMap[m.id]; });
+        return rows;
+      }
       var REPAIR_KIND_TXT = { repair:"إصلاح", manufacturing:"تصنيع" };
       var AUDIT_ACTIONS = {
         insert_item:"إضافة صنف", update_item:"تعديل صنف", delete_item:"حذف صنف",
@@ -2727,10 +2757,16 @@
       function loadDashboard(){
         Promise.all([
           fetchAllItems(S.warehouses.map(function(w){ return w.id; }), "id, warehouse_id, name, code, unit, quantity, min_quantity").catch(function(){ return []; }),
-          sb.from("movements").select("*").order("created_at", { ascending:false }).limit(20),
+          sb.from("movements").select(MOVEMENT_COLS).order("created_at", { ascending:false }).limit(20),
           sb.from("requests").select("*").order("created_at", { ascending:false }).limit(10),
           sb.from("profiles").select("id, full_name, email, active, deleted_at")
         ]).then(function(rs){
+          // أسعار أحدث الحركات بتتدمج للمدير من دالة manager_movement_prices (schema-v41) قبل العرض
+          return fetchManagerMovementPricesMerged(S.warehouses.map(function(w){ return w.id; })).then(function(priceMap){
+            mergeMovementPrices(rs[1].data || [], priceMap);
+            return rs;
+          });
+        }).then(function(rs){
           var items = rs[0] || [], moves = rs[1].data || [], reqs = rs[2].data || [];
           // new account activation requests (الحسابات المحذوفة برا الحسبة خالص — schema-v39)
           var pendingUsers = (rs[3].data || []).filter(function(p){ return !p.active && !p.deleted_at; });
@@ -2785,7 +2821,8 @@
       function moveRowHtml(m, itemName, wh, who){
         var add = isAdd(m.type);
         var priceLine = "";
-        if (m.type === "parts_add" && m.unit_price != null && m.unit_price !== ""){
+        // سعر الوحدة بيظهر للمدير بس (schema-v41) — الأمين مش بيشوف أي سعر بعد الإدخال
+        if (isManagerNow() && m.type === "parts_add" && m.unit_price != null && m.unit_price !== ""){
           var up = Number(m.unit_price), tq = Number(m.quantity);
           if (!isNaN(up)) priceLine = '<div class="dt">سعر الوحدة: ' + esc(fmtMoney(up)) + (!isNaN(tq) ? ' • الإجمالي: ' + esc(fmtMoney(tq * up)) : '') + '</div>';
         }
@@ -2962,14 +2999,15 @@
         return '<div style="height:.6rem"></div>' +
           '<div class="fin-row"><span>عدد حركات الإضافة</span><b>' + adds.length + '</b></div>' +
           '<div class="fin-row"><span>إجمالي كمية الإضافة</span><b>' + sumQty(adds) + '</b></div>' +
-          '<div class="fin-row"><span>قيمة الإضافات (بالأسعار المسجلة)</span><b>' + fmtMoney(addVal) + '</b></div>' +
+          // قيمة الإضافات بالأسعار للمدير بس (schema-v41) — الأمين بيشوف الأعداد والكميات فقط
+          (isManagerNow() ? '<div class="fin-row"><span>قيمة الإضافات (بالأسعار المسجلة)</span><b>' + fmtMoney(addVal) + '</b></div>' : '') +
           '<div class="fin-row"><span>عدد حركات الصرف</span><b>' + issues.length + '</b></div>' +
           '<div class="fin-row"><span>إجمالي كمية الصرف</span><b>' + sumQty(issues) + '</b></div>';
       }
       function fetchDayReport(warehouseIds, dateStr, typeFilter){
         var ids = (warehouseIds && warehouseIds.length) ? warehouseIds : S.warehouses.map(function(w){ return w.id; });
         return Promise.all([
-          sb.from("movements").select("*").in("warehouse_id", ids).order("created_at", { ascending:false }).limit(1000),
+          sb.from("movements").select(MOVEMENT_COLS).in("warehouse_id", ids).order("created_at", { ascending:false }).limit(1000),
           fetchAllItems(ids, "id, name, code, warehouse_id").catch(function(){ return []; })
         ]).then(function(rs){
           if (rs[0].error) throw rs[0].error;
@@ -2977,7 +3015,11 @@
           var rows = (rs[0].data || []).filter(function(m){ return cairoDayStr(m.created_at) === dateStr; });
           if (typeFilter === "add") rows = rows.filter(function(m){ return isAdd(m.type); });
           if (typeFilter === "issue") rows = rows.filter(function(m){ return !isAdd(m.type); });
-          return { rows: rows, itemById: itemById };
+          // للمدير بس: أسعار اليوم بتتدمج من دالة manager_movement_prices (schema-v41) — الأمين بياخد الصفوف من غير أسعار
+          return fetchManagerMovementPricesMerged(ids).then(function(priceMap){
+            mergeMovementPrices(rows, priceMap);
+            return { rows: rows, itemById: itemById };
+          });
         });
       }
       function renderDayReport(result, listEl, totalsEl, emptyMsg){
@@ -2993,7 +3035,7 @@
         var ids = (warehouseIds && warehouseIds.length) ? warehouseIds : S.warehouses.map(function(w){ return w.id; });
         var pattern = "%" + serial + "%";
         Promise.all([
-          sb.from("movements").select("*").in("warehouse_id", ids).ilike("reference_no", pattern).order("created_at", { ascending:false }).limit(100),
+          sb.from("movements").select(MOVEMENT_COLS).in("warehouse_id", ids).ilike("reference_no", pattern).order("created_at", { ascending:false }).limit(100),
           sb.from("maintenance_permits").select(PERMIT_COLS).in("warehouse_id", ids).ilike("permit_no", pattern).order("created_at", { ascending:false }).limit(100),
           fetchAllItems(ids, "id, name, code").catch(function(){ return []; }),
           sb.from("maintenance_returns").select("*").ilike("return_no", pattern).order("return_date", { ascending:false }).limit(100)
@@ -3011,7 +3053,9 @@
           var extraPermitsP = missingPids.length
             ? sb.from("maintenance_permits").select(PERMIT_COLS).in("id", missingPids).then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
             : Promise.resolve([]);
-          return extraPermitsP.then(function(extra){
+          // للمدير بس: أسعار الحركات اللي لقيناها بتتدمج من دالة manager_movement_prices (schema-v41) قبل العرض
+          var priceP = fetchManagerMovementPricesMerged(ids).then(function(priceMap){ mergeMovementPrices(moves, priceMap); });
+          return Promise.all([extraPermitsP, priceP]).then(function(x){ var extra = x[0];
             extra.forEach(function(p){ permitById[p.id] = p; });
             var matchedReturns = rawReturns.filter(function(rt){
               var pp = permitById[rt.permit_id];
@@ -3157,7 +3201,7 @@
       function fetchMovesPaged(warehouseIds){
         var PAGE = 1000, all = [];
         function page(from){
-          var q = sb.from("movements").select("*");
+          var q = sb.from("movements").select(MOVEMENT_COLS);
           if (warehouseIds && warehouseIds.length === 1) q = q.eq("warehouse_id", warehouseIds[0]);
           else if (warehouseIds && warehouseIds.length > 1) q = q.in("warehouse_id", warehouseIds);
           return q.order("created_at", { ascending:false }).order("id").range(from, from + PAGE - 1).then(function(r){
@@ -3273,9 +3317,12 @@
         Promise.all([
           fetchMovesPaged(ids),
           fetchAllItems(ids, "id, name, code, unit, warehouse_id").catch(function(){ return []; }),
-          fetchPurchasePriceMap().catch(function(){ return {}; })
+          fetchPurchasePriceMap().catch(function(){ return {}; }),
+          // أسعار الحركات من دالة المدير (schema-v41) — لو الدالة وقعت الصفحة بتكمل من غير أسعار
+          fetchManagerMovementPricesMerged(ids)
         ]).then(function(rs){
           S.mmRows = rs[0] || [];
+          mergeMovementPrices(S.mmRows, rs[3] || {});
           S.mmItemById = {}; (rs[1] || []).forEach(function(it){ S.mmItemById[it.id] = it; });
           S.mmPpByName = rs[2] || {};
           S.mmLimit = 60;
@@ -4143,7 +4190,7 @@
       /* ----- keeper: my log ----- */
       function loadMyLog(){
         Promise.all([
-          sb.from("movements").select("*").eq("created_by", S.user.id).eq("warehouse_id", S.curWh).order("created_at", { ascending:false }).limit(50),
+          sb.from("movements").select(MOVEMENT_COLS).eq("created_by", S.user.id).eq("warehouse_id", S.curWh).order("created_at", { ascending:false }).limit(50),
           sb.from("requests").select("*").eq("created_by", S.user.id).eq("warehouse_id", S.curWh).order("created_at", { ascending:false }).limit(50),
           fetchAllItems([S.curWh], "id, name, code").catch(function(){ return []; })
         ]).then(function(rs){
@@ -5927,13 +5974,17 @@
         setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 800);
       }
       var MOVE_CSV_HEADERS = ["التاريخ","المخزن","كود الصنف","الصنف","نوع الحركة","الكمية","الوحدة","سعر الوحدة","رقم الإذن","الجهة / المصدر","الأمين","حالة التصحيح","ملاحظات"];
-      function moveExportRows(moves, itemById){
+      // تصدير الأمين من غير عمود سعر الوحدة خالص (schema-v41) — الأسعار للمدير بس
+      var MOVE_CSV_HEADERS_KEEPER = ["التاريخ","المخزن","كود الصنف","الصنف","نوع الحركة","الكمية","الوحدة","رقم الإذن","الجهة / المصدر","الأمين","حالة التصحيح","ملاحظات"];
+      function moveExportRows(moves, itemById, withPrice){
         return moves.map(function(m){
           var it = itemById[m.item_id];
-          return [fmtDate(m.created_at), whName(m.warehouse_id), it ? (it.code || "") : "", it ? (it.name || "") : "",
-            MOVE_LABELS[m.type] || m.type, m.quantity, it ? (it.unit || "") : "",
-            (m.unit_price != null && m.unit_price !== "") ? m.unit_price : "", m.reference_no || "", m.destination || "",
-            userName(m.created_by), m.corrected ? "تم تصحيحها" : (m.correction_of ? "حركة تصحيح" : ""), m.notes || ""];
+          var row = [fmtDate(m.created_at), whName(m.warehouse_id), it ? (it.code || "") : "", it ? (it.name || "") : "",
+            MOVE_LABELS[m.type] || m.type, m.quantity, it ? (it.unit || "") : ""];
+          if (withPrice !== false) row.push((m.unit_price != null && m.unit_price !== "") ? m.unit_price : "");
+          row.push(m.reference_no || "", m.destination || "",
+            userName(m.created_by), m.corrected ? "تم تصحيحها" : (m.correction_of ? "حركة تصحيح" : ""), m.notes || "");
+          return row;
         });
       }
       var ITEM_STATUS_TXT = { ok:"متوفر", low:"قرب يخلص", out:"نافد" };
@@ -5961,7 +6012,7 @@
       });
       $("myMovesExport").addEventListener("click", function(){
         if (!S.myMoves || !S.myMoves.length){ toast("لا توجد حركات للتصدير", "err"); return; }
-        downloadCsv("حركاتي-" + cairoTodayStr() + ".csv", MOVE_CSV_HEADERS, moveExportRows(S.myMoves, S.myItemById || {}));
+        downloadCsv("حركاتي-" + cairoTodayStr() + ".csv", MOVE_CSV_HEADERS_KEEPER, moveExportRows(S.myMoves, S.myItemById || {}, false));
         toast("تم تصدير " + S.myMoves.length + " حركة", "ok");
       });
 
@@ -6549,7 +6600,7 @@
         });
       }
       function loadTransferList(){
-        sb.from("movements").select("*").eq("warehouse_id", S.curWh)
+        sb.from("movements").select(MOVEMENT_COLS).eq("warehouse_id", S.curWh)
           .in("type", ["transfer_out","transfer_in"]).order("created_at", { ascending:false }).limit(50)
           .then(function(r){
             var moves = r.error ? [] : (r.data || []);
