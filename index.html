@@ -1389,6 +1389,9 @@
               <form id="moveForm">
                 <label class="f" style="margin-top:0">نوع الحركة — اضغط على الزرار الكبير</label>
                 <div class="big-actions" id="moveTypeSeg"></div>
+                <label class="f" for="mvCardFilter">الكارته</label>
+                <select class="inp" id="mvCardFilter"></select>
+                <p class="small muted" style="margin:.35rem 0 0">لصنف موجود اختر الكارته عادي وهتظهر أصنافها بس في قائمة الصنف — اختيار الكارته ده للتصفية بس ومش بيغيّر كود أي صنف. الكود التلقائي المقفول خاص بإضافة صنف جديد بس.</p>
                 <label class="f" for="mvItemSearch">البحث عن الصنف بالكود</label>
                 <input class="inp" id="mvItemSearch" type="search" placeholder="اكتب كود الصنف أو اسمه لتصفية القائمة…" />
                 <label class="f" for="mvItem">الصنف</label>
@@ -1776,6 +1779,7 @@
         priceTab:"workshop", wpRows:[], ppRows:[], mItems:[],
         mItemFilter:"all", mItemSort:"code", mItemLimit:60, mItemCat:"all", mItemCard:"all",
         kItemFilter:"all", kItemSort:"code", kItemLimit:60, kItemCat:"all", kItemCard:"all",
+        mvCardFilter:"all",
         mrType:"all", krType:"all",
         mmType:"all", mmRows:[], mmItemById:{}, mmPpByName:{}, mmLimit:60, mmLoaded:false,
         myMoves:[], countsBadgeN:0,
@@ -3685,34 +3689,53 @@
         fetchAllItems([S.curWh], "*").then(function(rows){
           S.keeperItems = sortItemsBy(rows, "code");
           fillCategoryControls(null, $("mvCatList"), S.keeperItems, "all");
+          S.mvCardFilter = fillCardControls($("mvCardFilter"), S.keeperItems, S.mvCardFilter);
           syncNewItemCard($("mvNewCard"), $("mvNewCode"), S.keeperItems);
           renderMoveItemOptions();
-        }).catch(function(){ S.keeperItems = []; renderMoveItemOptions(); });
+        }).catch(function(){ S.keeperItems = []; S.mvCardFilter = fillCardControls($("mvCardFilter"), S.keeperItems, "all"); renderMoveItemOptions(); });
       }
-      /* قائمة أصناف الحركة بتتفلتر بكود الصنف (أو اسمه) — كل خيار بيبدأ بالكود */
+      /* قائمة أصناف الحركة بتتفلتر بالكارته المختارة وبكود الصنف (أو اسمه) — كل خيار بيبدأ بالكود.
+         اختيار الكارته هنا اختيار عادي لتصفية الأصناف الموجودة بس: مش إلزامي ومش بيولّد أي كود.
+         الكود التلقائي المقفول خاص باختيار «+ صنف جديد…» بس (خانات mvNewCard/mvNewCode تحت) */
       function renderMoveItemOptions(){
         var q = $("mvItemSearch").value.trim().toLowerCase();
         var prev = $("mvItem").value;
+        var cardF = S.mvCardFilter || "all";
         var items = S.keeperItems.filter(function(it){
+          if (cardF === "__none__" && itemCardOf(it)) return false;
+          if (cardF !== "all" && cardF !== "__none__" && itemCardOf(it) !== cardF) return false;
           return !q || (it.name || "").toLowerCase().indexOf(q) >= 0 || normCode(it.code).indexOf(q) >= 0;
         });
         items = sortItemsBy(items, "code");
         var html = items.map(function(it){
           return '<option value="' + it.id + '">' + esc(itemLabel(it)) + ' (المتاح: ' + esc(it.quantity) + ' ' + esc(it.unit || "") + ')</option>';
         }).join("");
-        if (!items.length) html = '<option value="" disabled>لا توجد أصناف مطابقة للبحث</option>';
+        if (!items.length) html = '<option value="" disabled>' + (cardF !== "all" ? "لا توجد أصناف مطابقة في الكارته دي" : "لا توجد أصناف مطابقة للبحث") + '</option>';
         if (S.perms.add_items) html += '<option value="__new__">+ صنف جديد…</option>';
         $("mvItem").innerHTML = html;
         if (prev && $("mvItem").querySelector('option[value="' + prev + '"]')) $("mvItem").value = prev;
         var showMvNew = $("mvItem").value === "__new__";
         $("mvNewItemFields").style.display = showMvNew ? "" : "none";
-        if (showMvNew) applyCardCode($("mvNewCard"), $("mvNewCode"), S.keeperItems);
+        if (showMvNew) prepMvNewItemCard();
       }
+      /* دخول وضع «صنف جديد» من نموذج الحركة: لو الأمين كان مختار كارته في فلتر الأصناف
+         الموجودة بتتقترح له في كارته الصنف الجديد (يقدر يغيّرها عادي)، وبعدها الكود
+         التلقائي المقفول بيتحسب منها — ده المسار الوحيد اللي فيه توليد كود */
+      function prepMvNewItemCard(){
+        var cardSel = $("mvNewCard");
+        if (!cardSel.value && S.mvCardFilter && S.mvCardFilter !== "all" && S.mvCardFilter !== "__none__"){
+          var has = false;
+          cardSel.querySelectorAll("option").forEach(function(o){ if (o.value === S.mvCardFilter) has = true; });
+          if (has) cardSel.value = S.mvCardFilter;
+        }
+        applyCardCode(cardSel, $("mvNewCode"), S.keeperItems);
+      }
+      $("mvCardFilter").addEventListener("change", function(){ S.mvCardFilter = this.value; renderMoveItemOptions(); });
       $("mvItemSearch").addEventListener("input", renderMoveItemOptions);
       $("mvItem").addEventListener("change", function(){
         var showNew = this.value === "__new__";
         $("mvNewItemFields").style.display = showNew ? "" : "none";
-        if (showNew) applyCardCode($("mvNewCard"), $("mvNewCode"), S.keeperItems);
+        if (showNew) prepMvNewItemCard();
       });
       $("mvNewCard").addEventListener("change", function(){ applyCardCode($("mvNewCard"), $("mvNewCode"), S.keeperItems); });
       function previewPhoto(inputId, prevId, subId){
