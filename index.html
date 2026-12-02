@@ -1192,7 +1192,19 @@
           <h2 class="sec">الصيانة الخارجية</h2>
           <label class="f" for="mpMgrWh">المخزن</label>
           <select class="inp" id="mpMgrWh"></select>
-          <p class="muted small">الأصناف اللي برا في الورش لكل إذن: تاريخ صرفها، الإجراء اللي بيتم عليها، بقالها كام يوم برا، حالة الرجوع (برا / رجع جزئياً / رجع بالكامل) وكمية الراجع والمتبقي برا، وسعر الإجراء والمدفوع والمتبقي. اضغط على رقم الإذن للتفاصيل وإضافة دفعات.</p>
+          <p class="muted small">الأصناف اللي برا في الورش لكل إذن: تاريخ صرفها، الإجراء اللي بيتم عليها، بقالها كام يوم برا، حالة الرجوع (برا / رجع جزئياً / رجع بالكامل) وكمية الراجع والمتبقي برا، وأرقام أذون الإضافة المرتبطة، وسعر الإجراء والمدفوع والمتبقي. اضغط على رقم الإذن للتفاصيل وإضافة دفعات.</p>
+          <label class="f" for="mPermitSearch">بحث برقم إذن الصرف أو رقم إذن الإضافة</label>
+          <input class="inp" id="mPermitSearch" type="search" placeholder="اكتب رقم إذن صرف أو إذن إضافة…" />
+          <div class="row" style="margin-top:.4rem">
+            <div class="grow"><label class="f" for="mpFrom" style="margin-top:0">من تاريخ</label><input class="inp" id="mpFrom" type="date" /></div>
+            <div class="grow"><label class="f" for="mpTo" style="margin-top:0">إلى تاريخ</label><input class="inp" id="mpTo" type="date" /></div>
+          </div>
+          <div class="btnrow" style="margin-top:.6rem">
+            <button class="btn ghost sm" type="button" id="mpExportBtn">تصدير إكسيل</button>
+            <button class="btn ghost sm" type="button" id="mpWsBtn">تقرير تكلفة الورش</button>
+          </div>
+          <p class="muted small">الفترة بتتطبق على التصدير وتقرير الورش بس (حسب تاريخ إذن الصرف) — سيبها فاضية عشان الكل. الأسعار والتكاليف دي للمدير بس ومش بتظهر للأمناء.</p>
+          <div id="mpWsReport"></div>
           <div id="mpOverdue"></div>
           <div id="mPermitList"></div>
         </div>
@@ -1442,6 +1454,19 @@
               <form id="reqForm">
                 <label class="f">نوع الطلب</label>
                 <div class="seg" id="reqTypeSeg"></div>
+                <div id="rqKindWrap" style="display:none">
+                  <label class="f">الشغلانة دي إصلاح ولا تصنيع؟ (مطلوب لطلبات الصيانة)</label>
+                  <div class="seg" id="rqKindSeg">
+                    <button type="button" data-rqkind="repair">إصلاح</button>
+                    <button type="button" data-rqkind="manufacturing">تصنيع</button>
+                  </div>
+                  <p class="muted small" style="margin:.2rem 0 0">مفيش إذن صرف صيانة هيتعمل من غير طلب إصلاح/تصنيع مسجل هنا بصورته — ومدير المخازن بيوصله إشعار بالطلب فورًا.</p>
+                </div>
+                <div id="rqItemsWrap" style="display:none">
+                  <label class="f">الأصناف اللي هتتصلح / هتتصنّع (اختياري — لو كتبتها هتتملي تلقائيًا في إذن الصرف)</label>
+                  <div id="rqLines"></div>
+                  <button class="btn ghost sm" type="button" id="rqAddLine">+ إضافة صنف آخر</button>
+                </div>
                 <label class="f" for="rqTitle">عنوان الطلب</label>
                 <input class="inp" id="rqTitle" required />
                 <label class="f" for="rqDesc">التفاصيل</label>
@@ -1548,10 +1573,17 @@
               <h3 class="sub" style="margin-top:0">إذن صرف جديد</h3>
               <form id="permitForm">
                 <div class="small muted">المخزن: <b id="mpWhName" style="color:var(--ink)"></b> <span>(غيّره من اختيار المخزن بالأعلى)</span></div>
-                <label class="f" for="mpPermitNo">رقم الإذن (السيريال)</label>
+                <label class="f" for="mpRequest">طلب الإصلاح / التصنيع المرتبط (مطلوب)</label>
+                <select class="inp" id="mpRequest"></select>
+                <p class="muted small" style="margin:.25rem 0 0">مفيش إذن صرف صيانة من غير طلب إصلاح أو تصنيع مسجل الأول بصورته. لو الطلب مش موجود في القائمة، اعمله من شاشة «طلب جديد» وبعدين ارجع هنا — وأصناف الطلب هتتملي تلقائيًا تحت.</p>
+                <label class="f" for="mpPermitNo">رقم إذن الصرف (السيريال)</label>
                 <input class="inp" id="mpPermitNo" required placeholder="مثال: 125" />
+                <div class="small muted" id="mpNoHint" style="margin-top:.25rem"></div>
                 <label class="f" for="mpPermitDate">تاريخ الإذن</label>
                 <input class="inp" id="mpPermitDate" type="date" required />
+                <label class="f" for="mpExpected">تاريخ الرجوع المتوقع من الورشة (اختياري)</label>
+                <input class="inp" id="mpExpected" type="date" />
+                <p class="muted small" style="margin:.25rem 0 0">لو التاريخ ده عدى والأصناف لسه برا، الإذن هيتعلّم «متأخر» وهيوصل تنبيه بيه — ولو سيبته فاضي هتتطبق قاعدة الـ30 يوم.</p>
                 <label class="f" for="mpDestination">الجهة المصروفة لها</label>
                 <input class="inp" id="mpDestination" required placeholder="اسم الورشة أو الشركة أو الجهة" />
                 <label class="f" for="mpProcedure">الإجراء المطلوب في الورشة (اختياري)</label>
@@ -1575,9 +1607,46 @@
             </div>
             <div class="empty" id="mpNoPerm" style="display:none">تسجيل أذون الصرف محتاج صلاحية «صرف صيانة خارجية» — تواصل مع مدير المخازن. تقدر تشوف الأذون المسجلة تحت.</div>
 
+            <div class="card" id="mretCard">
+              <h3 class="sub" style="margin-top:0">إذن إضافة جديد — رجوع من الورشة</h3>
+              <p class="muted small" style="margin-top:-.3rem">الإضافة مستقلة تمامًا عن الصرف زي قطع الغيار: اكتب رقم إذن الصرف، هتظهر لك أصنافه اللي لسه برا، اختر اللي راجع منها واكتب رقم إذن الإضافة وصوّره.</p>
+              <form id="mretForm">
+                <label class="f" for="mretPermitNo">رقم إذن الصرف</label>
+                <div class="row">
+                  <input class="inp grow" id="mretPermitNo" placeholder="اكتب رقم إذن الصرف اللي الأصناف خرجت بيه" />
+                  <button class="btn sm" type="button" id="mretFindBtn" style="flex:none">عرض أصناف الإذن</button>
+                </div>
+                <div id="mretInfo" style="margin-top:.5rem"></div>
+                <div id="mretBody" style="display:none">
+                  <label class="f">الأصناف الراجعة — اللي مش راجع دلوقتي اكتب قدامه 0 (مينفعش يرجع صنف مكنش في إذن الصرف)</label>
+                  <div id="mretLines"></div>
+                  <label class="f" for="mretNo">رقم إذن الإضافة (مطلوب)</label>
+                  <input class="inp" id="mretNo" placeholder="رقم إذن الإضافة الورقي اللي رجعت بيه الأصناف" />
+                  <label class="f" for="mretDate">تاريخ الرجوع</label>
+                  <input class="inp" id="mretDate" type="date" />
+                  <label class="f">صورة إذن الإضافة (مطلوبة)</label>
+                  <label class="photo-btn" for="mretPhoto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <span><span class="photo-btn-main">تصوير إذن الإضافة</span><span class="photo-btn-sub" id="mretPhotoSub">اضغط لفتح الكاميرا وتصوير إذن الإضافة الورقي</span></span>
+                  </label>
+                  <input class="photo-file" id="mretPhoto" type="file" accept="image/*" capture="environment" />
+                  <div class="photo-prev" id="mretPhotoPrev"></div>
+                  <label class="f" for="mretNotes">ملاحظات (اختياري)</label>
+                  <input class="inp" id="mretNotes" placeholder="أي تفاصيل عن حالة الأصناف الراجعة" />
+                  <div class="err-text" id="mretErr"></div>
+                  <div style="height:.7rem"></div>
+                  <button class="btn green" type="submit" id="mretSubmit">تسجيل إذن الإضافة</button>
+                  <p class="small muted" style="margin:.6rem 0 0">إضافة الصيانة الخارجية منفصلة تمامًا عن رصيد المخزن — تسجيل الرجوع مش بيغيّر رصيد أصناف المخزن ولا بيخصم منه.</p>
+                </div>
+              </form>
+            </div>
+
             <div id="mpListWrap">
             <h3 class="sub">أذون الصرف</h3>
-            <p class="muted small" style="margin-top:-.3rem">اضغط على رقم الإذن لعرض صورته وأصنافه وحالة رجوعها — ومن نفس الشاشة تقدر تسجّل رجوع الأصناف من الورشة (إضافة صيانة خارجية) لما ترجع، كليًا أو على دفعات.</p>
+            <p class="muted small" style="margin-top:-.3rem">اضغط على رقم الإذن لعرض صورته وأصنافه وحالة رجوعها وأرقام أذون الإضافة المرتبطة بيه — ومن نفس الشاشة تقدر تسجّل رجوع الأصناف من الورشة (إضافة صيانة خارجية) لما ترجع، كليًا أو على دفعات.</p>
+            <label class="f" for="kPermitSearch">بحث برقم إذن الصرف أو رقم إذن الإضافة</label>
+            <input class="inp" id="kPermitSearch" type="search" placeholder="اكتب رقم إذن صرف أو إذن إضافة…" />
+            <div style="height:.5rem"></div>
             <div id="kPermitList"></div>
             </div>
           </div>
@@ -1645,13 +1714,13 @@
           <h3 class="sub">تسجيل رجوع جديد — إضافة صيانة خارجية</h3>
           <button class="btn green" type="button" id="pmRetOpenBtn">+ تسجيل رجوع — إضافة من الورشة</button>
           <form id="pmRetForm" style="display:none">
-            <label class="f" for="pmRetNo">رقم إذن الرجوع / الإضافة (اختياري)</label>
-            <input class="inp" id="pmRetNo" placeholder="رقم إذن الإضافة اللي رجعت بيه الأصناف — لو موجود" />
+            <label class="f" for="pmRetNo">رقم إذن الرجوع / الإضافة (مطلوب)</label>
+            <input class="inp" id="pmRetNo" placeholder="رقم إذن الإضافة الورقي اللي رجعت بيه الأصناف" />
             <label class="f" for="pmRetDate">تاريخ الرجوع</label>
             <input class="inp" id="pmRetDate" type="date" />
             <label class="f">كميات الرجوع لكل صنف — اللي مش راجع دلوقتي اكتب قدامه 0</label>
             <div id="pmRetLines"></div>
-            <label class="f">صورة إذن الرجوع</label>
+            <label class="f">صورة إذن الرجوع (مطلوبة)</label>
             <label class="photo-btn" for="pmRetPhoto">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
               <span><span class="photo-btn-main">تصوير إذن الرجوع</span><span class="photo-btn-sub" id="pmRetPhotoSub">اضغط لفتح الكاميرا وتصوير إذن الإضافة/الرجوع الورقي</span></span>
@@ -1673,6 +1742,7 @@
           <input class="inp" id="pmProcedure" placeholder="مثال: تغيير موتور، لحام، خراطة…" />
           <label class="f" for="pmPrice">سعر الإجراء (جنيه)</label>
           <input class="inp" id="pmPrice" type="number" min="0" step="0.01" placeholder="لم يحدد السعر بعد" />
+          <div id="pmPriceSuggest" style="margin-top:.5rem"></div>
           <div style="height:.7rem"></div>
           <button class="btn sm" type="button" id="pmSaveFin">حفظ الإجراء والسعر</button>
           <h3 class="sub">الدفعات المدفوعة للورشة</h3>
@@ -1756,6 +1826,7 @@
       function permDefault(key){ return DEFAULT_KEEPER_PERMS.indexOf(key) >= 0; }
       var MOVE_LABELS = { parts_issue:"صرف قطع غيار", parts_add:"إضافة قطع غيار", maint_issue:"صرف صيانة خارجية", maint_add:"إضافة صيانة خارجية", transfer_out:"تحويل صادر لمخزن آخر", transfer_in:"تحويل وارد من مخزن آخر", count_add:"تسوية جرد — إضافة", count_issue:"تسوية جرد — خصم" };
       var REQ_LABELS = { purchase:"طلب شراء قطع غيار", repair:"طلب إصلاح صيانة خارجية" };
+      var REPAIR_KIND_TXT = { repair:"إصلاح", manufacturing:"تصنيع" };
       var AUDIT_ACTIONS = {
         insert_item:"إضافة صنف", update_item:"تعديل صنف", delete_item:"حذف صنف",
         insert_movement:"تسجيل حركة", insert_request:"تقديم طلب", update_request:"تحديث طلب",
@@ -2184,6 +2255,16 @@
         if (m.indexOf("no return items") >= 0) return "اكتب كمية راجعة لصنف واحد على الأقل";
         if (m.indexOf("invalid quantity") >= 0) return "راجع الكميات — لازم تكون أرقامًا صحيحة أكبر من صفر";
         if (m.indexOf("permit not found") >= 0) return "إذن الصرف غير موجود";
+        if (m.indexOf("manager cannot create maintenance") >= 0) return "مدير المخازن بيراجع أذون الصيانة بس — تسجيل إذن الصرف أو الإضافة شغل أمين المخزن";
+        if (m.indexOf("permit photo required") >= 0) return "صوّر الإذن أولًا — صورة الإذن مطلوبة";
+        if (m.indexOf("permit number required") >= 0) return "اكتب رقم إذن الصرف — مطلوب";
+        if (m.indexOf("return number already used") >= 0) return "رقم إذن الإضافة ده مستخدم قبل كده في المخزن ده — اكتب رقم إذن إضافة جديد";
+        if (m.indexOf("return number required") >= 0) return "اكتب رقم إذن الإضافة — بقى مطلوب لكل رجوع";
+        if (m.indexOf("return photo required") >= 0) return "صوّر إذن الإضافة أولًا — صورة الإذن مطلوبة لكل رجوع";
+        if (m.indexOf("request is not a repair request") >= 0) return "الطلب المختار مش طلب إصلاح/تصنيع — اختر طلب إصلاح أو تصنيع";
+        if (m.indexOf("request warehouse mismatch") >= 0) return "الطلب المختار مش بتاع المخزن الحالي — اختر طلبًا من نفس المخزن";
+        if (m.indexOf("requests_repair_requires_photo_kind") >= 0) return "طلب الإصلاح/التصنيع لازم يكون بصورة الورقة الموقعة ولازم تختار النوع: إصلاح ولا تصنيع";
+        if ((m.indexOf("create_maintenance_permit") >= 0 || m.indexOf("create_maintenance_return") >= 0) && (m.indexOf("does not exist") >= 0 || m.indexOf("schema cache") >= 0 || m.indexOf("Could not find") >= 0)) return "تحديث الصيانة الخارجية الجديد لسه مش مفعّل في قاعدة البيانات — فعّله (schema-v31) وحاول تاني";
         if (m.indexOf("count already open") >= 0) return "فيه جرد مفتوح للمخزن ده لسه مخلصش — كمّله وارفعه للمدير الأول";
         if (m.indexOf("count not found") >= 0) return "الجرد ده غير موجود";
         if (m.indexOf("count not open") >= 0) return "الجرد ده مش مفتوح للعدّ — اترفع أو اتقفل خلاص";
@@ -2675,10 +2756,16 @@
         return html;
       }
       function reqRowHtml(rq, wh, who){
+        var kindBadge = (rq.type === "repair" && rq.repair_kind) ? ' <span class="badge mgr">' + esc(REPAIR_KIND_TXT[rq.repair_kind] || rq.repair_kind) + '</span>' : '';
+        var itemsLine = "";
+        if (rq.type === "repair" && Array.isArray(rq.items) && rq.items.length){
+          itemsLine = '<div class="dt">الأصناف: ' + rq.items.map(function(it){ return esc(it.item_name || "") + " × " + esc(it.quantity != null ? it.quantity : ""); }).join("، ") + '</div>';
+        }
         var html = '<div class="lrow">' +
           (rq.photo_url ? '<img class="thumb" data-photo="' + esc(rq.photo_url) + '" alt="صورة الورقة الموقعة" />' : '') +
-          '<div class="grow"><div class="nm">' + esc(rq.title) + '</div>' +
+          '<div class="grow"><div class="nm">' + esc(rq.title) + kindBadge + '</div>' +
           '<div class="dt">' + esc(REQ_LABELS[rq.type] || rq.type) + (wh ? ' • ' + esc(wh) : '') + (who ? ' • ' + esc(who) : '') + '</div>' +
+          itemsLine +
           '<div class="dt">' + fmtDate(rq.created_at) + (rq.description ? ' • ' + esc(rq.description) : '') + '</div></div>' +
           '<span class="badge ' + (rq.status === "done" ? "ok" : "wait") + '">' + (rq.status === "done" ? "تم" : "قيد التنفيذ") + '</span></div>';
         return html;
@@ -3885,26 +3972,85 @@
         seg.querySelectorAll("[data-rtype]").forEach(function(b){
           b.addEventListener("click", function(){ S.reqType = b.getAttribute("data-rtype"); prepareReqForm(); });
         });
+        // طلبات الصيانة: اختيار «إصلاح / تصنيع» + أصناف اختيارية بتتملي تلقائيًا في إذن الصرف
+        var isRepair = S.reqType === "repair";
+        $("rqKindWrap").style.display = isRepair ? "" : "none";
+        $("rqItemsWrap").style.display = isRepair ? "" : "none";
+        if (isRepair){
+          if (!S.rqKind) S.rqKind = "repair";
+          $("rqKindSeg").querySelectorAll("[data-rqkind]").forEach(function(b){
+            b.classList.toggle("on", b.getAttribute("data-rqkind") === S.rqKind);
+          });
+          if (!$("rqLines").querySelector(".pline")) addReqLine();
+        }
       }
+      $("rqKindSeg").querySelectorAll("[data-rqkind]").forEach(function(b){
+        b.addEventListener("click", function(){
+          S.rqKind = b.getAttribute("data-rqkind");
+          $("rqKindSeg").querySelectorAll("[data-rqkind]").forEach(function(x){ x.classList.toggle("on", x === b); });
+        });
+      });
+      function addReqLine(){
+        var wrap = $("rqLines");
+        var div = document.createElement("div");
+        div.className = "pline";
+        div.innerHTML = '<div class="pitem"><label class="f" style="margin-top:0">اسم الصنف</label><input class="inp rq-item-name" placeholder="اكتب اسم الصنف" /></div>' +
+          '<div class="pqty"><label class="f" style="margin-top:0">الكمية</label><input class="inp rq-qty" type="number" min="1" step="1" value="1" /></div>' +
+          '<button type="button" class="prm" title="حذف الصنف" aria-label="حذف الصنف">×</button>';
+        div.querySelector(".prm").addEventListener("click", function(){
+          if (wrap.querySelectorAll(".pline").length <= 1){ div.querySelector(".rq-item-name").value = ""; div.querySelector(".rq-qty").value = 1; return; }
+          div.remove();
+        });
+        wrap.appendChild(div);
+      }
+      $("rqAddLine").addEventListener("click", addReqLine);
       $("reqForm").addEventListener("submit", function(e){
         e.preventDefault();
         if (!S.reqType){ toast("اختر نوع الطلب", "err"); return; }
         var photoFile = $("rqPhoto").files[0];
         if (!photoFile){ toast("صوّر الورقة الموقعة أولًا — الصورة مطلوبة", "err"); return; }
+        var isRepair = S.reqType === "repair";
+        if (isRepair && !S.rqKind){ toast("اختر: الشغلانة دي إصلاح ولا تصنيع؟", "err"); return; }
+        // أصناف طلب الصيانة (اختيارية): سطر مكتوب فيه اسم لازم يكون بكمية صحيحة
+        var reqItems = null;
+        if (isRepair){
+          var items = [], badLine = false;
+          $("rqLines").querySelectorAll(".pline").forEach(function(row){
+            var nm = row.querySelector(".rq-item-name").value.trim();
+            var q = parseInt(row.querySelector(".rq-qty").value, 10);
+            if (!nm && (!q || q === 1)) return; // سطر فاضي تمامًا — تجاهله
+            if (!nm || !q || q <= 0) badLine = true;
+            else items.push({ item_name: nm, quantity: q });
+          });
+          if (badLine){ toast("راجع أصناف الطلب — كل صنف مكتوب لازم يكون له اسم وكمية صحيحة", "err"); return; }
+          if (items.length) reqItems = items;
+        }
         var btn = $("rqSubmit");
         btn.disabled = true; btn.textContent = "جارٍ رفع الصورة وإرسال الطلب…";
         uploadPhoto(S.curWh, photoFile).then(function(path){
-          return sb.from("requests").insert({
+          var payload = {
             warehouse_id: S.curWh, type: S.reqType,
             title: $("rqTitle").value.trim(),
             description: $("rqDesc").value.trim() || null,
             photo_url: path, created_by: S.user.id, status: "submitted"
+          };
+          if (isRepair){ payload.repair_kind = S.rqKind; payload.items = reqItems; }
+          return sb.from("requests").insert(payload).then(function(r){
+            if (!r.error) return r;
+            // لو أعمدة الإصلاح/التصنيع لسه مش مفعّلة في قاعدة البيانات (schema-v31) الطلب يتبعت من غيرها بدل ما يضيع
+            var m = String(r.error.message || "");
+            if (isRepair && (m.indexOf("repair_kind") >= 0 || m.indexOf("items") >= 0)){
+              delete payload.repair_kind; delete payload.items;
+              return sb.from("requests").insert(payload);
+            }
+            return r;
           });
         }).then(function(r){
           btn.disabled = false; btn.textContent = "إرسال الطلب";
           if (r.error){ toast(friendlyErr(r.error), "err"); return; }
-          e.target.reset(); $("rqPhotoPrev").innerHTML = "";
-          toast("تم إرسال الطلب بنجاح", "ok");
+          e.target.reset(); $("rqPhotoPrev").innerHTML = ""; $("rqLines").innerHTML = "";
+          toast(isRepair ? "تم إرسال طلب " + (S.rqKind === "manufacturing" ? "التصنيع" : "الإصلاح") + " بنجاح — وصل مدير المخازن إشعار بيه" : "تم إرسال الطلب بنجاح", "ok");
+          if (isRepair) prepareReqForm();
         }).catch(function(err){
           btn.disabled = false; btn.textContent = "إرسال الطلب";
           toast(friendlyErr(err), "err");
@@ -3981,10 +4127,25 @@
         if (returned >= issued) return "full";
         return "partial";
       }
+      /* التأخير: لو فيه تاريخ رجوع متوقع وعدى والأصناف لسه برا يبقى متأخر — ولو مفيش تاريخ متوقع ترجع قاعدة الـ30 يوم */
+      function permitExpectedPassed(p){
+        if (!p || !p.expected_return_date) return false;
+        return String(p.expected_return_date).slice(0,10) < cairoTodayStr();
+      }
+      function isPermitOverdue(p, st){
+        if (st && st.status === "full") return false;
+        if (permitExpectedPassed(p)) return true;
+        if (p && p.expected_return_date) return false;
+        return daysOut(p ? p.permit_date : null) >= 30;
+      }
+      function permitOverdueText(p){
+        if (permitExpectedPassed(p)) return "تنبيه: عدى تاريخ الرجوع المتوقع (" + fmtPermitDate(p.expected_return_date) + ") ولسه فيه أصناف برا في الورشة";
+        return "تنبيه: الأصناف دي برا في الورشة من أكثر من 30 يوم — بيتبعت تنبيه يومي لمدير المخازن لحد ما ترجع";
+      }
       function permitBadgeClass(p, status){
         if (status === "full") return "ok";
         if (status === "partial") return "mgr";
-        return daysOut(p.permit_date) >= 30 ? "off" : "wait";
+        return isPermitOverdue(p, { status: status }) ? "off" : "wait";
       }
       function permitDaysText(p, st){
         if (!st) return "برا من " + daysOut(p.permit_date) + " يوم";
@@ -4013,7 +4174,7 @@
       function summarizePermitReturns(lines, returnsRows, returnItems){
         var returnedByItem = {};
         (returnItems || []).forEach(function(ri){ returnedByItem[ri.permit_item_id] = (returnedByItem[ri.permit_item_id] || 0) + (Number(ri.quantity) || 0); });
-        var issuedByPermit = {}, returnedByPermit = {}, lastByPermit = {};
+        var issuedByPermit = {}, returnedByPermit = {}, lastByPermit = {}, nosByPermit = {};
         (lines || []).forEach(function(l){
           issuedByPermit[l.permit_id] = (issuedByPermit[l.permit_id] || 0) + (Number(l.quantity) || 0);
           returnedByPermit[l.permit_id] = (returnedByPermit[l.permit_id] || 0) + (returnedByItem[l.id] || 0);
@@ -4022,11 +4183,12 @@
           var d = String(r.return_date || "").slice(0,10);
           if (d && (!lastByPermit[r.permit_id] || d > lastByPermit[r.permit_id])) lastByPermit[r.permit_id] = d;
           if (!(r.permit_id in issuedByPermit)) issuedByPermit[r.permit_id] = 0;
+          if (r.return_no) (nosByPermit[r.permit_id] = nosByPermit[r.permit_id] || []).push(r.return_no);
         });
         var byPermit = {};
         Object.keys(issuedByPermit).forEach(function(pid){
           var iss = issuedByPermit[pid] || 0, ret = returnedByPermit[pid] || 0;
-          byPermit[pid] = { issued: iss, returned: ret, remaining: Math.max(0, iss - ret), status: permitStatusOf(iss, ret), lastDate: lastByPermit[pid] || null };
+          byPermit[pid] = { issued: iss, returned: ret, remaining: Math.max(0, iss - ret), status: permitStatusOf(iss, ret), lastDate: lastByPermit[pid] || null, returnNos: nosByPermit[pid] || [] };
         });
         return { byPermit: byPermit, returnedByItem: returnedByItem };
       }
@@ -4035,11 +4197,17 @@
         if (st && st.issued > 0){
           retLine = '<div class="dt">الرجوع: راجع ' + st.returned + ' من ' + st.issued + ' • لسه برا: ' + st.remaining + ' • ' + esc(permitDaysText(p, st)) + '</div>';
         }
-        if (st && st.status !== "full" && daysOut(p.permit_date) >= 30){
-          retLine += '<div class="overdue-note">تنبيه: الأصناف دي برا في الورشة من أكثر من 30 يوم — بيتبعت تنبيه يومي لمدير المخازن لحد ما ترجع</div>';
+        if (st && st.returnNos && st.returnNos.length){
+          retLine += '<div class="dt">أذون الإضافة المرتبطة: ' + st.returnNos.map(function(n){ return esc(n); }).join("، ") + '</div>';
+        }
+        if (p.expected_return_date){
+          retLine += '<div class="dt">الرجوع المتوقع: ' + esc(fmtPermitDate(p.expected_return_date)) + '</div>';
+        }
+        if (isPermitOverdue(p, st)){
+          retLine += '<div class="overdue-note">' + esc(permitOverdueText(p)) + '</div>';
         }
         return '<div class="lrow"><div class="grow">' +
-          '<div class="nm">إذن رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button>' + permitStatusBadgeHtml(p, st) + '</div>' +
+          '<div class="nm">إذن صرف رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button>' + permitStatusBadgeHtml(p, st) + '</div>' +
           '<div class="dt">التاريخ: ' + esc(fmtPermitDate(p.permit_date)) + ' • الجهة: ' + esc(p.destination || "") + '</div>' +
           '<div class="dt">' + esc(whName(p.warehouse_id)) + ' • عدد الأصناف: ' + esc(itemCount != null ? itemCount : "—") + ' • بواسطة: ' + esc(userName(p.created_by)) + '</div>' +
           retLine +
@@ -4091,6 +4259,7 @@
         $("pmPhoto").style.display = "none"; $("pmPhoto").removeAttribute("src");
         $("pmNoPhoto").style.display = "none";
         $("pmFinance").style.display = "none";
+        $("pmPriceSuggest").innerHTML = "";
         $("permitModal").classList.add("on");
         sb.from("maintenance_permits").select("*").eq("id", permitId).single().then(function(r){
           if (r.error){ $("pmTitle").textContent = "تعذر تحميل الإذن"; $("pmItems").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; $("pmReturns").innerHTML = ""; return; }
@@ -4113,14 +4282,29 @@
             var st = sum.byPermit[permitId] || { issued: 0, returned: 0, remaining: 0, status: "out", lastDate: null };
             S.pmItems = lines; S.pmStatus = st; S.pmReturnedBy = sum.returnedByItem;
             $("pmMeta").innerHTML =
-              '<div><b>رقم الإذن:</b> ' + esc(p.permit_no) + '</div>' +
+              '<div><b>رقم إذن الصرف:</b> ' + esc(p.permit_no) + '</div>' +
               '<div><b>تاريخ الإذن:</b> ' + esc(fmtPermitDate(p.permit_date)) + '</div>' +
               '<div><b>الجهة المصروفة لها:</b> ' + esc(p.destination || "") + '</div>' +
               '<div><b>المخزن:</b> ' + esc(whName(p.warehouse_id)) + '</div>' +
+              '<div id="pmReqLine"><b>طلب الإصلاح/التصنيع المرتبط:</b> ' + (p.request_id ? 'جارٍ التحميل…' : 'بدون طلب مرتبط (إذن قديم)') + '</div>' +
               (p.procedure ? '<div><b>الإجراء في الورشة:</b> ' + esc(p.procedure) + '</div>' : '') +
+              (p.expected_return_date ? '<div><b>تاريخ الرجوع المتوقع:</b> ' + esc(fmtPermitDate(p.expected_return_date)) + (permitExpectedPassed(p) && st.status !== "full" ? ' <span class="badge off">عدى ولسه برا</span>' : '') + '</div>' : '') +
               '<div><b>حالة الإذن:</b> <span class="badge ' + permitBadgeClass(p, st.status) + '">' + esc(PERMIT_STATUS_TXT[st.status]) + '</span> ' + esc(permitDaysText(p, st)) + '</div>' +
               (st.issued > 0 ? '<div><b>الرجوع:</b> راجع ' + st.returned + ' من ' + st.issued + ' — لسه برا: ' + st.remaining + '</div>' : '') +
+              (st.returnNos && st.returnNos.length ? '<div><b>أذون الإضافة المرتبطة:</b> ' + st.returnNos.map(function(n){ return esc(n); }).join("، ") + '</div>' : '') +
               '<div><b>سجّله:</b> ' + esc(userName(p.created_by)) + ' • ' + fmtDate(p.created_at) + '</div>';
+            if (p.request_id){
+              sb.from("requests").select("*").eq("id", p.request_id).single().then(function(rr){
+                var el = $("pmReqLine");
+                if (!el) return;
+                if (rr.error || !rr.data){ el.innerHTML = '<b>طلب الإصلاح/التصنيع المرتبط:</b> تعذر تحميل بيانات الطلب'; return; }
+                var rq = rr.data;
+                el.innerHTML = '<b>طلب ' + esc(rq.repair_kind ? (REPAIR_KIND_TXT[rq.repair_kind] || "") : "إصلاح") + ' مرتبط:</b> ' + esc(rq.title || "") +
+                  (rq.photo_url ? ' <img class="thumb" data-photo="' + esc(rq.photo_url) + '" alt="صورة طلب الإصلاح" style="vertical-align:middle" />' : '') +
+                  '<div class="dt">سجّله: ' + esc(userName(rq.created_by)) + ' • ' + fmtDate(rq.created_at) + '</div>';
+                hydrateThumbs(el);
+              }).catch(function(){});
+            }
             $("pmItems").innerHTML = lines.length ? lines.map(function(l){
               var ret = sum.returnedByItem[l.id] || 0;
               var rem = Math.max(0, (Number(l.quantity) || 0) - ret);
@@ -4130,6 +4314,7 @@
             }).join("") : '<div class="empty">لا توجد أصناف مسجلة في هذا الإذن</div>';
             renderPermitReturns(rets, retItems, lines);
             setupPermitReturnForm(p, lines, sum.returnedByItem, st);
+            if (isMgr) loadPriceSuggestion(p);
           });
           if (isMgr){
             $("pmFinance").style.display = "";
@@ -4197,7 +4382,7 @@
       function returnErrText(err){
         var m = (err && err.message) ? err.message : String(err || "");
         if ((err && err.code === "PGRST202") || m.indexOf("create_maintenance_return") >= 0 || m.indexOf("does not exist") >= 0 || m.indexOf("Could not find") >= 0)
-          return "خاصية رجوع/إضافة الصيانة لسه مش مفعّلة في قاعدة البيانات — فعّلها (schema-v23) وحاول تاني";
+          return "خاصية رجوع/إضافة الصيانة لسه مش مفعّلة في قاعدة البيانات — فعّلها (schema-v31) وحاول تاني";
         if (m.indexOf("not allowed") >= 0) return "ليس لديك صلاحية تسجيل رجوع لهذا الإذن";
         return friendlyErr(err);
       }
@@ -4208,6 +4393,8 @@
         var permit = S.curPermit;
         if (!permit){ showErr("الإذن لسه بيتحمّل — استنى لحظة وحاول تاني"); return; }
         if (!S.perms.maint_issue){ showErr("ليس لديك صلاحية تسجيل رجوع صيانة خارجية"); return; }
+        if (!$("pmRetNo").value.trim()){ showErr("اكتب رقم إذن الإضافة — بقى مطلوب لكل رجوع"); return; }
+        if (!$("pmRetPhoto").files[0]){ showErr("صوّر إذن الإضافة أولًا — صورة الإذن مطلوبة لكل رجوع"); return; }
         var retDate = $("pmRetDate").value || cairoTodayStr();
         var lines = [], bad = false, over = false;
         $("pmRetLines").querySelectorAll(".pm-ret-qty").forEach(function(inp){
@@ -4223,7 +4410,7 @@
         var btn = $("pmRetSubmit");
         btn.disabled = true; btn.textContent = "جارٍ تسجيل الرجوع…";
         var photoFile = $("pmRetPhoto").files[0];
-        var photoPromise = photoFile ? uploadPermitPhoto(permit.warehouse_id, photoFile) : Promise.resolve(null);
+        var photoPromise = uploadPermitPhoto(permit.warehouse_id, photoFile);
         photoPromise.then(function(path){
           return sb.rpc("create_maintenance_return", {
             p_permit_id: permit.id,
@@ -4245,6 +4432,57 @@
         });
       });
 
+      /* ----- تسعير تلقائي مقترح للمدير: لو نفس الورشة اتعمل لها إصلاح/تصنيع قبل كده لنفس الإجراء
+         أو أصناف شبه اللي في الإذن ده واتسعّر، السعر القديم بيتحط في الخانة تلقائيًا والمدير يراجعه ويحفظه ----- */
+      function loadPriceSuggestion(p){
+        var box = $("pmPriceSuggest");
+        if (!box) return;
+        box.innerHTML = "";
+        var myNames = {};
+        (S.pmItems || []).forEach(function(l){ var n = String(l.item_name || "").trim(); if (n) myNames[n] = true; });
+        var myProc = String(p.procedure || "").trim();
+        Promise.all([
+          sb.from("workshop_prices").select("*").eq("workshop_name", p.destination || "").then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; }),
+          sb.from("maintenance_permits").select("*").eq("destination", p.destination || "").not("procedure_price", "is", null).neq("id", p.id)
+            .order("created_at", { ascending:false }).limit(60).then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
+        ]).then(function(rs){
+          if (!S.curPermit || S.curPermit.id !== p.id) return; // الإذن اتغيّر أثناء التحميل
+          var candidates = [];
+          (rs[0] || []).forEach(function(w){
+            var score = 1 + (myProc && String(w.procedure || "").trim() === myProc ? 4 : 0);
+            candidates.push({ price: w.price, score: score, label: "سعر ورشة مسجل للإجراء «" + (w.procedure || "") + "»" });
+          });
+          var past = rs[1] || [];
+          function finish(){
+            if (!candidates.length){
+              box.innerHTML = '<div class="small muted">لا توجد إصلاحات سابقة مسعّرة لنفس الورشة والأصناف دي — حدّد السعر يدويًا وهيتستخدم كمرجع للمرات الجاية.</div>';
+              return;
+            }
+            candidates.sort(function(a, b){ return b.score - a.score; });
+            var best = candidates[0];
+            var priceEmpty = !$("pmPrice").value.trim();
+            if (priceEmpty) $("pmPrice").value = best.price;
+            box.innerHTML = '<div class="fin-row"><span>سعر مقترح من شغل سابق لنفس الورشة</span><b>' + fmtMoney(best.price) + '</b></div>' +
+              '<div class="small muted">' + esc(best.label) + (priceEmpty ? ' — اتحط في خانة السعر تلقائيًا، راجعه واضغط «حفظ الإجراء والسعر»' : '') + '</div>' +
+              '<div style="margin-top:.4rem"><button class="btn ghost sm" type="button" id="pmUseSuggest">استخدام السعر المقترح</button></div>';
+            var ub = $("pmUseSuggest");
+            if (ub) ub.addEventListener("click", function(){ $("pmPrice").value = best.price; toast("اتحط السعر المقترح — اضغط «حفظ الإجراء والسعر» للتثبيت", "ok"); });
+          }
+          if (!past.length){ finish(); return; }
+          var pids = past.map(function(x){ return x.id; });
+          sb.from("permit_items").select("permit_id, item_name").in("permit_id", pids).then(function(r2){
+            var namesBy = {};
+            (r2.error ? [] : (r2.data || [])).forEach(function(l){ (namesBy[l.permit_id] = namesBy[l.permit_id] || []).push(String(l.item_name || "").trim()); });
+            past.forEach(function(pp){
+              var overlap = (namesBy[pp.id] || []).filter(function(n){ return myNames[n]; }).length;
+              var score = overlap * 2 + (myProc && String(pp.procedure || "").trim() === myProc ? 4 : 0);
+              if (score <= 0) return;
+              candidates.push({ price: pp.procedure_price, score: score, label: "إذن صرف سابق رقم " + (pp.permit_no || "") + " — " + fmtPermitDate(pp.permit_date) + (pp.procedure ? " — الإجراء: " + pp.procedure : "") });
+            });
+            finish();
+          }).catch(function(){ finish(); });
+        }).catch(function(){});
+      }
       /* ----- manager: permit finance (procedure, price, payments) ----- */
       function finSummaryHtml(price, paid){
         if (price == null || price === "") return '<div class="fin-row"><span>سعر الإجراء</span><b>لم يحدد السعر</b></div>';
@@ -4308,18 +4546,25 @@
       /* ----- manager: external maintenance tracking per warehouse ----- */
       function mgrPermitRowHtml(p, lines, paid, st){
         var d = daysOut(p.permit_date);
+        var overdue = isPermitOverdue(p, st);
         var itemsTxt = lines.length ? lines.map(function(l){ return esc(l.item_name || "") + " × " + esc(l.quantity); }).join("، ") : "—";
         var statusBadge;
         if (st && st.status === "full"){
           statusBadge = '<span class="badge ok">رجع بالكامل</span> <span class="badge ok">' + esc(permitDaysText(p, st)) + '</span>';
         } else if (st && st.status === "partial"){
-          statusBadge = '<span class="badge mgr">رجع جزئياً</span> <span class="badge ' + (d >= 30 ? "off" : "wait") + '">برا من ' + d + ' يوم</span>';
+          statusBadge = '<span class="badge mgr">رجع جزئياً</span> <span class="badge ' + (overdue ? "off" : "wait") + '">برا من ' + d + ' يوم</span>';
         } else {
-          statusBadge = '<span class="badge ' + (d >= 30 ? "off" : "wait") + '">برا من ' + d + ' يوم</span>';
+          statusBadge = '<span class="badge ' + (overdue ? "off" : "wait") + '">برا من ' + d + ' يوم</span>';
         }
         var retLine = "";
         if (st && st.issued > 0){
           retLine = '<div class="dt">الرجوع: المصروف ' + st.issued + ' • الراجع ' + st.returned + ' • لسه برا: ' + st.remaining + (st.status === "full" && st.lastDate ? ' • تاريخ آخر رجوع: ' + esc(fmtPermitDate(st.lastDate)) : '') + '</div>';
+        }
+        if (st && st.returnNos && st.returnNos.length){
+          retLine += '<div class="dt">أذون الإضافة المرتبطة: ' + st.returnNos.map(function(n){ return esc(n); }).join("، ") + '</div>';
+        }
+        if (p.expected_return_date){
+          retLine += '<div class="dt">الرجوع المتوقع: ' + esc(fmtPermitDate(p.expected_return_date)) + '</div>';
         }
         var fin;
         if (p.procedure_price == null) fin = '<div class="dt">سعر الإجراء: <b>لم يحدد السعر</b> — اضغط على الإذن لإدخاله</div>';
@@ -4329,13 +4574,13 @@
             (rem > 0 ? '<span class="owe">' + fmtMoney(rem) + '</span>' : '<span class="paid-ok">خالص</span>') + '</div>';
         }
         return '<div class="lrow"><div class="grow">' +
-          '<div class="nm">إذن رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button> ' +
+          '<div class="nm">إذن صرف رقم: <button type="button" class="permit-link" data-permit="' + p.id + '">' + esc(p.permit_no) + '</button> ' +
           statusBadge + '</div>' +
           '<div class="dt">تاريخ الصرف: ' + esc(fmtPermitDate(p.permit_date)) + ' • الجهة (الورشة): ' + esc(p.destination || "") + '</div>' +
           '<div class="dt">الإجراء: ' + (p.procedure ? esc(p.procedure) : "—") + '</div>' +
           '<div class="dt items-line">الأصناف المصروفة: ' + itemsTxt + '</div>' +
           retLine +
-          ((st && st.status !== "full" && d >= 30) ? '<div class="overdue-note">تنبيه تأخير: الإذن ده برا من ' + d + ' يوم (أكثر من 30) — التنبيه اليومي التلقائي شغال لحد ما الأصناف ترجع</div>' : '') +
+          (overdue ? '<div class="overdue-note">' + esc(permitExpectedPassed(p) ? "تنبيه تأخير: عدى تاريخ الرجوع المتوقع (" + fmtPermitDate(p.expected_return_date) + ") ولسه فيه أصناف برا" : "تنبيه تأخير: الإذن ده برا من " + d + " يوم (أكثر من 30) — التنبيه اليومي التلقائي شغال لحد ما الأصناف ترجع") + '</div>' : '') +
           fin +
           '</div>' + (p.photo_url ? '<img class="thumb" data-photo="' + esc(p.photo_url) + '" alt="صورة الإذن" />' : '') + '</div>';
       }
@@ -4345,13 +4590,14 @@
         var whId = sel.value || (S.warehouses[0] && S.warehouses[0].id);
         if (!whId){ $("mPermitList").innerHTML = '<div class="empty">لا توجد مخازن</div>'; return; }
         $("mPermitList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ التحميل…</div>';
+        $("mpWsReport").innerHTML = "";
         sb.from("profiles").select("*").then(function(pr){
           if (!pr.error) (pr.data || []).forEach(function(p){ S.profilesById[p.id] = p; });
           return sb.from("maintenance_permits").select("*").eq("warehouse_id", whId).order("permit_date", { ascending:false }).order("created_at", { ascending:false }).limit(200);
         }).then(function(r){
           if (r.error) throw r.error;
           var permits = r.data || [];
-          if (!permits.length){ $("mpOverdue").innerHTML = ""; $("mPermitList").innerHTML = '<div class="empty">لا توجد أذون صرف صيانة خارجية في هذا المخزن بعد</div>'; return; }
+          if (!permits.length){ $("mpOverdue").innerHTML = ""; S.mPermitData = null; $("mPermitList").innerHTML = '<div class="empty">لا توجد أذون صرف صيانة خارجية في هذا المخزن بعد</div>'; return; }
           var ids = permits.map(function(p){ return p.id; });
           return Promise.all([
             sb.from("permit_items").select("id, permit_id, item_name, quantity").in("permit_id", ids).order("created_at"),
@@ -4361,22 +4607,94 @@
             var linesBy = {}, paidBy = {};
             var allLines = rs[0].error ? [] : (rs[0].data || []);
             allLines.forEach(function(l){ (linesBy[l.permit_id] = linesBy[l.permit_id] || []).push(l); });
-            (rs[1].data || []).forEach(function(x){ paidBy[x.permit_id] = (paidBy[x.permit_id] || 0) + Number(x.amount || 0); });
+            (rs[1].error ? [] : (rs[1].data || [])).forEach(function(x){ paidBy[x.permit_id] = (paidBy[x.permit_id] || 0) + Number(x.amount || 0); });
             var sum = summarizePermitReturns(allLines, rs[2].returns, rs[2].returnItems);
-            var overdue = permits.filter(function(p){
-              var s2 = sum.byPermit[p.id];
-              return (!s2 || s2.status !== "full") && daysOut(p.permit_date) >= 30;
-            });
-            $("mpOverdue").innerHTML = overdue.length ?
-              '<div class="overdue-banner">تنبيه صيانة متأخرة: ' + overdue.length + (overdue.length === 1 ? ' إذن' : ' أذون') + ' بقالها أكثر من 30 يوم برا في الورشة في المخزن ده (أرقام: ' + overdue.map(function(p){ return esc(p.permit_no); }).join("، ") + ') — وبيوصلك تنبيه يومي بيها لحد ما ترجع.</div>' : "";
-            $("mPermitList").innerHTML = permits.map(function(p){ return mgrPermitRowHtml(p, linesBy[p.id] || [], paidBy[p.id] || 0, sum.byPermit[p.id] || null); }).join("");
-            hydrateThumbs($("mPermitList"));
+            S.mPermitData = { permits: permits, linesBy: linesBy, paidBy: paidBy, sum: sum, whId: whId };
+            renderManagerPermitList();
           });
         }).catch(function(err){
           $("mPermitList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
         });
       }
+      function renderManagerPermitList(){
+        var data = S.mPermitData;
+        if (!data) return;
+        var q = $("mPermitSearch").value.trim();
+        var overdue = data.permits.filter(function(p){ return isPermitOverdue(p, data.sum.byPermit[p.id] || null); });
+        $("mpOverdue").innerHTML = overdue.length ?
+          '<div class="overdue-banner">تنبيه صيانة متأخرة: ' + overdue.length + (overdue.length === 1 ? ' إذن' : ' أذون') + ' لسه فيها أصناف برا في الورشة في المخزن ده وعدت مدتها (أرقام: ' + overdue.map(function(p){ return esc(p.permit_no); }).join("، ") + ') — التأخير بيتحسب من تاريخ الرجوع المتوقع لو متسجل، وإلا بعد 30 يوم من الصرف، وبيوصلك تنبيه يومي بيها لحد ما ترجع.</div>' : "";
+        var rows = q ? data.permits.filter(function(p){ return permitMatchesSearch(p, data.sum.byPermit[p.id] || null, q); }) : data.permits;
+        $("mPermitList").innerHTML = rows.length ? rows.map(function(p){ return mgrPermitRowHtml(p, data.linesBy[p.id] || [], data.paidBy[p.id] || 0, data.sum.byPermit[p.id] || null); }).join("")
+          : '<div class="empty">لا توجد أذون مطابقة لرقم «' + esc(q) + '» — جرّب رقم إذن صرف أو إذن إضافة تاني</div>';
+        hydrateThumbs($("mPermitList"));
+      }
       $("mpMgrWh").addEventListener("change", loadManagerPermits);
+      $("mPermitSearch").addEventListener("input", renderManagerPermitList);
+      /* فلتر الفترة (تصدير + تقرير ورش) حسب تاريخ إذن الصرف */
+      function mgrPermitsInPeriod(){
+        var data = S.mPermitData;
+        if (!data) return [];
+        var from = $("mpFrom").value, to = $("mpTo").value;
+        return data.permits.filter(function(p){
+          var d = String(p.permit_date || "").slice(0,10);
+          if (from && d < from) return false;
+          if (to && d > to) return false;
+          return true;
+        });
+      }
+      $("mpExportBtn").addEventListener("click", function(){
+        if (!S.mPermitData){ toast("استنى لما الأذون تتحمّل الأول", "err"); return; }
+        var rows = mgrPermitsInPeriod();
+        if (!rows.length){ toast("لا توجد أذون في الفترة المختارة للتصدير", "err"); return; }
+        var data = S.mPermitData;
+        var headers = ["رقم إذن الصرف","تاريخ الصرف","المخزن","الورشة / الجهة","الإجراء","الأصناف والكميات","أذون الإضافة المرتبطة","حالة الرجوع","تاريخ الرجوع المتوقع","سعر الإجراء","المدفوع","المتبقي","سجّله"];
+        var body = rows.map(function(p){
+          var st = data.sum.byPermit[p.id] || null;
+          var lines = data.linesBy[p.id] || [];
+          var paid = data.paidBy[p.id] || 0;
+          return [p.permit_no || "", fmtPermitDate(p.permit_date), whName(p.warehouse_id), p.destination || "", p.procedure || "",
+            lines.map(function(l){ return (l.item_name || "") + " × " + (l.quantity != null ? l.quantity : ""); }).join("، "),
+            st && st.returnNos ? st.returnNos.join("، ") : "",
+            st ? (PERMIT_STATUS_TXT[st.status] || "") : "",
+            p.expected_return_date ? fmtPermitDate(p.expected_return_date) : "",
+            p.procedure_price == null ? "" : p.procedure_price, paid,
+            p.procedure_price == null ? "" : (Number(p.procedure_price) - Number(paid)), userName(p.created_by)];
+        });
+        downloadCsv("صيانة-خارجية-" + whName(data.whId) + "-" + cairoTodayStr() + ".csv", headers, body);
+        toast("تم تصدير " + rows.length + " إذن — الملف بيفتح في Excel", "ok");
+      });
+      /* تقرير تكلفة الورش: لكل ورشة عدد الأذون وإجمالي أسعار الإجراءات والمدفوع والمتبقي ومتوسط أيام البقاء برا */
+      $("mpWsBtn").addEventListener("click", function(){
+        if (!S.mPermitData){ toast("استنى لما الأذون تتحمّل الأول", "err"); return; }
+        var data = S.mPermitData;
+        var rows = mgrPermitsInPeriod();
+        var box = $("mpWsReport");
+        if (!rows.length){ box.innerHTML = '<div class="empty">لا توجد أذون في الفترة المختارة</div>'; return; }
+        var byWs = {}, order = [];
+        rows.forEach(function(p){
+          var key = p.destination || "— بدون جهة —";
+          if (!byWs[key]){ byWs[key] = { name: key, count: 0, priced: 0, paid: 0, daysSum: 0, daysN: 0, open: 0 }; order.push(key); }
+          var g = byWs[key], st = data.sum.byPermit[p.id] || null;
+          g.count++;
+          if (p.procedure_price != null) g.priced += Number(p.procedure_price) || 0;
+          g.paid += Number(data.paidBy[p.id] || 0);
+          if (st && st.status === "full" && st.lastDate){ g.daysSum += daysBetween(p.permit_date, st.lastDate); g.daysN++; }
+          else { g.daysSum += daysOut(p.permit_date); g.daysN++; g.open++; }
+        });
+        var tot = { count: 0, priced: 0, paid: 0 };
+        var html = '<div class="card"><h3 class="sub" style="margin-top:0">تقرير تكلفة الورش — ' + esc(whName(data.whId)) + ($("mpFrom").value || $("mpTo").value ? ' (فترة مخصصة)' : ' (كل الفترات)') + '</h3>';
+        order.forEach(function(k){
+          var g = byWs[k];
+          tot.count += g.count; tot.priced += g.priced; tot.paid += g.paid;
+          var rem = g.priced - g.paid;
+          html += '<div class="lrow"><div class="grow"><div class="nm">' + esc(g.name) + '</div>' +
+            '<div class="dt">عدد الأذون: ' + g.count + ' • لسه برا: ' + g.open + ' إذن • متوسط البقاء برا: ' + (g.daysN ? Math.round(g.daysSum / g.daysN) : 0) + ' يوم</div>' +
+            '<div class="dt">إجمالي أسعار الإجراءات: <b>' + fmtMoney(g.priced) + '</b> • المدفوع: <b>' + fmtMoney(g.paid) + '</b> • المتبقي: ' + (rem > 0 ? '<span class="owe">' + fmtMoney(rem) + '</span>' : '<span class="paid-ok">خالص</span>') + '</div></div></div>';
+        });
+        var trem = tot.priced - tot.paid;
+        html += '<div class="fin-row"><span>الإجمالي — ' + tot.count + ' إذن</span><b>أسعار: ' + fmtMoney(tot.priced) + ' • مدفوع: ' + fmtMoney(tot.paid) + ' • متبقي: ' + fmtMoney(trem) + '</b></div></div>';
+        box.innerHTML = html;
+      });
 
       /* ----- keeper: permits ----- */
       function addPermitLine(){
@@ -4400,6 +4718,7 @@
         var hasPerm = !!S.perms.maint_issue;
         var canView = hasPerm || !!S.perms.view_permits;
         $("mpFormCard").style.display = hasPerm ? "" : "none";
+        $("mretCard").style.display = hasPerm ? "" : "none";
         $("mpNoPerm").style.display = hasPerm ? "none" : "";
         if (!hasPerm && canView) $("mpNoPerm").textContent = "تقدر تشوف أذون الصرف المسجلة تحت وتتابعها وتفتح صورها — تسجيل إذن جديد محتاج تفعيل صلاحية «صرف صيانة خارجية» من مدير المخازن.";
         $("mpListWrap").style.display = canView ? "" : "none";
@@ -4409,28 +4728,117 @@
           if (!$("mpPermitDate").value) $("mpPermitDate").value = iso;
         } catch(e){}
         if (hasPerm && !$("mpLines").querySelector(".pline")) addPermitLine();
+        if (hasPerm){ loadPermitRequests(); suggestPermitNo(); }
         if (canView) loadKeeperPermitList();
+      }
+      /* طلبات الإصلاح/التصنيع بتاعة المخزن الحالي — إذن الصرف لازم يرتبط بواحد منها */
+      function loadPermitRequests(){
+        var sel = $("mpRequest");
+        var prev = sel.value;
+        sel.innerHTML = '<option value="">جارٍ تحميل طلبات الإصلاح/التصنيع…</option>';
+        if (!S.curWh){ sel.innerHTML = '<option value="">اختر المخزن أولًا</option>'; S.mpRequests = []; return; }
+        sb.from("requests").select("*").eq("warehouse_id", S.curWh).eq("type", "repair")
+          .order("created_at", { ascending:false }).limit(100).then(function(r){
+            var reqs = r.error ? [] : (r.data || []);
+            S.mpRequests = reqs;
+            if (!reqs.length){
+              sel.innerHTML = '<option value="">لا توجد طلبات إصلاح/تصنيع مسجلة للمخزن ده — اعمل طلب الأول من شاشة «طلب جديد»</option>';
+              return;
+            }
+            sel.innerHTML = '<option value="">— اختر طلب الإصلاح / التصنيع —</option>' + reqs.map(function(rq){
+              var kind = rq.repair_kind ? (REPAIR_KIND_TXT[rq.repair_kind] || "") : "إصلاح";
+              return '<option value="' + rq.id + '">' + esc(kind + " — " + (rq.title || "بدون عنوان") + " — " + fmtDate(rq.created_at)) + '</option>';
+            }).join("");
+            if (prev && reqs.some(function(x){ return x.id === prev; })){ sel.value = prev; }
+          }).catch(function(){
+            sel.innerHTML = '<option value="">تعذر تحميل الطلبات — حاول تاني</option>';
+          });
+      }
+      /* اختيار طلب بيملّي أصنافه تلقائيًا في بنود إذن الصرف (الأمين يقدر يعدّلها قبل الحفظ) */
+      $("mpRequest").addEventListener("change", function(){
+        var rq = (S.mpRequests || []).filter(function(x){ return x.id === this.value; })[0];
+        if (!rq || !Array.isArray(rq.items) || !rq.items.length) return;
+        $("mpLines").innerHTML = "";
+        rq.items.forEach(function(it){
+          addPermitLine();
+          var rows = $("mpLines").querySelectorAll(".pline");
+          var row = rows[rows.length - 1];
+          row.querySelector(".mp-item-name").value = it.item_name || "";
+          row.querySelector(".mp-qty").value = it.quantity || 1;
+        });
+        toast("اتملّت أصناف الطلب في إذن الصرف — راجعها وعدّلها لو لزم", "ok");
+      });
+      /* رقم إذن تلقائي بالتسلسل: أكبر رقم إذن رقمي في المخزن + 1، بيتحط جاهز في الخانة ويفضل قابلًا للتعديل (الورقة هي الأصل) */
+      function nextPermitNo(warehouseId){
+        return sb.from("maintenance_permits").select("permit_no").eq("warehouse_id", warehouseId).limit(500).then(function(r){
+          var max = 0;
+          (r.error ? [] : (r.data || [])).forEach(function(x){
+            var n = parseInt(String(x.permit_no || "").trim(), 10);
+            if (!isNaN(n) && n > max) max = n;
+          });
+          return String(max + 1);
+        }).catch(function(){ return null; });
+      }
+      function suggestPermitNo(){
+        if (!S.curWh) return;
+        var wh = S.curWh;
+        nextPermitNo(wh).then(function(n){
+          if (n == null || S.curWh !== wh) return;
+          S.mpAutoNo = n;
+          var inp = $("mpPermitNo");
+          if (!inp.value.trim() || inp.value.trim() === String(S.mpAutoPrev || "")) inp.value = n;
+          S.mpAutoPrev = n;
+          $("mpNoHint").textContent = "الرقم المقترح تلقائيًا بالتسلسل: " + n + " — عدّله لو رقم الورقة مختلف.";
+        });
       }
       function loadKeeperPermitList(){
         $("kPermitList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ التحميل…</div>';
         var ids = S.myWarehouseIds.length ? S.myWarehouseIds : (S.curWh ? [S.curWh] : []);
         fetchPermitsWithCounts(ids).then(function(result){
-          renderPermitsInto($("kPermitList"), result, "لا توجد أذون صرف مسجلة بعد في مخازنك");
+          S.kPermitResult = result;
+          renderKeeperPermitList();
         }).catch(function(err){
           $("kPermitList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
         });
       }
+      /* فلترة قائمة الأذون برقم إذن الصرف أو أي رقم إذن إضافة مرتبط بيه */
+      function permitMatchesSearch(p, st, q){
+        if (!q) return true;
+        if (String(p.permit_no || "").indexOf(q) >= 0) return true;
+        if (st && st.returnNos) for (var i = 0; i < st.returnNos.length; i++) if (String(st.returnNos[i]).indexOf(q) >= 0) return true;
+        return false;
+      }
+      function renderKeeperPermitList(){
+        var result = S.kPermitResult;
+        if (!result) return;
+        var q = $("kPermitSearch").value.trim();
+        if (!q){ renderPermitsInto($("kPermitList"), result, "لا توجد أذون صرف مسجلة بعد في مخازنك"); return; }
+        var filtered = {
+          permits: result.permits.filter(function(p){ return permitMatchesSearch(p, result.statusBy ? result.statusBy[p.id] : null, q); }),
+          counts: result.counts, statusBy: result.statusBy
+        };
+        renderPermitsInto($("kPermitList"), filtered, "لا توجد أذون مطابقة لرقم «" + q + "» — جرّب رقم إذن صرف أو إذن إضافة تاني");
+      }
+      $("kPermitSearch").addEventListener("input", renderKeeperPermitList);
 
+      function permitErrText(err){
+        var m = (err && err.message) ? err.message : String(err || "");
+        if (m.indexOf("request not found") >= 0) return "طلب الإصلاح/التصنيع المختار مش موجود — حدّث الصفحة واختر الطلب من جديد";
+        if (m.indexOf("duplicate") >= 0 || m.indexOf("unique") >= 0) return "رقم الإذن ده متسجل قبل كده في المخزن ده";
+        return friendlyErr(err);
+      }
       $("permitForm").addEventListener("submit", function(e){
         e.preventDefault();
         var errBox = $("mpErr"); errBox.style.display = "none";
         function showErr(msg){ errBox.textContent = msg; errBox.style.display = "block"; }
         if (!S.perms.maint_issue){ showErr("ليس لديك صلاحية صرف صيانة خارجية"); return; }
         if (!S.curWh){ showErr("اختر المخزن أولًا"); return; }
+        var requestId = $("mpRequest").value;
+        if (!requestId){ showErr("اختر طلب الإصلاح/التصنيع المرتبط أولًا — مفيش إذن صرف من غير طلب مسجل بصورته. لو لسه معملتش طلب، اعمله من شاشة «طلب جديد»"); return; }
         var permitNo = $("mpPermitNo").value.trim();
         var permitDate = $("mpPermitDate").value;
         var destination = $("mpDestination").value.trim();
-        if (!permitNo){ showErr("اكتب رقم الإذن"); return; }
+        if (!permitNo){ showErr("اكتب رقم إذن الصرف"); return; }
         if (!permitDate){ showErr("اختر تاريخ الإذن"); return; }
         if (!destination){ showErr("اكتب الجهة المصروفة لها الأصناف"); return; }
         var photoFile = $("mpPhoto").files[0];
@@ -4446,32 +4854,141 @@
         if (!lines.length || emptyName){ showErr("اكتب اسم كل صنف مصروف في الإذن"); return; }
         if (badQty){ showErr("راجع الكميات — لازم تكون أرقامًا صحيحة أكبر من صفر"); return; }
         var procedure = $("mpProcedure").value.trim();
+        var expected = $("mpExpected").value || null;
         var btn = $("mpSubmit");
         btn.disabled = true; btn.textContent = "جارٍ رفع صورة الإذن وتسجيله…";
-        uploadPermitPhoto(S.curWh, photoFile).then(function(path){
+        // لو الرقم لسه هو المقترح تلقائيًا، يتحسب من جديد لحظة الحفظ من أحدث البيانات عشان مفيش تصادم
+        var noPromise = (permitNo === String(S.mpAutoNo || "")) ? nextPermitNo(S.curWh) : Promise.resolve(null);
+        noPromise.then(function(fresh){
+          if (fresh) permitNo = fresh;
+          return uploadPermitPhoto(S.curWh, photoFile);
+        }).then(function(path){
           return sb.rpc("create_maintenance_permit", {
             p_warehouse_id: S.curWh,
+            p_request_id: requestId,
             p_permit_no: permitNo,
             p_permit_date: permitDate,
             p_destination: destination,
             p_photo_url: path,
             p_items: lines,
-            p_procedure: procedure || null
+            p_procedure: procedure || null,
+            p_expected_return_date: expected
           });
         }).then(function(r){
           btn.disabled = false; btn.textContent = "تسجيل إذن الصرف";
-          if (r.error){
-            var m = r.error.message || "";
-            if (m.indexOf("duplicate") >= 0 || m.indexOf("unique") >= 0){ showErr("رقم الإذن ده متسجل قبل كده في المخزن ده"); return; }
-            showErr(friendlyErr(r.error)); return;
-          }
+          if (r.error){ showErr(permitErrText(r.error)); return; }
           e.target.reset(); $("mpPhotoPrev").innerHTML = ""; $("mpLines").innerHTML = "";
           $("mpPhotoSub").textContent = "اضغط لفتح الكاميرا وتصوير الإذن الورقي";
-          toast("تم تسجيل إذن الصرف رقم " + permitNo + " بنجاح", "ok");
+          S.mpAutoNo = null; S.mpAutoPrev = null;
+          toast("تم تسجيل إذن الصرف رقم " + permitNo + " بنجاح — وصل مدير المخازن إشعار بيه", "ok");
           loadKeeperPermitsView();
         }).catch(function(err){
           btn.disabled = false; btn.textContent = "تسجيل إذن الصرف";
-          showErr(friendlyErr(err));
+          showErr(permitErrText(err));
+        });
+      });
+
+      /* ----- إذن الإضافة المستقل (رجوع من الورشة): يبدأ برقم إذن الصرف، تظهر أصنافه اللي لسه برا،
+         والأمين يختار اللي راجع منها — مفيش رجوع لصنف مكنش في إذن الصرف ----- */
+      $("mretPhoto").addEventListener("change", function(){ previewPhoto("mretPhoto", "mretPhotoPrev", "mretPhotoSub"); });
+      function mretShowErr(msg){ var b = $("mretErr"); b.textContent = msg; b.style.display = "block"; }
+      function findPermitForReturn(){
+        var errBox = $("mretErr"); errBox.style.display = "none";
+        var no = $("mretPermitNo").value.trim();
+        if (!no){ mretShowErr("اكتب رقم إذن الصرف الأول"); return; }
+        if (!S.perms.maint_issue){ mretShowErr("ليس لديك صلاحية تسجيل إضافة صيانة خارجية"); return; }
+        var ids = S.myWarehouseIds.length ? S.myWarehouseIds : (S.curWh ? [S.curWh] : []);
+        $("mretInfo").innerHTML = '<div class="muted small">جارٍ البحث عن الإذن…</div>';
+        $("mretBody").style.display = "none";
+        S.mretPermit = null;
+        sb.from("maintenance_permits").select("*").in("warehouse_id", ids).eq("permit_no", no)
+          .order("created_at", { ascending:false }).then(function(r){
+            if (r.error){ $("mretInfo").innerHTML = ""; mretShowErr(friendlyErr(r.error)); return; }
+            var rows = r.data || [];
+            if (!rows.length){ $("mretInfo").innerHTML = '<div class="empty">لا يوجد إذن صرف برقم «' + esc(no) + '» في مخازنك — راجع الرقم وحاول تاني</div>'; return; }
+            var p = rows.filter(function(x){ return x.warehouse_id === S.curWh; })[0] || rows[0];
+            S.mretPermit = p;
+            return Promise.all([
+              sb.from("permit_items").select("*").eq("permit_id", p.id).order("created_at"),
+              fetchReturnsData([p.id])
+            ]).then(function(rs){
+              var lines = rs[0].error ? [] : (rs[0].data || []);
+              var sum = summarizePermitReturns(lines, rs[1].returns, rs[1].returnItems);
+              var st = sum.byPermit[p.id] || { issued: 0, returned: 0, remaining: 0, status: "out", lastDate: null, returnNos: [] };
+              $("mretInfo").innerHTML =
+                '<div class="lrow"><div class="grow"><div class="nm">إذن صرف رقم: ' + esc(p.permit_no) + permitStatusBadgeHtml(p, st) + '</div>' +
+                '<div class="dt">التاريخ: ' + esc(fmtPermitDate(p.permit_date)) + ' • الجهة: ' + esc(p.destination || "") + ' • ' + esc(whName(p.warehouse_id)) + '</div>' +
+                '<div class="dt">الرجوع: راجع ' + st.returned + ' من ' + st.issued + ' • لسه برا: ' + st.remaining +
+                (st.returnNos && st.returnNos.length ? ' • أذون الإضافة المرتبطة: ' + st.returnNos.map(function(n){ return esc(n); }).join("، ") : '') + '</div></div>' +
+                (p.photo_url ? '<img class="thumb" data-photo="' + esc(p.photo_url) + '" alt="صورة إذن الصرف" />' : '') + '</div>';
+              hydrateThumbs($("mretInfo"));
+              if (st.status === "full" || !lines.length){
+                $("mretBody").style.display = "none";
+                $("mretInfo").innerHTML += '<div class="empty" style="margin-top:.5rem">' + (lines.length ? "الإذن ده رجع بالكامل — مفيش أصناف لسه برا في الورشة" : "الإذن ده مفيهوش أصناف مسجلة") + '</div>';
+                return;
+              }
+              $("mretLines").innerHTML = lines.map(function(l){
+                var ret = sum.returnedByItem[l.id] || 0;
+                var rem = Math.max(0, (Number(l.quantity) || 0) - ret);
+                if (rem <= 0) return "";
+                return '<div class="rline"><div class="rinfo"><div class="nm">' + esc(l.item_name || "صنف") + '</div>' +
+                  '<div class="dt">المصروف: ' + esc(l.quantity) + ' • راجع قبل كده: ' + ret + ' • لسه برا: ' + rem + '</div></div>' +
+                  '<div class="rqty"><label class="f">الراجع دلوقتي</label>' +
+                  '<input class="inp mret-qty" type="number" min="0" max="' + rem + '" step="1" value="' + rem + '" data-pitem="' + l.id + '" data-max="' + rem + '" /></div></div>';
+              }).join("");
+              if (!$("mretDate").value) $("mretDate").value = cairoTodayStr();
+              $("mretBody").style.display = "";
+            });
+          }).catch(function(err){
+            $("mretInfo").innerHTML = "";
+            mretShowErr(friendlyErr(err));
+          });
+      }
+      $("mretFindBtn").addEventListener("click", findPermitForReturn);
+      $("mretPermitNo").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); findPermitForReturn(); } });
+      $("mretForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var errBox = $("mretErr"); errBox.style.display = "none";
+        var permit = S.mretPermit;
+        if (!permit){ mretShowErr("اعرض أصناف إذن الصرف الأول برقمه"); return; }
+        if (!S.perms.maint_issue){ mretShowErr("ليس لديك صلاحية تسجيل إضافة صيانة خارجية"); return; }
+        var retNo = $("mretNo").value.trim();
+        if (!retNo){ mretShowErr("اكتب رقم إذن الإضافة — مطلوب لكل رجوع"); return; }
+        var photoFile = $("mretPhoto").files[0];
+        if (!photoFile){ mretShowErr("صوّر إذن الإضافة أولًا — صورة الإذن مطلوبة لكل رجوع"); return; }
+        var lines = [], bad = false, over = false;
+        $("mretLines").querySelectorAll(".mret-qty").forEach(function(inp){
+          var q = parseInt(inp.value, 10);
+          var mx = parseInt(inp.getAttribute("data-max"), 10) || 0;
+          if (isNaN(q) || q < 0) bad = true;
+          if (!isNaN(q) && q > mx) over = true;
+          if (q > 0) lines.push({ permit_item_id: inp.getAttribute("data-pitem"), quantity: q });
+        });
+        if (bad){ mretShowErr("راجع الكميات — لازم تكون أرقامًا صحيحة (0 أو أكتر)"); return; }
+        if (over){ mretShowErr("فيه كمية راجعة أكبر من اللي لسه برا في الورشة — راجع الكميات"); return; }
+        if (!lines.length){ mretShowErr("اكتب كمية راجعة لصنف واحد على الأقل — واللي مش راجع دلوقتي خليه 0"); return; }
+        var btn = $("mretSubmit");
+        btn.disabled = true; btn.textContent = "جارٍ تسجيل إذن الإضافة…";
+        uploadPermitPhoto(permit.warehouse_id, photoFile).then(function(path){
+          return sb.rpc("create_maintenance_return", {
+            p_permit_id: permit.id,
+            p_return_no: retNo,
+            p_return_date: $("mretDate").value || cairoTodayStr(),
+            p_photo_url: path,
+            p_notes: $("mretNotes").value.trim() || null,
+            p_items: lines
+          });
+        }).then(function(r){
+          btn.disabled = false; btn.textContent = "تسجيل إذن الإضافة";
+          if (r.error){ mretShowErr(returnErrText(r.error)); return; }
+          toast("تم تسجيل إذن الإضافة رقم " + retNo + " — رجوع من الورشة لإذن الصرف رقم " + permit.permit_no, "ok");
+          e.target.reset(); $("mretPhotoPrev").innerHTML = ""; $("mretInfo").innerHTML = ""; $("mretBody").style.display = "none";
+          $("mretPhotoSub").textContent = "اضغط لفتح الكاميرا وتصوير إذن الإضافة الورقي";
+          S.mretPermit = null;
+          loadKeeperPermitList();
+        }).catch(function(err){
+          btn.disabled = false; btn.textContent = "تسجيل إذن الإضافة";
+          mretShowErr(returnErrText(err));
         });
       });
 
