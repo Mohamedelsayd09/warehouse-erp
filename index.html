@@ -968,6 +968,8 @@
             <select class="inp" id="mItemWh"></select>
             <label class="f" for="mItemSearch">البحث عن صنف</label>
             <input class="inp" id="mItemSearch" type="search" placeholder="ابحث بكود الصنف أو اسمه أو قسمه…" />
+            <label class="f" for="mItemCard">الكارته</label>
+            <select class="inp" id="mItemCard"></select>
             <label class="f" for="mItemCat">القسم</label>
             <select class="inp" id="mItemCat"></select>
             <label class="f">عرض</label>
@@ -1324,6 +1326,8 @@
             <h2 class="sec" style="margin-top:1rem">الأصناف والأرصدة</h2>
             <div class="items-toolbar">
               <input class="inp" id="kSearch" type="search" placeholder="ابحث بكود الصنف أو اسمه أو قسمه…" aria-label="البحث عن صنف" />
+              <label class="f" for="kItemCard">الكارته</label>
+              <select class="inp" id="kItemCard"></select>
               <label class="f" for="kItemCat">القسم</label>
               <select class="inp" id="kItemCat"></select>
               <label class="f">عرض</label>
@@ -1764,8 +1768,8 @@
         moveType:null, reqType:null,
         keeperItems:[], curPermitId:null, curPermit:null,
         priceTab:"workshop", wpRows:[], ppRows:[], mItems:[],
-        mItemFilter:"all", mItemSort:"code", mItemLimit:60, mItemCat:"all",
-        kItemFilter:"all", kItemSort:"code", kItemLimit:60, kItemCat:"all",
+        mItemFilter:"all", mItemSort:"code", mItemLimit:60, mItemCat:"all", mItemCard:"all",
+        kItemFilter:"all", kItemSort:"code", kItemLimit:60, kItemCat:"all", kItemCard:"all",
         mrType:"all", krType:"all",
         mmType:"all", mmRows:[], mmItemById:{}, mmPpByName:{}, mmLimit:60, mmLoaded:false,
         myMoves:[], countsBadgeN:0,
@@ -1866,6 +1870,29 @@
       }
       /* ===== القسم (category): نص اختياري على الصنف — فاضي/ null يعني «بدون قسم» ===== */
       function itemCatOf(it){ return String((it && it.category) || "").trim(); }
+      /* ===== الكارته: رقم الكارته هو الرقم اللي بعد الشرطة في كود الصنف (الكود بصيغة «رقم/كارته»
+         زي 42/1 و 7/16، والكارتات من 1 لـ 16). صنف من غير كود أو كوده مش بالصيغة دي = «بدون كارته» ===== */
+      function itemCardOf(it){ return (it && it.code) ? codeGroupOf(it.code) : null; }
+      /* تعبئة اختيار «الكارته» من أصناف المخزن الحالي: «كل الكارتات» + كل كارته موجودة مرتبة رقميًا
+         بعدد أصنافها + «بدون كارته» آخر حاجة لو فيه أصناف من غير كارته */
+      function fillCardControls(sel, items, current){
+        var counts = {}, noneCount = 0;
+        items.forEach(function(it){
+          var c = itemCardOf(it);
+          if (c) counts[c] = (counts[c] || 0) + 1; else noneCount++;
+        });
+        var cards = Object.keys(counts).sort(function(a, b){ return Number(a) - Number(b); });
+        if (!sel) return current || "all";
+        var val = current || "all";
+        if (val !== "all" && val !== "__none__" && !counts[val]) val = "all";
+        if (val === "__none__" && !noneCount) val = "all";
+        var html = '<option value="all">كل الكارتات (' + items.length + ' صنف)</option>' +
+          cards.map(function(c){ return '<option value="' + esc(c) + '">كارته ' + esc(c) + ' (' + counts[c] + ' صنف)</option>'; }).join("");
+        if (noneCount) html += '<option value="__none__">بدون كارته (' + noneCount + ' صنف)</option>';
+        sel.innerHTML = html;
+        sel.value = val;
+        return val;
+      }
       /* ===== تحميل كل أصناف المخزن: PostgREST بيرجع 1000 صف كحد أقصى في الطلب الواحد،
          فبنطلب على صفحات range لحد ما نجيب الكل — من غيرها أي مخزن فيه أكتر من 1000 صنف
          (الهوائي فيه 3,352) كانت أصنافه بتتقطع ومبتظهرش ولا بتتلاقى في البحث ===== */
@@ -1935,10 +1962,15 @@
           (withEdit ? '<button class="btn ghost sm item-edit" type="button" data-edit-item="' + it.id + '">تعديل</button>' : '') +
           '</div>';
       }
-      /* بناء قائمة الأصناف: فلتر قسم + بحث (اسم/كود/قسم) + فلتر حالة + ترتيب + تجميع حسب مجموعة الكود + عرض تدريجي */
+      /* بناء قائمة الأصناف: فلتر كارته + فلتر قسم + بحث (اسم/كود/قسم) + فلتر حالة + ترتيب + تجميع حسب الكارته + عرض تدريجي */
       function buildItemsView(items, opts){
         var q = (opts.q || "").trim().toLowerCase();
-        var inCat = items.filter(function(it){
+        var inCard = items.filter(function(it){
+          if (!opts.card || opts.card === "all") return true;
+          if (opts.card === "__none__") return !itemCardOf(it);
+          return itemCardOf(it) === opts.card;
+        });
+        var inCat = inCard.filter(function(it){
           if (!opts.cat || opts.cat === "all") return true;
           if (opts.cat === "__none__") return !itemCatOf(it);
           return itemCatOf(it) === opts.cat;
@@ -1969,7 +2001,7 @@
           visible.forEach(function(it, idx){
             var h = headAt[idx];
             if (h){
-              var label = h.key === "none" ? "أصناف بدون كود" : (h.key === "other" ? "أكواد أخرى" : "مجموعة الأكواد /" + h.key);
+              var label = h.key === "none" ? "أصناف بدون كود" : (h.key === "other" ? "أصناف بدون كارته" : "كارته " + h.key);
               html += '<div class="group-head"><span>' + esc(label) + '</span><span class="gcount">' + h.count + ' صنف</span></div>';
             }
             html += itemCardHtml(it, opts.withEdit);
@@ -2574,10 +2606,10 @@
         sel.innerHTML = S.warehouses.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("");
       }
       function renderManagerItems(){
-        var view = buildItemsView(S.mItems, { q: $("mItemSearch").value, filter: S.mItemFilter, sort: S.mItemSort, limit: S.mItemLimit, cat: S.mItemCat, withEdit: true });
+        var view = buildItemsView(S.mItems, { q: $("mItemSearch").value, filter: S.mItemFilter, sort: S.mItemSort, limit: S.mItemLimit, cat: S.mItemCat, card: S.mItemCard, withEdit: true });
         $("mItemStats").innerHTML = itemsStatsHtml(S.mItems);
         syncFilterChips($("mItemFilters"), view.counts, S.mItemFilter);
-        $("mItemCount").textContent = view.total ? ("عرض " + view.shown + " من " + view.total + " صنف" + (S.mItemCat !== "all" ? " — قسم: " + (S.mItemCat === "__none__" ? "بدون قسم" : S.mItemCat) : "")) : "";
+        $("mItemCount").textContent = view.total ? ("عرض " + view.shown + " من " + view.total + " صنف" + (S.mItemCard !== "all" ? " — " + (S.mItemCard === "__none__" ? "بدون كارته" : "كارته " + S.mItemCard) : "") + (S.mItemCat !== "all" ? " — قسم: " + (S.mItemCat === "__none__" ? "بدون قسم" : S.mItemCat) : "")) : "";
         $("mItemList").innerHTML = view.total ? view.html
           : '<div class="empty">' + (S.mItems.length ? "لا توجد أصناف مطابقة للبحث أو الفلتر الحالي" : "لا توجد أصناف في هذا المخزن بعد") + '</div>';
         var moreWrap = $("mItemMoreWrap");
@@ -2603,13 +2635,15 @@
         $("mItemList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ تحميل كل أصناف المخزن…</div>';
         fetchAllItems([whId], "*").then(function(rows){
           S.mItems = sortItemsBy(rows, "code");
+          S.mItemCard = fillCardControls($("mItemCard"), S.mItems, S.mItemCard);
           S.mItemCat = fillCategoryControls($("mItemCat"), $("mCatList"), S.mItems, S.mItemCat);
           renderManagerItems();
         }).catch(function(err){
           $("mItemList").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>'; S.mItems = [];
         });
       }
-      $("mItemWh").addEventListener("change", function(){ S.mItemLimit = 60; S.mItemCat = "all"; loadManagerItems(); });
+      $("mItemWh").addEventListener("change", function(){ S.mItemLimit = 60; S.mItemCat = "all"; S.mItemCard = "all"; loadManagerItems(); });
+      $("mItemCard").addEventListener("change", function(){ S.mItemCard = this.value; S.mItemLimit = 60; renderManagerItems(); });
       $("mItemCat").addEventListener("change", function(){ S.mItemCat = this.value; S.mItemLimit = 60; renderManagerItems(); });
       $("mItemSearch").addEventListener("input", function(){ S.mItemLimit = 60; renderManagerItems(); });
       $("mItemFilters").querySelectorAll("[data-mfilter]").forEach(function(b){
@@ -3415,6 +3449,7 @@
       $("kWhPicker").addEventListener("change", function(){
         S.curWh = this.value;
         S.kItemCat = "all";
+        S.kItemCard = "all";
         var cur = "items";
         ["home","items","move","transfer","count","request","mylog","report","permits","chat","thread"].forEach(function(v){ if ($("kv-"+v).style.display !== "none") cur = v; });
         keeperNav(cur);
@@ -3469,6 +3504,7 @@
         $("kItemList").innerHTML = '<div class="muted small" style="padding:.5rem 0">جارٍ تحميل كل أصناف المخزن…</div>';
         fetchAllItems([S.curWh], "*").then(function(rows){
           S.keeperItems = sortItemsBy(rows, "code");
+          S.kItemCard = fillCardControls($("kItemCard"), S.keeperItems, S.kItemCard);
           S.kItemCat = fillCategoryControls($("kItemCat"), $("kCatList"), S.keeperItems, S.kItemCat);
           renderKeeperItems();
         }).catch(function(err){
@@ -3476,10 +3512,10 @@
         });
       }
       function renderKeeperItems(){
-        var view = buildItemsView(S.keeperItems, { q: $("kSearch").value, filter: S.kItemFilter, sort: S.kItemSort, limit: S.kItemLimit, cat: S.kItemCat, withEdit: false });
+        var view = buildItemsView(S.keeperItems, { q: $("kSearch").value, filter: S.kItemFilter, sort: S.kItemSort, limit: S.kItemLimit, cat: S.kItemCat, card: S.kItemCard, withEdit: false });
         $("kItemStats").innerHTML = itemsStatsHtml(S.keeperItems);
         syncFilterChips($("kItemFilters"), view.counts, S.kItemFilter);
-        $("kItemCount").textContent = view.total ? ("عرض " + view.shown + " من " + view.total + " صنف" + (S.kItemCat !== "all" ? " — قسم: " + (S.kItemCat === "__none__" ? "بدون قسم" : S.kItemCat) : "")) : "";
+        $("kItemCount").textContent = view.total ? ("عرض " + view.shown + " من " + view.total + " صنف" + (S.kItemCard !== "all" ? " — " + (S.kItemCard === "__none__" ? "بدون كارته" : "كارته " + S.kItemCard) : "") + (S.kItemCat !== "all" ? " — قسم: " + (S.kItemCat === "__none__" ? "بدون قسم" : S.kItemCat) : "")) : "";
         $("kItemList").innerHTML = view.total ? view.html
           : '<div class="empty">' + (S.keeperItems.length ? "لا توجد أصناف مطابقة للبحث أو الفلتر الحالي" : "لا توجد أصناف في هذا المخزن بعد") + '</div>';
         var moreWrap = $("kItemMoreWrap");
@@ -3489,6 +3525,7 @@
         } else moreWrap.style.display = "none";
       }
       $("kSearch").addEventListener("input", function(){ S.kItemLimit = 60; renderKeeperItems(); });
+      $("kItemCard").addEventListener("change", function(){ S.kItemCard = this.value; S.kItemLimit = 60; renderKeeperItems(); });
       $("kItemCat").addEventListener("change", function(){ S.kItemCat = this.value; S.kItemLimit = 60; renderKeeperItems(); });
       $("kItemFilters").querySelectorAll("[data-kfilter]").forEach(function(b){
         b.addEventListener("click", function(){ S.kItemFilter = b.getAttribute("data-kfilter"); S.kItemLimit = 60; renderKeeperItems(); });
@@ -5077,10 +5114,10 @@
       var ITEM_STATUS_TXT = { ok:"متوفر", low:"قرب يخلص", out:"نافد" };
       function itemsExportRows(items){
         return items.map(function(it){
-          return [it.code || "", it.name || "", itemCatOf(it) || "بدون قسم", it.unit || "", it.quantity, it.min_quantity || 0, ITEM_STATUS_TXT[itemStatusOf(it)] || ""];
+          return [it.code || "", itemCardOf(it) || "بدون كارته", it.name || "", itemCatOf(it) || "بدون قسم", it.unit || "", it.quantity, it.min_quantity || 0, ITEM_STATUS_TXT[itemStatusOf(it)] || ""];
         });
       }
-      var ITEM_CSV_HEADERS = ["كود الصنف","الصنف","القسم","الوحدة","الرصيد الحالي","حد النقص","الحالة"];
+      var ITEM_CSV_HEADERS = ["كود الصنف","الكارته","الصنف","القسم","الوحدة","الرصيد الحالي","حد النقص","الحالة"];
       $("mmExport").addEventListener("click", function(){
         var rows = filteredMgrMoves();
         if (!rows.length){ toast("لا توجد حركات مطابقة للتصدير", "err"); return; }
