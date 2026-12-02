@@ -145,6 +145,7 @@
       .btn.ghost:hover{ background:var(--teal-soft); filter:none; }
       .btn.navy{ background:linear-gradient(180deg, #12506d, var(--navy2)); box-shadow:0 6px 16px -6px rgba(8,42,59,.55); }
       .btn.green{ background:linear-gradient(180deg, #1d9e4b, #116530); box-shadow:0 6px 16px -6px rgba(21,128,61,.5); }
+      .btn.danger{ background:linear-gradient(180deg, #dc2626, #991b1b); box-shadow:0 6px 16px -6px rgba(185,28,28,.55); }
       .btn.sm{ width:auto; min-height:2.6rem; padding:.4rem .9rem; font-size:.9rem; }
       /* زرار الرجوع: سهم بس من غير كلمة */
       .btn.back-arrow{ width:2.9rem; min-width:2.9rem; height:2.9rem; min-height:2.9rem; padding:0; border-radius:.8rem; }
@@ -1179,6 +1180,12 @@
             <div id="udPerms"></div>
           </div>
           <button class="btn" id="udSave" type="button">حفظ التعديلات</button>
+          <div style="height:.9rem"></div>
+          <div class="card" id="udDeleteCard" style="border-color:rgba(185,28,28,.45)">
+            <h3 class="sub" style="margin-top:0; color:var(--red)">حذف الحساب</h3>
+            <p class="muted small" style="margin-top:-.3rem">حذف حساب أمين المخزن إجراء نهائي: دخوله للنظام هيتلغي على طول ومش هيقدر يسجل دخول تاني أبدًا بنفس الحساب. سجل حركاته وطلباته اللي سجلها قبل كده هيفضل موجود زي ما هو في المراجعة والتقارير.</p>
+            <button class="btn danger" id="udDeleteBtn" type="button">حذف الحساب</button>
+          </div>
         </div>
 
         <!-- audit -->
@@ -1793,6 +1800,21 @@
       </div>
     </div>
 
+    <!-- تأكيد حذف حساب أمين مخزن (للمدير بس) -->
+    <div class="modal-bg" id="deleteKeeperModal">
+      <div class="modal">
+        <h3 class="sub" style="margin-top:0; color:var(--red)">تأكيد حذف الحساب</h3>
+        <p class="small" style="line-height:1.8">إنت على وشك حذف حساب <b id="dkName"></b> نهائيًا.</p>
+        <p class="small muted" style="line-height:1.8">دخول الأمين ده للنظام هيتلغي على طول وبشكل دائم — مش هيقدر يسجل دخول تاني أبدًا. سجل حركاته وطلباته المسجلة قبل كده هيفضل موجود زي ما هو. الإجراء ده مفيهوش رجوع.</p>
+        <div class="err-text" id="dkErr"></div>
+        <div style="height:.8rem"></div>
+        <div class="btnrow">
+          <button class="btn danger" type="button" id="dkConfirm">حذف الحساب نهائيًا</button>
+          <button class="btn ghost" type="button" id="dkCancel">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" role="status"></div>
 
     <script>
@@ -2249,6 +2271,23 @@
       function friendlyErr(err){
         var m = (err && err.message) ? err.message : String(err || "");
         if ((m.indexOf("transfer_requests") >= 0 || m.indexOf("create_transfer_request") >= 0 || m.indexOf("manager_decide_transfer") >= 0 || m.indexOf("source_decide_transfer") >= 0 || m.indexOf("lookup_item_by_code") >= 0) && (m.indexOf("does not exist") >= 0 || m.indexOf("schema cache") >= 0 || m.indexOf("Could not find") >= 0)) return "خاصية طلبات التحويل لسه مش مفعّلة في قاعدة البيانات — فعّلها (schema-v26) وحاول تاني";
+        if (m.indexOf("insufficient stock for item") >= 0){
+          var insRest = m.slice(m.indexOf("insufficient stock for item") + "insufficient stock for item".length).trim();
+          var insCode = insRest.split(/[\s:,;()]+/).filter(Boolean)[0] || "";
+          return "الرصيد مش كفاية لاعتماد الجرد على الصنف " + insCode;
+        }
+        if (m.indexOf("duplicate permit item lines") >= 0) return "بند مكرر في طلب الرجوع — اختر كل بند مرة واحدة";
+        if (m.indexOf("target code") >= 0) return "الكود ده في المخزن الهدف لصنف مختلف — راجع الأكواد";
+        if (m.indexOf("target warehouse has an item with the same name but another code") >= 0) return "المخزن الهدف فيه صنف بنفس الاسم بكود تاني";
+        if (m.indexOf("item does not belong to movement warehouse") >= 0) return "الصنف مش تابع للمخزن ده";
+        if (m.indexOf("only the movement owner can correct it") >= 0) return "التصحيح لصاحب الحركة بس";
+        if (m.indexOf("correction reason required") >= 0) return "اكتب سبب التصحيح الأول";
+        if (m.indexOf("code/unit locked after first movement") >= 0) return "الكود والوحدة مقفولين بعد أول حركة على الصنف";
+        if (m.indexOf("movements are append-only") >= 0) return "الحركات لا تُعدل ولا تُحذف";
+        if (m.indexOf("return photo must belong to the permit warehouse") >= 0) return "صورة الرجوع لازم تكون من نفس مخزن الإذن";
+        if (m.indexOf("cannot delete a manager") >= 0) return "مينفعش تحذف حساب مدير المخازن";
+        if (m.indexOf("cannot delete yourself") >= 0) return "مينفعش تحذف حسابك إنت";
+        if (m.indexOf("user not found") >= 0) return "الحساب ده غير موجود";
         if (m.indexOf("insufficient stock") >= 0) return "الكمية غير كافية في المخزن";
         if (m.indexOf("returned quantity exceeds") >= 0) return "الكمية الراجعة أكبر من الكمية اللي لسه برا في الورشة — راجع الكميات";
         if (m.indexOf("permit item not found") >= 0) return "فيه صنف مش موجود في إذن الصرف ده";
@@ -2640,7 +2679,7 @@
         initChat();
         sb.from("profiles").select("*").then(function(r){
           if (!r.error){ (r.data||[]).forEach(function(p){ S.profilesById[p.id] = p; }); }
-          setPendingBadge((r.data || []).filter(function(p){ return !p.active; }).length);
+          setPendingBadge((r.data || []).filter(function(p){ return !p.active && !p.deleted_at; }).length);
           refreshCountsBadge();
           refreshTransfersBadge();
           // لو محادثة اتفتحت أثناء بدء التشغيل (من إشعار مثلاً) منرجعش للرئيسية ونقفلها
@@ -2660,9 +2699,9 @@
         updateMenuDot();
       }
       function refreshPendingBadge(){
-        sb.from("profiles").select("id, active").then(function(r){
+        sb.from("profiles").select("id, active, deleted_at").then(function(r){
           if (r.error) return;
-          setPendingBadge((r.data || []).filter(function(p){ return !p.active; }).length);
+          setPendingBadge((r.data || []).filter(function(p){ return !p.active && !p.deleted_at; }).length);
         });
       }
       var signupWatchStarted = false;
@@ -2673,7 +2712,7 @@
           sb.channel("new-signups-watch")
             .on("postgres_changes", { event: "INSERT", schema: "public", table: "profiles" }, function(payload){
               var p = payload && payload.new;
-              if (!p || p.active) return;
+              if (!p || p.active || p.deleted_at) return;
               if (S.profile && p.id === S.profile.id) return;
               S.profilesById[p.id] = p;
               refreshPendingBadge();
@@ -2690,11 +2729,11 @@
           fetchAllItems(S.warehouses.map(function(w){ return w.id; }), "id, warehouse_id, name, code, unit, quantity, min_quantity").catch(function(){ return []; }),
           sb.from("movements").select("*").order("created_at", { ascending:false }).limit(20),
           sb.from("requests").select("*").order("created_at", { ascending:false }).limit(10),
-          sb.from("profiles").select("id, full_name, email, active")
+          sb.from("profiles").select("id, full_name, email, active, deleted_at")
         ]).then(function(rs){
           var items = rs[0] || [], moves = rs[1].data || [], reqs = rs[2].data || [];
-          // new account activation requests
-          var pendingUsers = (rs[3].data || []).filter(function(p){ return !p.active; });
+          // new account activation requests (الحسابات المحذوفة برا الحسبة خالص — schema-v39)
+          var pendingUsers = (rs[3].data || []).filter(function(p){ return !p.active && !p.deleted_at; });
           setPendingBadge(pendingUsers.length);
           if (pendingUsers.length){
             $("dashPending").innerHTML = '<div class="pending-alert">' +
@@ -2955,7 +2994,7 @@
         var pattern = "%" + serial + "%";
         Promise.all([
           sb.from("movements").select("*").in("warehouse_id", ids).ilike("reference_no", pattern).order("created_at", { ascending:false }).limit(100),
-          sb.from("maintenance_permits").select("*").in("warehouse_id", ids).ilike("permit_no", pattern).order("created_at", { ascending:false }).limit(100),
+          sb.from("maintenance_permits").select(PERMIT_COLS).in("warehouse_id", ids).ilike("permit_no", pattern).order("created_at", { ascending:false }).limit(100),
           fetchAllItems(ids, "id, name, code").catch(function(){ return []; }),
           sb.from("maintenance_returns").select("*").ilike("return_no", pattern).order("return_date", { ascending:false }).limit(100)
             .then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
@@ -2970,7 +3009,7 @@
           var missingPids = [];
           rawReturns.forEach(function(rt){ if (!permitById[rt.permit_id]) missingPids.push(rt.permit_id); });
           var extraPermitsP = missingPids.length
-            ? sb.from("maintenance_permits").select("*").in("id", missingPids).then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
+            ? sb.from("maintenance_permits").select(PERMIT_COLS).in("id", missingPids).then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
             : Promise.resolve([]);
           return extraPermitsP.then(function(extra){
             extra.forEach(function(p){ permitById[p.id] = p; });
@@ -3084,7 +3123,7 @@
         Promise.all([
           fetchAllItems(S.warehouses.map(function(w){ return w.id; }), "id, warehouse_id, quantity, min_quantity").catch(function(){ return []; }),
           sb.from("movements").select("id, type, created_at").gte("created_at", since).order("created_at", { ascending:false }).limit(1000),
-          sb.from("profiles").select("id, active"),
+          sb.from("profiles").select("id, active, deleted_at"),
           sb.from("transfer_requests").select("id").eq("status", "pending_manager")
         ]).then(function(rs){
           var items = rs[0] || [];
@@ -3092,7 +3131,7 @@
           var todayMoves = (rs[1].data || []).filter(function(m){ return cairoDayStr(m.created_at) === today; });
           var tAdds = todayMoves.filter(function(m){ return isAdd(m.type); }).length;
           var low = items.filter(function(it){ return Number(it.quantity) <= Number(it.min_quantity); }).length;
-          var pending = (rs[2].data || []).filter(function(p){ return !p.active; }).length;
+          var pending = (rs[2].data || []).filter(function(p){ return !p.active && !p.deleted_at; }).length;
           setPendingBadge(pending);
           var html =
             '<div class="istat"><b>' + S.warehouses.length + '</b><span>عدد المخازن</span></div>' +
@@ -3274,7 +3313,8 @@
         ]).then(function(rs){
           var r = rs[0];
           if (r.error){ $("userList").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; return; }
-          var users = r.data || [];
+          // الحسابات المحذوفة (deleted_at متسجل — schema-v39) برا قائمة الوصول وبرا حسابات الانتظار خالص
+          var users = (r.data || []).filter(function(p){ return !p.deleted_at; });
           users.forEach(function(p){ S.profilesById[p.id] = p; });
           var permMap = {};
           (rs[1].error ? [] : (rs[1].data || [])).forEach(function(row){
@@ -3344,6 +3384,7 @@
         // هات أحدث نسخة من البروفايل (وكلمة المرور المعروضة) من قاعدة البيانات — الأمين ممكن يكون سجل دخول وحدّثها بعد تحميل القائمة
         sb.from("profiles").select("*").eq("id", uid).maybeSingle().then(function(fr){
           if (fr.error || !fr.data || S.editingUserId !== uid) return;
+          if (fr.data.deleted_at){ toast("الحساب ده اتحذف خلاص", "err"); managerNav("users"); return; }
           S.profilesById[uid] = fr.data;
           $("udName").textContent = fr.data.full_name || "بدون اسم";
           $("udEmail").textContent = "اسم المستخدم: " + (displayUsernameFromEmail(fr.data.email) || "—");
@@ -3518,6 +3559,45 @@
           btn.disabled = false; btn.textContent = "تعيين كلمة المرور";
           errEl.textContent = passErrText(err);
           errEl.style.display = "block";
+        });
+      });
+
+      /* ----- manager: حذف حساب أمين مخزن (RPC manager_delete_keeper — schema-v39) -----
+         الحذف نهائي: الدخول بيتلغي على طول وبشكل دائم، وسجل حركات الأمين وطلباته بيفضل
+         موجود في المراجعة زي ما هو. التأكيد بيتم في نافذة داخل الصفحة (مش تنبيه متصفح) */
+      $("udDeleteBtn").addEventListener("click", function(){
+        var uid = S.editingUserId; if (!uid) return;
+        var p = S.profilesById[uid];
+        $("dkName").textContent = (p && p.full_name) ? p.full_name : "أمين المخزن ده";
+        $("dkErr").style.display = "none";
+        var btn = $("dkConfirm");
+        btn.disabled = false; btn.textContent = "حذف الحساب نهائيًا";
+        $("deleteKeeperModal").classList.add("on");
+      });
+      $("dkCancel").addEventListener("click", function(){ $("deleteKeeperModal").classList.remove("on"); });
+      $("deleteKeeperModal").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
+      $("dkConfirm").addEventListener("click", function(){
+        var uid = S.editingUserId; if (!uid) return;
+        var btn = this;
+        btn.disabled = true; btn.textContent = "جارٍ حذف الحساب…";
+        sb.rpc("manager_delete_keeper", { p_user_id: uid }).then(function(r){
+          btn.disabled = false; btn.textContent = "حذف الحساب نهائيًا";
+          if (r.error){
+            var msg = friendlyErr(r.error);
+            var errEl = $("dkErr");
+            errEl.textContent = msg; errEl.style.display = "block";
+            toast(msg, "err");
+            return;
+          }
+          $("deleteKeeperModal").classList.remove("on");
+          delete S.profilesById[uid];
+          S.editingUserId = null;
+          toast("تم حذف الحساب نهائيًا — دخول الأمين اتلغى، وسجل حركاته لسه موجود في المراجعة", "ok");
+          managerNav("users");
+        }).catch(function(err){
+          btn.disabled = false; btn.textContent = "حذف الحساب نهائيًا";
+          var errEl = $("dkErr");
+          errEl.textContent = friendlyErr(err); errEl.style.display = "block";
         });
       });
 
@@ -4071,7 +4151,8 @@
           var itemById = {}; (rs[2] || []).forEach(function(it){ itemById[it.id] = it; });
           S.myMoves = moves; S.myItemById = itemById;
           $("myMoves").innerHTML = moves.length ? moves.map(function(m){
-            var canFix = (m.type === "parts_add" || m.type === "parts_issue") && !m.corrected && !m.correction_of && !!S.perms[m.type];
+            // التصحيح لصاحب الحركة بس (schema-v39): الزرار بيظهر بس على حركات الأمين نفسه المسجلة باسمه
+            var canFix = (m.type === "parts_add" || m.type === "parts_issue") && !m.corrected && !m.correction_of && !!S.perms[m.type] && m.created_by === S.user.id;
             return moveRowHtml(m, itemById[m.item_id] ? itemLabel(itemById[m.item_id]) : "صنف", "", "") +
               (canFix ? '<div style="margin:-.35rem 0 .8rem"><button class="btn ghost sm" type="button" data-correct="' + m.id + '">تصحيح الحركة</button></div>' : '');
           }).join("") : '<div class="empty">لا توجد حركات مسجلة بعد</div>';
@@ -4125,6 +4206,43 @@
       /* ----- رجوع الصيانة الخارجية (الإضافة): الأصناف بتخرج بإذن صرف وترجع على دفعات أو مرة واحدة.
          الرجوع منفصل تمامًا عن رصيد المخزن زي الصرف بالظبط (schema-v23: maintenance_returns + return_items) ----- */
       var PERMIT_STATUS_TXT = { out:"برا في الورشة", partial:"رجع جزئياً", full:"رجع بالكامل" };
+      /* schema-v39: أعمدة procedure / procedure_price اتشالت من صلاحيات القراءة على جدول
+         maintenance_permits نفسه — القراءة من الجدول بتتم بالأعمدة الآمنة دي بس، وتسعير
+         المدير بييجي منفصل من دالة manager_permit_pricing وبيتدمج على الأذون برقمها.
+         استعلامات الأمين عمرها ما تطلب أعمدة التسعير لا من الجدول ولا من الدالة */
+      var PERMIT_COLS = "id, warehouse_id, permit_no, permit_date, destination, photo_url, created_by, created_at, request_id, expected_return_date";
+      function isManagerNow(){ return !!(S.profile && S.profile.role === "manager"); }
+      /* تسعير مخزن واحد من دالة المدير: بترجع خريطة رقم الإذن ← {procedure, procedure_price}.
+         أي خطأ أو استدعاء من غير مدير بيرجع خريطة فاضية عشان باقي الشاشة يفضل شغال */
+      function fetchManagerPricingMap(warehouseId){
+        if (!isManagerNow() || !warehouseId) return Promise.resolve({});
+        return sb.rpc("manager_permit_pricing", { p_warehouse_id: warehouseId }).then(function(r){
+          var map = {};
+          if (r.error) return map;
+          (r.data || []).forEach(function(row){
+            if (!row) return;
+            var pid = row.permit_id || row.id;
+            if (!pid) return;
+            map[pid] = { procedure: row.procedure != null ? row.procedure : null, procedure_price: row.procedure_price != null ? row.procedure_price : null };
+          });
+          return map;
+        }).catch(function(){ return {}; });
+      }
+      /* دمج تسعير المدير على مجموعة أذون (من مخازن مختلفة عند اللزوم) — للمدير بس */
+      function mergePermitPricing(permits){
+        if (!isManagerNow() || !permits || !permits.length) return Promise.resolve(permits || []);
+        var whIds = {};
+        permits.forEach(function(p){ if (p && p.warehouse_id) whIds[p.warehouse_id] = true; });
+        return Promise.all(Object.keys(whIds).map(function(wid){ return fetchManagerPricingMap(wid); })).then(function(maps){
+          var all = {};
+          maps.forEach(function(mp){ Object.keys(mp).forEach(function(k){ all[k] = mp[k]; }); });
+          permits.forEach(function(p){
+            var pr = p && all[p.id];
+            if (pr){ p.procedure = pr.procedure; p.procedure_price = pr.procedure_price; }
+          });
+          return permits;
+        });
+      }
       function permitStatusOf(issued, returned){
         if (!issued || !returned || returned <= 0) return "out";
         if (returned >= issued) return "full";
@@ -4218,7 +4336,7 @@
           '</div>' + (p.photo_url ? '<img class="thumb" data-photo="' + esc(p.photo_url) + '" alt="صورة الإذن" />' : '') + '</div>';
       }
       function fetchPermitsWithCounts(warehouseIds){
-        var q = sb.from("maintenance_permits").select("*").order("created_at", { ascending:false }).limit(200);
+        var q = sb.from("maintenance_permits").select(PERMIT_COLS).order("created_at", { ascending:false }).limit(200);
         if (warehouseIds && warehouseIds.length) q = q.in("warehouse_id", warehouseIds);
         return q.then(function(r){
           if (r.error) throw r.error;
@@ -4264,10 +4382,13 @@
         $("pmFinance").style.display = "none";
         $("pmPriceSuggest").innerHTML = "";
         $("permitModal").classList.add("on");
-        sb.from("maintenance_permits").select("*").eq("id", permitId).single().then(function(r){
+        sb.from("maintenance_permits").select(PERMIT_COLS).eq("id", permitId).single().then(function(r){
           if (r.error){ $("pmTitle").textContent = "تعذر تحميل الإذن"; $("pmItems").innerHTML = '<div class="empty">' + esc(friendlyErr(r.error)) + '</div>'; $("pmReturns").innerHTML = ""; return; }
           var p = r.data;
           S.curPermit = p;
+          // تسعير المدير بييجي من دالة manager_permit_pricing (schema-v39) وبيتدمج على الإذن قبل أي عرض أو تعديل
+          var pricingP = isMgr ? fetchManagerPricingMap(p.warehouse_id) : Promise.resolve({});
+          S.pmPricingP = pricingP;
           $("pmTitle").textContent = "إذن صرف رقم " + (p.permit_no || "");
           if (p.photo_url){
             signedUrl(p.photo_url).then(function(url){
@@ -4277,8 +4398,12 @@
           } else { $("pmNoPhoto").style.display = ""; }
           Promise.all([
             sb.from("permit_items").select("*").eq("permit_id", permitId).order("created_at"),
-            fetchReturnsData([permitId])
+            fetchReturnsData([permitId]),
+            pricingP
           ]).then(function(rs){
+            var prMap = rs[2] || {};
+            var prOne = prMap[permitId];
+            if (prOne){ p.procedure = prOne.procedure; p.procedure_price = prOne.procedure_price; }
             var lines = rs[0].error ? [] : (rs[0].data || []);
             var rets = rs[1].returns, retItems = rs[1].returnItems;
             var sum = summarizePermitReturns(lines, rets, retItems);
@@ -4321,10 +4446,15 @@
           });
           if (isMgr){
             $("pmFinance").style.display = "";
-            $("pmProcedure").value = p.procedure || "";
-            $("pmPrice").value = (p.procedure_price == null ? "" : p.procedure_price);
             $("pmPayDate").value = cairoTodayStr();
-            loadPermitPayments();
+            pricingP.then(function(map){
+              var prF = (map || {})[permitId];
+              if (prF){ p.procedure = prF.procedure; p.procedure_price = prF.procedure_price; }
+              if (S.curPermitId !== permitId) return;
+              $("pmProcedure").value = p.procedure || "";
+              $("pmPrice").value = (p.procedure_price == null ? "" : p.procedure_price);
+              loadPermitPayments();
+            });
           }
         }).catch(function(err){
           $("pmItems").innerHTML = '<div class="empty">' + esc(friendlyErr(err)) + '</div>';
@@ -4446,8 +4576,11 @@
         var myProc = String(p.procedure || "").trim();
         Promise.all([
           sb.from("workshop_prices").select("*").eq("workshop_name", p.destination || "").then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; }),
-          sb.from("maintenance_permits").select("*").eq("destination", p.destination || "").not("procedure_price", "is", null).neq("id", p.id)
+          // أذون سابقة لنفس الورشة: بياناتها بالأعمدة الآمنة، وتسعيرها بيتدمج من دالة المدير (schema-v39) وبعدين بنفلتر المسعّرة بس
+          sb.from("maintenance_permits").select(PERMIT_COLS).eq("destination", p.destination || "").neq("id", p.id)
             .order("created_at", { ascending:false }).limit(60).then(function(r){ return r.error ? [] : (r.data || []); }).catch(function(){ return []; })
+            .then(function(rows){ return mergePermitPricing(rows || []); })
+            .then(function(rows){ return (rows || []).filter(function(x){ return x.procedure_price != null; }); })
         ]).then(function(rs){
           if (!S.curPermit || S.curPermit.id !== p.id) return; // الإذن اتغيّر أثناء التحميل
           var candidates = [];
@@ -4597,9 +4730,13 @@
         $("mpWsReport").innerHTML = "";
         sb.from("profiles").select("*").then(function(pr){
           if (!pr.error) (pr.data || []).forEach(function(p){ S.profilesById[p.id] = p; });
-          return sb.from("maintenance_permits").select("*").eq("warehouse_id", whId).order("permit_date", { ascending:false }).order("created_at", { ascending:false }).limit(200);
+          return sb.from("maintenance_permits").select(PERMIT_COLS).eq("warehouse_id", whId).order("permit_date", { ascending:false }).order("created_at", { ascending:false }).limit(200);
         }).then(function(r){
           if (r.error) throw r.error;
+          var permits = r.data || [];
+          // تسعير المدير بيتدمج من دالة manager_permit_pricing (schema-v39) — القائمة والتقرير والتصدير بيقروا منه
+          return mergePermitPricing(permits).then(function(){ return r; });
+        }).then(function(r){
           var permits = r.data || [];
           if (!permits.length){ $("mpOverdue").innerHTML = ""; S.mPermitData = null; $("mPermitList").innerHTML = '<div class="empty">لا توجد أذون صرف صيانة خارجية في هذا المخزن بعد</div>'; return; }
           var ids = permits.map(function(p){ return p.id; });
@@ -4924,7 +5061,7 @@
         $("mretInfo").innerHTML = '<div class="muted small">جارٍ البحث عن الإذن…</div>';
         $("mretBody").style.display = "none";
         S.mretPermit = null;
-        sb.from("maintenance_permits").select("*").in("warehouse_id", ids).eq("permit_no", no)
+        sb.from("maintenance_permits").select(PERMIT_COLS).in("warehouse_id", ids).eq("permit_no", no)
           .order("created_at", { ascending:false }).then(function(r){
             if (r.error){ $("mretInfo").innerHTML = ""; mretShowErr(friendlyErr(r.error)); return; }
             var rows = r.data || [];
@@ -5253,7 +5390,7 @@
           sb.rpc("chat_directory")
         ];
         if (S.profile.role === "manager"){
-          jobs.push(sb.from("profiles").select("id, full_name, email, role, active").eq("role", "keeper").order("full_name"));
+          jobs.push(sb.from("profiles").select("id, full_name, email, role, active, deleted_at").eq("role", "keeper").order("full_name"));
         }
         return Promise.all(jobs).then(function(rs){
           var reads = {};
@@ -5272,7 +5409,7 @@
             else if (!ex.full_name && u.full_name) ex.full_name = u.full_name;
           });
           if (rs[3] && !rs[3].error){
-            S.chatKeepers = rs[3].data || [];
+            S.chatKeepers = (rs[3].data || []).filter(function(p){ return !p.deleted_at; });
             S.chatKeepers.forEach(function(p){
               var d = S.chatDirectory[p.id];
               if (d && d.full_name) p.full_name = d.full_name;
@@ -6503,6 +6640,7 @@
 
       /* ================= تصحيح الحركات (الأمين بس — المدير مراجعة فقط) ================= */
       function openCorrectModal(m){
+        if (!S.user || m.created_by !== S.user.id){ toast("التصحيح لصاحب الحركة بس", "err"); return; }
         S.corrMove = m;
         var it = (S.myItemById || {})[m.item_id];
         $("corrOrig").innerHTML =
@@ -6528,13 +6666,13 @@
         e.preventDefault();
         var m = S.corrMove; if (!m) return;
         var qty = parseInt($("corrQty").value, 10);
-        if (isNaN(qty) || qty < 0){ $("corrErr").textContent = "اكتب الكمية الصحيحة — 0 يعني إلغاء الحركة نهائيًا"; return; }
+        if (isNaN(qty) || qty < 0){ $("corrErr").textContent = "اكتب الكمية الصحيحة — 0 يعني إلغاء الحركة نهائيًا"; $("corrErr").style.display = "block"; return; }
         var notes = $("corrNotes").value.trim();
-        if (!notes){ $("corrErr").textContent = "اكتب سبب التصحيح — التصحيح الرسمي لازم يكون له سبب مسجل"; return; }
+        if (!notes){ $("corrErr").textContent = "اكتب سبب التصحيح الأول"; $("corrErr").style.display = "block"; $("corrNotes").focus(); return; }
         var btn = $("corrSubmit");
         btn.disabled = true; btn.textContent = "جارٍ تسجيل التصحيح…";
         $("corrErr").textContent = "";
-        function fail(err){ btn.disabled = false; btn.textContent = "تسجيل التصحيح"; $("corrErr").textContent = friendlyErr(err); }
+        function fail(err){ btn.disabled = false; btn.textContent = "تسجيل التصحيح"; $("corrErr").textContent = friendlyErr(err); $("corrErr").style.display = "block"; }
         var photoFile = $("corrPhoto").files[0];
         var photoPromise = photoFile ? uploadPhoto(m.warehouse_id, photoFile) : Promise.resolve(null);
         photoPromise.then(function(path){
@@ -6546,7 +6684,7 @@
           });
         }).then(function(r){
           btn.disabled = false; btn.textContent = "تسجيل التصحيح";
-          if (r.error){ $("corrErr").textContent = friendlyErr(r.error); return; }
+          if (r.error){ $("corrErr").textContent = friendlyErr(r.error); $("corrErr").style.display = "block"; return; }
           closeCorrectModal();
           toast(qty === 0 ? "تم إلغاء الحركة الغلط — الأصلية باينة في السجل بعلامة «تم تصحيحها»" : "تم تصحيح الحركة وتسجيل الصحيحة بدلها", "ok");
           loadMyLog();
