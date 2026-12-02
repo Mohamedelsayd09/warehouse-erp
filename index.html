@@ -2256,6 +2256,7 @@
         if (m.indexOf("invalid quantity") >= 0) return "راجع الكميات — لازم تكون أرقامًا صحيحة أكبر من صفر";
         if (m.indexOf("permit not found") >= 0) return "إذن الصرف غير موجود";
         if (m.indexOf("manager cannot create maintenance") >= 0) return "مدير المخازن بيراجع أذون الصيانة بس — تسجيل إذن الصرف أو الإضافة شغل أمين المخزن";
+        if (m.indexOf("request photo required") >= 0) return "طلب الإصلاح ده من غير صورة — صوّر الطلب الورقي وارفعه الأول";
         if (m.indexOf("permit photo required") >= 0) return "صوّر الإذن أولًا — صورة الإذن مطلوبة";
         if (m.indexOf("permit number required") >= 0) return "اكتب رقم إذن الصرف — مطلوب";
         if (m.indexOf("permit number already used") >= 0) return "رقم إذن الصرف مستخدم قبل كده في المخزن ده — اكتب رقم تاني";
@@ -4786,14 +4787,20 @@
       });
       /* رقم إذن تلقائي بالتسلسل: أكبر رقم إذن رقمي في المخزن + 1، بيتحط جاهز في الخانة ويفضل قابلًا للتعديل (الورقة هي الأصل) */
       function nextPermitNo(warehouseId){
-        return sb.from("maintenance_permits").select("permit_no").eq("warehouse_id", warehouseId).limit(500).then(function(r){
-          var max = 0;
-          (r.error ? [] : (r.data || [])).forEach(function(x){
-            var n = parseInt(String(x.permit_no || "").trim(), 10);
-            if (!isNaN(n) && n > max) max = n;
-          });
-          return String(max + 1);
-        }).catch(function(){ return null; });
+        function fallbackCalc(){
+          return sb.from("maintenance_permits").select("permit_no").eq("warehouse_id", warehouseId).limit(500).then(function(r){
+            var max = 0;
+            (r.error ? [] : (r.data || [])).forEach(function(x){
+              var n = parseInt(String(x.permit_no || "").trim(), 10);
+              if (!isNaN(n) && n > max) max = n;
+            });
+            return String(max + 1);
+          }).catch(function(){ return null; });
+        }
+        return sb.rpc("next_permit_no", { p_warehouse_id: warehouseId }).then(function(r){
+          if (!r.error && r.data != null && String(r.data).trim() !== "") return String(r.data);
+          return fallbackCalc();
+        }).catch(function(){ return fallbackCalc(); });
       }
       function suggestPermitNo(){
         if (!S.curWh) return;
