@@ -2262,6 +2262,7 @@
         if (m.indexOf("return number already used") >= 0) return "رقم إذن الإضافة ده مستخدم قبل كده في المخزن ده — اكتب رقم إذن إضافة جديد";
         if (m.indexOf("return number required") >= 0) return "اكتب رقم إذن الإضافة — بقى مطلوب لكل رجوع";
         if (m.indexOf("return photo required") >= 0) return "صوّر إذن الإضافة أولًا — صورة الإذن مطلوبة لكل رجوع";
+        if (m.indexOf("request already has a permit") >= 0) return "طلب الإصلاح ده طلع له إذن صرف قبل كده";
         if (m.indexOf("request is not a repair request") >= 0) return "الطلب المختار مش طلب إصلاح/تصنيع — اختر طلب إصلاح أو تصنيع";
         if (m.indexOf("request warehouse mismatch") >= 0) return "الطلب المختار مش بتاع المخزن الحالي — اختر طلبًا من نفس المخزن";
         if (m.indexOf("requests_repair_requires_photo_kind") >= 0) return "طلب الإصلاح/التصنيع لازم يكون بصورة الورقة الموقعة ولازم تختار النوع: إصلاح ولا تصنيع";
@@ -4733,18 +4734,31 @@
         if (hasPerm){ loadPermitRequests(); suggestPermitNo(); }
         if (canView) loadKeeperPermitList();
       }
-      /* طلبات الإصلاح/التصنيع بتاعة المخزن الحالي — إذن الصرف لازم يرتبط بواحد منها */
+      /* طلبات الإصلاح/التصنيع بتاعة المخزن الحالي — إذن الصرف لازم يرتبط بواحد منها.
+         كل طلب بيطلع له إذن صرف واحد بس، فالطلبات اللي طلع لها إذن قبل كده بتتشال من
+         الاختيارات أصلًا (والقاعدة بترفض أي محاولة تانية بنفس الطلب كحماية إضافية) */
       function loadPermitRequests(){
         var sel = $("mpRequest");
         var prev = sel.value;
         sel.innerHTML = '<option value="">جارٍ تحميل طلبات الإصلاح/التصنيع…</option>';
         if (!S.curWh){ sel.innerHTML = '<option value="">اختر المخزن أولًا</option>'; S.mpRequests = []; return; }
-        sb.from("requests").select("*").eq("warehouse_id", S.curWh).eq("type", "repair")
-          .order("created_at", { ascending:false }).limit(100).then(function(r){
-            var reqs = r.error ? [] : (r.data || []);
+        var wh = S.curWh;
+        Promise.all([
+          sb.from("requests").select("*").eq("warehouse_id", wh).eq("type", "repair")
+            .order("created_at", { ascending:false }).limit(100),
+          sb.from("maintenance_permits").select("request_id").eq("warehouse_id", wh)
+            .not("request_id", "is", null).limit(1000)
+        ]).then(function(res){
+            if (S.curWh !== wh) return;
+            var usedIds = {};
+            (res[1].error ? [] : (res[1].data || [])).forEach(function(p){ if (p.request_id) usedIds[p.request_id] = true; });
+            var allReqs = res[0].error ? [] : (res[0].data || []);
+            var reqs = allReqs.filter(function(rq){ return !usedIds[rq.id]; });
             S.mpRequests = reqs;
             if (!reqs.length){
-              sel.innerHTML = '<option value="">لا توجد طلبات إصلاح/تصنيع مسجلة للمخزن ده — اعمل طلب الأول من شاشة «طلب جديد»</option>';
+              sel.innerHTML = allReqs.length
+                ? '<option value="">كل طلبات الإصلاح/التصنيع بتاعة المخزن ده طلع لها إذن صرف قبل كده — اعمل طلب جديد من شاشة «طلب جديد»</option>'
+                : '<option value="">لا توجد طلبات إصلاح/تصنيع مسجلة للمخزن ده — اعمل طلب الأول من شاشة «طلب جديد»</option>';
               return;
             }
             sel.innerHTML = '<option value="">— اختر طلب الإصلاح / التصنيع —</option>' + reqs.map(function(rq){
