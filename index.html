@@ -1952,11 +1952,42 @@
         var m = String(err.message || "") + " " + String(err.details || "");
         return m.indexOf("duplicate key") >= 0 || m.indexOf("unique constraint") >= 0;
       }
+      /* ===== منع تكرار اسم الصنف: صنف جديد باسم صنف موجود أصلًا في نفس المخزن بيترفض
+         والإضافة ما بتتمش، وبيتقال للي بيضيف «فيه صنف موجود بنفس الاسم» وكود الصنف
+         الموجود. الفحص بيتم هنا قبل الإرسال على أحدث أصناف متجابة من قاعدة البيانات،
+         وبنفس تطبيع قاعدة البيانات (normalize_item_name في schema-v30: قصّ المسافات
+         ودمجها، ة→ه، ى→ي، إ→ي، أ→ا، آ→ي) عشان «رزمة ورق» و«رزمه ورق» يتحسبوا نفس
+         الاسم. وتريجر قاعدة البيانات هو الحارس النهائي: لو عدّى أي اسم من الفحص ده
+         (سباق إدخال مثلًا) القاعدة بترفضه بنفس الخطأ وfriendlyErr بيعرض نفس الرسالة.
+         ولما الإضافة بتنجح من حساب أمين مخزن، المدير بيوصله إشعار موبايل «صنف جديد
+         دخل المخزن» تلقائيًا من قاعدة البيانات ودالة الإشعارات (schema-v30) ===== */
+      function normalizeItemName(name){
+        return String(name == null ? "" : name).trim().replace(/\s+/g, " ")
+          .replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/إ/g, "ي").replace(/أ/g, "ا").replace(/آ/g, "ي");
+      }
+      function findItemByName(items, name){
+        var target = normalizeItemName(name);
+        if (!target) return null;
+        var found = null;
+        (items || []).forEach(function(it){
+          if (!found && it && normalizeItemName(it.name) === target) found = it;
+        });
+        return found;
+      }
+      function isDupNameError(err){
+        return !!err && String(err.message || "").indexOf("duplicate item name") >= 0;
+      }
       /* إدخال صنف جديد بكود كارته: الرقم بيتحسب لحظة الحفظ من أحدث أصناف متجابة طازجة من
          قاعدة البيانات (fallbackItems لو الجلب فشل)، ولو الكود اتاخد في النص (خطأ تكرار)
          بيتعاد الجلب وبيتقدّم للرقم الفاضي اللي بعده — بيرجع { id, code } بالكود النهائي */
       function insertItemWithCardCode(warehouseId, card, fields, fallbackItems){
         function tryWith(items, attempt){
+          var dupName = findItemByName(items, fields.name);
+          if (dupName){
+            var nameErr = new Error("duplicate item name");
+            nameErr.details = dupName.code || "";
+            throw nameErr;
+          }
           var code = nextCodeForCard(items, card);
           var payload = {};
           Object.keys(fields).forEach(function(k){ payload[k] = fields[k]; });
@@ -1964,12 +1995,12 @@
           return sb.from("items").insert(payload).select("id").single().then(function(r){
             if (!r.error) return { id: r.data.id, code: code };
             if (isDupCodeError(r.error) && attempt < 5){
-              return fetchAllItems([warehouseId], "id, code").then(function(fresh){ return tryWith(fresh, attempt + 1); });
+              return fetchAllItems([warehouseId], "id, code, name").then(function(fresh){ return tryWith(fresh, attempt + 1); });
             }
             throw r.error;
           });
         }
-        return fetchAllItems([warehouseId], "id, code").then(function(fresh){
+        return fetchAllItems([warehouseId], "id, code, name").then(function(fresh){
           return tryWith(fresh, 0);
         }, function(){
           return tryWith(fallbackItems || [], 0);
@@ -2184,6 +2215,10 @@
         if (m.indexOf("item not in source warehouse") >= 0) return "الصنف ده مش موجود في المخزن المصدر";
         if (m.indexOf("target warehouse not found") >= 0) return "المخزن المستلم غير موجود";
         if (m.indexOf("bad quantity") >= 0) return "راجع الكمية — لازم تكون رقمًا صحيحًا";
+        if (m.indexOf("duplicate item name") >= 0){
+          var dupNameCode = (err && err.details) ? String(err.details).trim() : "";
+          return "فيه صنف موجود بنفس الاسم في المخزن ده" + (dupNameCode ? " — كوده: " + dupNameCode : "") + " — الإضافة ما تمتش، اختر الصنف الموجود نفسه أو غيّر الاسم";
+        }
         if (m.indexOf("duplicate") >= 0 || m.indexOf("unique") >= 0){
           if (m.indexOf("items") >= 0 || m.indexOf("code") >= 0) return "كود الصنف ده مستخدم قبل كده في المخزن ده — اختر كودًا آخر";
           if (m.indexOf("permit") >= 0) return "رقم الإذن ده متسجل قبل كده في المخزن ده";
