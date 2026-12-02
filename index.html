@@ -2258,6 +2258,7 @@
         if (m.indexOf("manager cannot create maintenance") >= 0) return "مدير المخازن بيراجع أذون الصيانة بس — تسجيل إذن الصرف أو الإضافة شغل أمين المخزن";
         if (m.indexOf("permit photo required") >= 0) return "صوّر الإذن أولًا — صورة الإذن مطلوبة";
         if (m.indexOf("permit number required") >= 0) return "اكتب رقم إذن الصرف — مطلوب";
+        if (m.indexOf("permit number already used") >= 0) return "رقم إذن الصرف مستخدم قبل كده في المخزن ده — اكتب رقم تاني";
         if (m.indexOf("return number already used") >= 0) return "رقم إذن الإضافة ده مستخدم قبل كده في المخزن ده — اكتب رقم إذن إضافة جديد";
         if (m.indexOf("return number required") >= 0) return "اكتب رقم إذن الإضافة — بقى مطلوب لكل رجوع";
         if (m.indexOf("return photo required") >= 0) return "صوّر إذن الإضافة أولًا — صورة الإذن مطلوبة لكل رجوع";
@@ -4508,10 +4509,11 @@
         var btn = $("pmSaveFin");
         var priceVal = $("pmPrice").value.trim();
         btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
-        sb.from("maintenance_permits").update({
-          procedure: $("pmProcedure").value.trim() || null,
-          procedure_price: priceVal === "" ? null : Number(priceVal)
-        }).eq("id", S.curPermitId).then(function(r){
+        sb.rpc("manager_set_permit_pricing", {
+          p_permit_id: S.curPermitId,
+          p_procedure: $("pmProcedure").value.trim() || null,
+          p_procedure_price: priceVal === "" ? null : Number(priceVal)
+        }).then(function(r){
           btn.disabled = false; btn.textContent = "حفظ الإجراء والسعر";
           if (r.error){ toast(friendlyErr(r.error), "err"); return; }
           if (S.curPermit){ S.curPermit.procedure = $("pmProcedure").value.trim() || null; S.curPermit.procedure_price = priceVal === "" ? null : Number(priceVal); }
